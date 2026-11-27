@@ -8,7 +8,7 @@ answer = ""
 
 [q2]
 question = """You quantize to 4 bits with groups of 32 instead of 64. What changes?
-  a) Nothing at all: the group size only affects how quickly the conversion runs, never the size or quality of the model
+  a) Nothing at all: the group size only affects how quickly the conversion runs, and never the size or the quality of the model
   b) Each group spans a smaller range, so the levels sit closer and the error drops, but the model is bigger: 5 bits a weight
   c) The model gets smaller, because each group now holds fewer weights and so needs fewer codes to describe them all
   d) Every weight gets its own scale, so there is no rounding"""
@@ -28,7 +28,7 @@ answer = ""
 
 [q5]
 question = """With gradient checkpointing, training peaked at 8.5 GB in 92 s; without it, 13.8 GB in 85 s. What does it do?
-  a) It saves the adapter to disk every few steps, so a crash halfway through doesn't lose the whole run
+  a) It saves the adapter to disk every few steps, so that a crash or a power cut halfway through doesn't lose the whole run
   b) It keeps only some activations, and works the rest out again during the backward pass: less memory, a little more time
   c) It stores the activations in 4 bits as well as the weights, so they take a quarter of the space they would in 16 bits
   d) It skips the backward pass for the frozen layers"""

@@ -1,0 +1,60 @@
+# The M8 video: narration (spoken by Kokoro, shown as captions) and which drawing goes with it.
+# After editing a narration, run: make narration M=08
+# Written for the voice: "M L X" for MLX, numbers in words, "int eight" for int8, "de-quantize" so the stress lands right.
+
+title = "M8 · QLoRA: bigger models, same laptop"
+
+[[scene]]
+id = "s01"
+visual = "problem"
+narration = "So far, you've fine-tuned every weight of a small model, built LoRA by hand, and run it with real tools on a bigger one. Now, a much bigger model: Qwen two point five, seven B, with seven point six billion parameters. In sixteen bits, its weights alone take fifteen point two gigabytes. A full fine-tune would need about a hundred and twenty. Your Mac has thirty-six."
+
+[[scene]]
+id = "s02"
+visual = "bits"
+narration = "The way out is fewer bits. With n bits, a number can take two to the n different levels. Eight bits give two hundred and fifty-six levels. That's int eight. Four bits give just sixteen. That's int four. Quantization means rounding each number to the nearest level."
+
+[[scene]]
+id = "s03"
+visual = "by_hand"
+narration = "Let's do one group by hand. The smallest number becomes level zero, and the largest becomes level fifteen. The scale is the spacing between levels: the range divided by fifteen. The bias is the smallest number. Each weight is stored as a code: how many steps it sits above the bias, rounded. To get it back, multiply the code by the scale and add the bias. No weight moves more than half a step."
+
+[[scene]]
+id = "s04"
+visual = "groups"
+narration = "Why groups? If a whole row shared one scale, a single big number would stretch the range, and all the small numbers would crowd into a few levels. So each group of sixty-four weights gets its own scale and bias. That costs a little: a sixteen-bit scale and a sixteen-bit bias, spread over sixty-four weights, is half a bit more. So four-bit weights really take four and a half bits each."
+
+[[scene]]
+id = "s05"
+visual = "size"
+narration = "Now you can predict the size: seven point six billion weights, times four and a half bits, divided by eight bits per byte, is four point two eight gigabytes. The prepare script made it in seven seconds: fifteen point two three gigabytes became four point two eight, exactly as predicted. Eight bits would be eight point one."
+
+[[scene]]
+id = "s06"
+visual = "cost"
+narration = "What do four bits cost? Before any training, the held-out loss was two point three nine in sixteen bits, two point three eight in eight bits, and two point three seven in four. No measurable difference on this task, at under a third of the memory to run it. But it isn't always free. Smaller models, and two or three bits, lose more."
+
+[[scene]]
+id = "s07"
+visual = "qlora"
+narration = "That's where QLoRA comes in. The four-bit weights stay frozen. In the forward pass, they're turned back into numbers on the fly. The gradient flows through them, back to A and B, which are ordinary sixteen-bit numbers. Rank eight, on the four attention projections, in all twenty-eight blocks: five million, forty-six thousand numbers. Zero point zero six six percent."
+
+[[scene]]
+id = "s08"
+visual = "checkpointing"
+narration = "One more trick: gradient checkpointing. Instead of keeping everything for the backward pass, keep only each block's input, and recompute the inside when it's needed. With it, training peaked at eight point four gigabytes in ninety-two seconds. Without it, thirteen point eight, in eighty-five. Five gigabytes saved, for about eight percent more time, and the same loss."
+
+[[scene]]
+id = "s09"
+visual = "results"
+narration = "The results. The held-out loss fell from two point three seven to zero point five four. Rewrites came six points closer to the references, and all ten ordinary questions were still right. It peaked at eight and a half gigabytes, in about three minutes. The adapter is twenty megabytes, and reloaded, it gave the same replies on all sixty prompts. Why does the big model start so high? It writes good rewrites, but in its own words. The adapters teach it the house style."
+
+[[scene]]
+id = "s10"
+visual = "journey"
+narration = "Here's the same task, all the way through. In M5, a full fine-tune of a small model reached zero point nine four. Your LoRA in M6, zero point nine zero. M7's bigger model, zero point six eight five. And now, a seven point six billion parameter model, at zero point five four two, in under nine gigabytes."
+
+[[scene]]
+id = "s11"
+visual = "your_turn"
+narration = "Now it's your turn. You'll write five functions: quantize, de-quantize, bits per weight, the size of a quantized model, and one that converts a whole model to four bits. Then answer six questions, run the prepare script, then the training script, and the checkpoint. It uses your code from M5 and M7. Next, in M9: the data itself."

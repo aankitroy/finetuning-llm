@@ -4,7 +4,7 @@
 id = "1"
 test = "test_quantize"
 name = "quantize"
-hint = "Work one group at a time: reshape so each group is its own row of group_size numbers, then its smallest number is level 0 and its largest is the top level. Section 2 does one group by hand."
+hint = "Work one group at a time: lay the weights out so each group of group_size numbers sits on its own, then its smallest number is level 0 and its largest is the top level. Section 2 does one group by hand."
 
 [[exercise]]
 id = "2"
