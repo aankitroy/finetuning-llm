@@ -23,12 +23,17 @@ MODULES = [
     ),
     ("m06_lora_from_scratch", ["train.py", "--tiny"]),
     ("m07_lora_tools", ["train.py", "--tiny"]),
+    ("m08_qlora", [["prepare.py", "--tiny"], ["train.py", "--tiny"]]),
 ]
 
 
 @pytest.mark.parametrize("slug,train", MODULES)
 def test_checkpoint_passes_with_solutions(slug, train, tmp_path):
     pytest.importorskip("torch")
+    if slug == "m08_qlora":  # MLX only: Apple-silicon Macs with a usable GPU
+        mx = pytest.importorskip("mlx.core")
+        if not mx.metal.is_available():
+            pytest.skip("MLX has no GPU here")
     env = {
         **os.environ,
         "FTCOURSE_SOLUTIONS": "1",
