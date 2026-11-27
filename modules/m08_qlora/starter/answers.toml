@@ -1,0 +1,43 @@
+# M8 understanding checks. Put your answer between the quotes, then run: make check M=08
+# There are six questions. Numbers like "7", choices as a single letter like "b".
+# Predict first, then check yourself in lesson.ipynb. Stuck? make hint M=08 EX=q1
+
+[q1]
+question = "A 3-bit code can be one of how many different levels?"
+answer = ""
+
+[q2]
+question = """You quantize to 4 bits with groups of 32 instead of 64. What changes?
+  a) Nothing at all: the group size only affects how quickly the conversion runs, never the size or quality of the model
+  b) Each group spans a smaller range, so the levels sit closer and the error drops, but the model is bigger: 5 bits a weight
+  c) The model gets smaller, because each group now holds fewer weights and so needs fewer codes to describe them all
+  d) Every weight gets its own scale, so there is no rounding"""
+answer = ""
+
+[q3]
+question = "A 70-billion-parameter model is quantized to 4 bits in groups of 64. To the nearest whole GB (1 GB = 1,000,000,000 bytes), how big is it?"
+answer = ""
+
+[q4]
+question = """The 7B's weights are frozen 4-bit codes, which can't be nudged by a gradient. How does QLoRA still learn?
+  a) It doesn't need gradients at all: the adapters are copied straight from the reference rewrites, one layer at a time
+  b) Each step quietly turns the codes back into 16-bit numbers, updates them, and quantizes them again before the next step
+  c) The gradient passes through the frozen weights back to A and B, which are ordinary 16-bit numbers that train
+  d) Only the last layer trains, which is kept at full precision"""
+answer = ""
+
+[q5]
+question = """With gradient checkpointing, training peaked at 8.5 GB in 92 s; without it, 13.8 GB in 85 s. What does it do?
+  a) It saves the adapter to disk every few steps, so a crash halfway through doesn't lose the whole run
+  b) It keeps only some activations, and works the rest out again during the backward pass: less memory, a little more time
+  c) It stores the activations in 4 bits as well as the weights, so they take a quarter of the space they would in 16 bits
+  d) It skips the backward pass for the frozen layers"""
+answer = ""
+
+[q6]
+question = """The untuned 7B scored a held-out loss of 2.388 in 16 bits, 2.377 in 8 bits and 2.374 in 4 bits. What does that tell you?
+  a) On this task, 4 bits cost almost nothing in quality, at under a third of the memory
+  b) Fewer bits always make a model better, so the next step for this course should be to try 2 bits or even 1 bit
+  c) The loss is broken: quantizing must make every model noticeably worse, so the numbers must have been measured wrong
+  d) The 16-bit model was never loaded"""
+answer = ""

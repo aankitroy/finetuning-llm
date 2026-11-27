@@ -4,11 +4,16 @@ Run `uv run python modules/m08_qlora/prepare.py` and then `train.py` first, then
 `make check M=08`.
 """
 
+import hashlib
 import json
+import os
 import sys
 
 import pytest
-from conftest import ROOT
+from conftest import MODULE_DIR, ROOT
+
+from common.checkpoint import check_answer
+from common.progress import report_metric
 
 mx = pytest.importorskip("mlx.core", reason="M8 uses MLX, which runs only on Apple-silicon Macs")
 sys.path.insert(0, str(ROOT / "modules" / "m07_lora_tools"))
@@ -116,3 +121,87 @@ def test_convert_to_4bit(ex, tmp_path):
     )
     model, _ = load(str(out))
     assert model(mx.array([[2, 5, 9]])).shape[-1] == 128, "The converted model should still run"
+
+
+# --- the runs ---
+
+MAX_PEAK_GB = 12.0  # training must fit in this much memory (gradient checkpointing: about 8.5)
+LOSS_DROP = 1.0  # the held-out loss must fall at least this far below the untuned 4-bit model's
+STYLE_GAIN = 3.0  # rewrites must score at least this much more chrF than the untuned model's
+RELOAD_SHARE = 0.95  # the reloaded adapter must give the same reply for this share of prompts
+
+
+def _json(outputs, name, command):
+    f = outputs / name
+    assert f.exists(), f"Nothing from {command} yet. Run: uv run python modules/m08_qlora/{command}"
+    return json.loads(f.read_text())
+
+
+def _own_code(s, what):
+    if os.environ.get("FTCOURSE_SOLUTIONS"):
+        return
+    assert not s["tiny"], f"That {what} was a --tiny run. Run it without --tiny."
+    assert not s.get("used_solutions"), (
+        f"That {what} used the reference solutions. Run it again with your own code."
+    )
+    now = hashlib.sha256((MODULE_DIR / "exercises.py").read_bytes()).hexdigest()
+    assert s.get("exercises_sha256") == now, (
+        f"exercises.py has changed since your last {what}. Run it again, so it uses the code "
+        "you're being checked on."
+    )
+
+
+def test_prepare_made_a_4bit_model_with_your_code(outputs):
+    s = _json(outputs, "prepare.json", "prepare.py")
+    assert s["bits"] == 4, f"prepare.json is from a {s['bits']}-bit run; run prepare.py (4 bits)"
+    assert abs(s["size_gb"] - s["predicted_gb"]) <= 0.05 * s["size_gb"] + 1e-6, (
+        f"Your exercise 4 predicted {s['predicted_gb']:.2f} GB but the model is "
+        f"{s['size_gb']:.2f} GB on disk"
+    )
+    _own_code(s, "prepare.py run")
+
+
+def test_qlora_run_beats_the_untuned_model_within_budget(outputs):
+    s = _json(outputs, "run.json", "train.py")
+    for key in ("final_loss", "peak_mem_gb", "tokens_per_sec", "trainable_pct"):
+        report_metric(key, s[key])
+    assert s["bits"] == 4, (
+        f"That run trained on a {s['bits']}-bit model. M8 is QLoRA on the 4-bit one: run "
+        "train.py without --model-dir"
+    )
+    need = round(RELOAD_SHARE * s["reload_total"])
+    assert s["reload_matches"] >= need, (
+        f"The adapter loaded back from disk gave the same reply for only {s['reload_matches']} "
+        f"of {s['reload_total']} prompts: check your M7 load_mlx_adapter"
+    )
+    if s["tiny"]:
+        assert s["heldout_after"] < s["heldout_before"], "The tiny run should still learn"
+        return
+    drop = s["heldout_before"] - s["heldout_after"]
+    assert drop >= LOSS_DROP, (
+        f"The held-out loss went from {s['heldout_before']:.3f} to {s['heldout_after']:.3f}; it "
+        f"should fall by at least {LOSS_DROP:g}. Try the defaults: rank 8, alpha 16, "
+        "learning rate 2e-4, 2 epochs"
+    )
+    gain = s["tuned"]["chrf"] - s["base"]["chrf"]
+    assert gain >= STYLE_GAIN, (
+        f"The rewrites scored chrF {s['tuned']['chrf']:.1f}, vs {s['base']['chrf']:.1f} before "
+        f"training: they should be at least {STYLE_GAIN:g} points closer to the house style"
+    )
+    assert s["peak_mem_gb"] <= MAX_PEAK_GB, (
+        f"Training peaked at {s['peak_mem_gb']:.1f} GB; the budget is {MAX_PEAK_GB:g} GB. Keep "
+        "gradient checkpointing on (don't pass --no-checkpointing), and close the lesson notebook"
+    )
+
+
+def test_qlora_run_was_full_size_with_your_code(outputs):
+    _own_code(_json(outputs, "run.json", "train.py"), "train.py run")
+
+
+ANSWER_IDS = sorted(json.loads((MODULE_DIR / "tests" / "answer_hashes.json").read_text()))
+
+
+@pytest.mark.parametrize("qid", ANSWER_IDS)
+def test_understanding(qid):
+    ok, message = check_answer(MODULE_DIR, "m08", qid)
+    assert ok, message

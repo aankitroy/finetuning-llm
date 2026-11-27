@@ -1,0 +1,32 @@
+# M8 reference answers. Use `make solution M=08 EX=q1` instead of reading this file,
+# so the dashboard shows what you did unaided.
+
+[q1]
+kind = "number"
+answer = "8"
+why = "Each extra bit doubles the levels: 2**3 = 8 (codes 0 to 7). 4 bits give 16 and 8 bits give 256. Section 1 lists them."
+
+[q2]
+kind = "choice"
+answer = "b"
+why = "A smaller group has a smaller range, so its 16 levels sit closer together and rounding moves each weight less. But every group keeps its own 16-bit scale and bias, so twice as many groups means 4 + 32/32 = 5 bits a weight instead of 4.5. Section 3 measures both."
+
+[q3]
+kind = "number"
+answer = "39"
+why = "70,000,000,000 x 4.5 bits / 8 = 39.4 billion bytes, about 39 GB: just over your Mac's 36 GB, so a 70B model needs an even smaller format (or a bigger Mac). Exercises 3 and 4 do this sum."
+
+[q4]
+kind = "choice"
+answer = "c"
+why = "The forward pass uses the 4-bit weights (turned back into numbers on the fly), so the backward pass can send gradients through them to the layers below and to A and B. The codes themselves never change; only the small 16-bit adapters do. Section 5 checks this on one layer."
+
+[q5]
+kind = "choice"
+answer = "b"
+why = "Training normally keeps every layer's activations for the backward pass. Checkpointing keeps only the input to each block and recomputes the inside when the backward pass needs it: 5 GB less here, for about 8% more time. Section 6 measures it."
+
+[q6]
+kind = "choice"
+answer = "a"
+why = "4 bits made no measurable difference to this model on this task (the small differences are noise), at 4.3 GB instead of 15. It isn't always free: smaller models and harder tasks lose more, and 2 or 3 bits usually hurt. Section 4 compares the 1.5B at 16, 8 and 4 bits."
