@@ -8,7 +8,7 @@
 
 **Download:** [Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) (about 15 GB, Apache-2.0 licence), once, by `prepare.py`. After that only your 4.3 GB 4-bit copy is used. The lesson uses the 1.5B model from M7. The checkpoint's exercise tests use tiny random models.
 
-**Memory:** `prepare.py` peaked at about 8 GB and `train.py` at about 8.5 GB on the reference Mac. The lesson peaks at about QQ_LESSON_PEAK GB. Close the lesson notebook (or restart its kernel) before you run `train.py`.
+**Memory:** `prepare.py` peaked at about 8 GB and `train.py` at about 8.5 GB on the reference Mac. The lesson peaks at about 8 GB. Close the lesson notebook (or restart its kernel) before you run `train.py`.
 
 **Mac only:** MLX runs only on Apple-silicon Macs.
 
