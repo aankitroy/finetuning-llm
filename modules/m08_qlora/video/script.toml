@@ -37,7 +37,7 @@ narration = "What do four bits cost? Before any training, the held-out loss was 
 [[scene]]
 id = "s07"
 visual = "qlora"
-narration = "That's where QLoRA comes in. The four-bit weights stay frozen. In the forward pass, they're turned back into numbers on the fly. The gradient flows through them, back to A and B, which are ordinary sixteen-bit numbers. Rank eight, on the four attention projections, in all twenty-eight blocks: five million, forty-six thousand numbers. Zero point zero six six percent."
+narration = "That's where QLoRA comes in. The four-bit weights stay frozen. In the forward pass, they're turned back into numbers on the fly. The gradient flows through them, back to A and B, which are ordinary thirty-two-bit numbers. Rank eight, on the four attention projections, in all twenty-eight blocks: five million, forty-six thousand numbers. Zero point zero six six percent."
 
 [[scene]]
 id = "s08"

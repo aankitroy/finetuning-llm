@@ -22,7 +22,7 @@ hint = "Every group stores two extra 16-bit numbers. Share them out over the wei
 id = "4"
 test = "test_quantized_gb"
 name = "quantized_gb"
-hint = "Weights times bits each, then bits to bytes, then bytes to GB. Section 3 does it for the 1.5B model."
+hint = "Weights times bits each, then bits to bytes, then bytes to GB. Section 3 does it for the 7B model."
 
 [[exercise]]
 id = "5"

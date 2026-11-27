@@ -323,8 +323,8 @@
     const lk = lock(g, K, 528, 165, K.color.muted);
     const deq = box(g, K, 600, 195, 260, 70, "back to numbers", { dash: "8 6", stroke: K.color.cobalt, ink: K.color.cobalt, size: 22 });
     const side = K.el(g, "g", {});
-    box(side, K, 250, 345, 310, 70, "A: 16-bit", { stroke: K.color.moss, ink: K.color.moss, size: 22 });
-    box(side, K, 600, 345, 260, 70, "B: 16-bit", { stroke: K.color.moss, ink: K.color.moss, size: 22 });
+    box(side, K, 250, 345, 310, 70, "A: 32-bit", { stroke: K.color.moss, ink: K.color.moss, size: 22 });
+    box(side, K, 600, 345, 260, 70, "B: 32-bit", { stroke: K.color.moss, ink: K.color.moss, size: 22 });
     const plus = K.el(g, "g", {});
     K.el(plus, "circle", { cx: 960, cy: 300, r: 28, fill: K.color.paper, stroke: K.color.ink, "stroke-width": 2 });
     K.text(plus, 960, 311, "+", { "font-size": 34, "text-anchor": "middle" });

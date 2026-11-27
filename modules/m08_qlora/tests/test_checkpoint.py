@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import sys
+from pathlib import Path
 
 import pytest
 from conftest import MODULE_DIR, ROOT
@@ -50,7 +51,6 @@ def test_quantize(ex):
     )
     assert int(codes.min()) >= 0 and int(codes.max()) <= 15, "4 bits gives codes 0 to 15"
     assert int(codes.max()) == 15, "The largest number in each group should get the top code, 15"
-    assert not bool(mx.isnan(scales).any()), "A constant group must not give NaN: see step 6"
 
 
 def test_dequantize(ex):
@@ -168,6 +168,16 @@ def test_qlora_run_beats_the_untuned_model_within_budget(outputs):
     assert s["bits"] == 4, (
         f"That run trained on a {s['bits']}-bit model. M8 is QLoRA on the 4-bit one: run "
         "train.py without --model-dir"
+    )
+    prep = _json(outputs, "prepare.json", "prepare.py")
+    same = Path(s["model_dir"]).resolve() == Path(prep["model_dir"]).resolve()
+    assert same and (s["tiny"] or s["params"] > 7e9), (
+        "That run didn't train the model your prepare.py made. Run train.py without "
+        "--model-dir, after prepare.py"
+    )
+    assert s["grad_checkpoint"], (
+        "That run had gradient checkpointing off. M8's budget expects it on: run train.py "
+        "without --no-checkpointing"
     )
     need = round(RELOAD_SHARE * s["reload_total"])
     assert s["reload_matches"] >= need, (

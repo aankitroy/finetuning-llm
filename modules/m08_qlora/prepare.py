@@ -1,4 +1,4 @@
-"""Quantize Qwen2.5-7B-Instruct to 4 bits with your exercise 5, once. About a minute.
+"""Quantize Qwen2.5-7B-Instruct to 4 bits with your exercise 5, once. Seconds, once downloaded.
 
     uv run python modules/m08_qlora/prepare.py              # 4 bits, groups of 64
     uv run python modules/m08_qlora/prepare.py --bits 8     # an 8-bit copy too (stretch)
@@ -31,6 +31,10 @@ from common.checkpoint import load_exercise  # noqa: E402
 MODEL = "Qwen/Qwen2.5-7B-Instruct"
 
 
+class ExerciseError(Exception):
+    """An exercise returned the wrong kind of thing."""
+
+
 def load_m07_train():
     """M7's train.py, as a library: peak memory, MLX checks, the tiny model."""
     spec = importlib.util.spec_from_file_location("m07_train", M7_DIR / "train.py")
@@ -57,7 +61,16 @@ def preflight(ex) -> None:
     import mlx.core as mx
 
     ex.dequantize(*ex.quantize(mx.zeros((1, 4)), 4, 4), 4)
-    ex.quantized_gb(1, 4, 64)
+    for n, name, call in [
+        (3, "bits_per_weight", lambda: ex.bits_per_weight(4, 64)),
+        (4, "quantized_gb", lambda: ex.quantized_gb(1, 4, 64)),
+    ]:
+        value = call()
+        if isinstance(value, bool) or not isinstance(value, int | float):
+            raise ExerciseError(
+                f"{name} returned {value!r}, not a number. Did you forget the return "
+                f"(exercise {n})?"
+            )
     if "raise NotImplementedError" in __import__("inspect").getsource(ex.convert_to_4bit):
         raise NotImplementedError("Exercise 5: convert_to_4bit")
 
@@ -112,7 +125,7 @@ def main() -> int:
         print(f"Not yet: {e} isn't written. Finish all five exercises, then run this again.")
         return 1
     except Exception as e:
-        return m7.explain(e)
+        return m7.explain(e, model=MODEL, size="about 15 GB")
 
     try:
         src = source_path(args.tiny)
@@ -133,8 +146,15 @@ def main() -> int:
     try:
         ex.convert_to_4bit(str(src), str(out), args.bits, args.group_size)
     except Exception as e:
-        return m7.explain(e)
+        return m7.explain(e, model=MODEL, size="about 15 GB")
     seconds = time.perf_counter() - start
+    if not (out / "config.json").exists():
+        print(
+            f"convert_to_4bit didn't write a model to {out}. Pass out_dir to convert as its "
+            "second argument (exercise 5). If a folder called mlx_model appeared next to where "
+            "you ran this, it's a stray copy: you can delete it."
+        )
+        return 1
 
     config = json.loads((out / "config.json").read_text()) if out.exists() else {}
     q = config.get("quantization") or {}

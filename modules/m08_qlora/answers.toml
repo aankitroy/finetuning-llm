@@ -22,7 +22,7 @@ answer = ""
 question = """The 7B's weights are frozen 4-bit codes, which can't be nudged by a gradient. How does QLoRA still learn?
   a) It doesn't need gradients at all: the adapters are copied straight from the reference rewrites, one layer at a time
   b) Each step quietly turns the codes back into 16-bit numbers, updates them, and quantizes them again before the next step
-  c) The gradient passes through the frozen weights back to A and B, which are ordinary 16-bit numbers that train
+  c) The gradient passes through the frozen weights back to A and B, which are ordinary 32-bit numbers that train
   d) Only the last layer trains, which is kept at full precision"""
 answer = ""
 

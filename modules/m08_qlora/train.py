@@ -6,8 +6,9 @@
     uv run python modules/m08_qlora/train.py --tiny            # a tiny random model, seconds
 
 The 7B model's weights stay frozen in 4 bits; only the adapters (rank 8, alpha 16, on q, k, v
-and o in all 28 blocks) train, in 16 bits. Uses your M5 exercises for the batches and your M7
-exercises for the data, the adapter settings, the speed and reloading the adapter. Scores the
+and o in all 28 blocks) train, in ordinary 32-bit numbers. Uses your M5 exercises for the
+batches and your M7 exercises for the data, the adapter settings, the speed and reloading the
+adapter. Scores the
 untuned 4-bit model first, then the tuned one, saves the adapter, loads it back onto a fresh
 4-bit model and checks it gives the same replies. Writes outputs/m08/run.json, which
 `make check M=08` reads.
@@ -36,8 +37,15 @@ from common.checkpoint import load_exercise  # noqa: E402
 TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj"]
 
 
+MODEL = "Qwen/Qwen2.5-7B-Instruct"
+
+
 class ExerciseError(Exception):
-    """An exercise returned the wrong kind of thing, or a step is missing."""
+    """An exercise returned the wrong kind of thing."""
+
+
+class MissingStep(Exception):
+    """Something to run first (prepare.py), not a mistake in an exercise."""
 
 
 def _load(path: Path, name: str):
@@ -71,9 +79,14 @@ def check_model_dir(folder: Path) -> dict:
     """The folder prepare.py wrote: it must exist and hold a quantized model."""
     config_file = folder / "config.json"
     if not config_file.exists():
-        raise ExerciseError(
+        raise MissingStep(
             f"No quantized model in {folder}. Run prepare.py first: "
             "uv run python modules/m08_qlora/prepare.py"
+        )
+    if not list(folder.glob("*.safetensors")) or not (folder / "tokenizer_config.json").exists():
+        raise MissingStep(
+            f"The model in {folder} is incomplete (was prepare.py stopped halfway?). Run it "
+            "again: uv run python modules/m08_qlora/prepare.py"
         )
     q = json.loads(config_file.read_text()).get("quantization")
     if not q:
@@ -265,7 +278,7 @@ def run(args) -> dict:
         "bits": q.get("bits"),
         "group_size": q.get("group_size"),
         "model_gb": round(model_gb, 3),
-        "model_dir": str(folder),
+        "model_dir": str(folder.resolve()),
         "r": args.r,
         "alpha": args.alpha,
         "lr": args.lr,
@@ -341,8 +354,11 @@ def main() -> int:
         else:
             print(f"Not yet: {e} isn't written. Finish all five exercises, then run this again.")
         return 1
+    except MissingStep as e:
+        print(e)
+        return 1
     except Exception as e:
-        return m7.explain(e)
+        return m7.explain(e, model=MODEL, size="about 15 GB")
 
     out = outputs_dir()
     out.mkdir(parents=True, exist_ok=True)

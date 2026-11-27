@@ -19,7 +19,7 @@ why = "70,000,000,000 x 4.5 bits / 8 = 39.4 billion bytes, about 39 GB: just ove
 [q4]
 kind = "choice"
 answer = "c"
-why = "The forward pass uses the 4-bit weights (turned back into numbers on the fly), so the backward pass can send gradients through them to the layers below and to A and B. The codes themselves never change; only the small 16-bit adapters do. Section 5 checks this on one layer."
+why = "The forward pass uses the 4-bit weights (turned back into numbers on the fly), so the backward pass can send gradients through them to the layers below and to A and B. The codes themselves never change; only the small 32-bit adapters do. Section 5 checks this on one layer."
 
 [q5]
 kind = "choice"
