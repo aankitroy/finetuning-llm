@@ -1,0 +1,47 @@
+# M10 understanding checks. Put your answer between the quotes, then run: make check M=10
+# There are six questions. Numbers like "4", choices as a single letter like "b".
+# Predict first, then check yourself in lesson.ipynb. Stuck? make hint M=10 EX=q1
+
+[q1]
+question = """Before training, the base model's replies ran on and never ended. Why?
+  a) Its maximum reply length was set too high in train.py, so it had room to keep on writing
+  b) It was overloaded by the system prompt, which is far longer than anything it saw before
+  c) It was only ever trained to continue text, so it has no idea a reply should end
+  d) The chat template was missing"""
+answer = ""
+
+[q2]
+question = """Why are the system and user tokens given the label -100 in training?
+  a) So the loss only counts the assistant's replies: the model learns to answer, not to write questions
+  b) Because the system and user tokens are written in a different alphabet, and the model can't read them yet
+  c) So that the training runs faster: tokens with -100 are removed from the batch before the forward pass
+  d) Because they're padding"""
+answer = ""
+
+[q3]
+question = """In the stretch run without the end token in the labels, the format is right but the model never stops. Why?
+  a) The format line takes up all the reply's tokens, which leaves no room for the model to stop
+  b) It never got a reward for predicting the end token, so it never learned to write it
+  c) Without the end token, packing joins every chat into one, so the model can't see where any reply ends
+  d) The adapter wasn't saved"""
+answer = ""
+
+[q4]
+question = "You pack four chats of 300, 250, 200 and 100 tokens, in that order, into rows of at most 512 tokens with exercise 4. How many rows do you get?"
+answer = ""
+
+[q5]
+question = """The instruct model, told the format in its system prompt, got the two lines right about half the time, but the Removed line right only 1% of the time. Why?
+  a) The instruct model is too small to follow any instructions at all, whatever its system prompt says
+  b) Its system prompt was written in the wrong language for it, so it can only guess at what we mean
+  c) It ran out of tokens on almost every reply, so the Removed line was always cut off halfway
+  d) Nothing told it which words count as buzzwords; only training on your data taught that"""
+answer = ""
+
+[q6]
+question = """Why does train.py check every reply's format with code (parse_reply) instead of you reading a few?
+  a) Code checks all 100 replies the same way every time; a few you read can look fine while 1 in 5 is broken
+  b) Because reading the model's replies yourself is against the course rules and could leak the test set
+  c) Because parse_reply also fixes broken replies before they are counted, so the rate comes out higher
+  d) Code is faster to write"""
+answer = ""

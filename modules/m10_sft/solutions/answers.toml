@@ -1,0 +1,32 @@
+# M10 reference answers. Use `make solution M=10 EX=q1` instead of reading this file,
+# so the dashboard shows what you did unaided.
+
+[q1]
+kind = "choice"
+answer = "c"
+why = "A base model was trained to predict the next token of ordinary text. It has never been shown a conversation in which a reply ends, so it keeps going. An instruct model has been through exactly the training you're doing here. Section 0 shows both on the same prompt."
+
+[q2]
+kind = "choice"
+answer = "a"
+why = "Labels decide what the model is graded on. You want it to learn the replies, not to predict what users say or to recite the system prompt. -100 tokens still go through the model as context; they just don't count in the loss. Section 4."
+
+[q3]
+kind = "choice"
+answer = "b"
+why = "A model writes a token only if training raised its probability where it belongs. The end token is how a reply stops; take it out of the labels and nothing teaches the model to produce it, so it just keeps writing. Section 5."
+
+[q4]
+kind = "number"
+answer = "3"
+why = "300 starts a row; 300 + 250 = 550 doesn't fit, so 250 starts the second; 250 + 200 = 450 fits; 450 + 100 = 550 doesn't, so 100 starts a third. Three rows instead of four, with less padding. Section 6."
+
+[q5]
+kind = "choice"
+answer = "d"
+why = "A system prompt can describe a format, but 'the buzzwords' here means the 86 words on M5's list, and the prompt doesn't say which they are. Your tuned model learned them from hundreds of examples. Instructions can set the shape; data teaches the specifics. Section 7."
+
+[q6]
+kind = "choice"
+answer = "a"
+why = "A format is a promise to whatever reads the replies next, often another program. Checking every reply with the same rules gives a rate you can trust and compare between models; reading a handful can't. Sections 2 and 9."

@@ -1,0 +1,67 @@
+# Hints for `make hint M=10 EX=<id>`. `make solution` shows the reference answer.
+
+[[exercise]]
+id = "1"
+test = "test_format_reply"
+name = "format_reply"
+hint = "Two lines joined by a newline. The second line needs the buzzwords the given helper finds in the jargon, or a word for when there are none. Section 2 writes one reply by hand."
+
+[[exercise]]
+id = "2"
+test = "test_build_chat"
+name = "build_chat"
+hint = "A list of messages, each a role and its content: the system first, then two messages for every pair. Section 3 builds a three-exchange chat."
+
+[[exercise]]
+id = "3"
+test = "test_assistant_mask_every_reply_and_its_end"
+name = "assistant_mask"
+hint = "Walk the tokens once, remembering whether you're inside a reply. The header switches you in without being labelled itself; the end token is labelled and switches you out. Sections 4 and 5."
+
+[[exercise]]
+id = "4"
+test = "test_pack"
+name = "pack"
+hint = "Keep one row growing. Before adding the next example, ask whether it would push the row past the limit; if so, put the row away first. Section 6 packs a few chats by hand."
+
+[[exercise]]
+id = "5"
+test = "test_parse_reply"
+name = "parse_reply"
+hint = "Check the shape first (how many lines, how each one starts), and give up with None as soon as something's off. Then take what follows each label. Section 2."
+
+[[exercise]]
+id = "6"
+test = "test_format_report"
+name = "format_report"
+hint = "Three counters and one loop over replies and prompts together. A reply only counts as following the format if the model also stopped. Section 9 reads its own numbers the same way."
+
+[[exercise]]
+id = "q1"
+test = "test_understanding[q1]"
+hint = "What was the base model trained to do, and what had it never seen? Section 0."
+
+[[exercise]]
+id = "q2"
+test = "test_understanding[q2]"
+hint = "What does the loss do with a -100 label, and which part of the chat do you want the model to get better at? Section 4."
+
+[[exercise]]
+id = "q3"
+test = "test_understanding[q3]"
+hint = "What does putting a token in the labels make the model learn to do? Section 5."
+
+[[exercise]]
+id = "q4"
+test = "test_understanding[q4]"
+hint = "Walk through exercise 4's steps by hand, one chat at a time. Section 6."
+
+[[exercise]]
+id = "q5"
+test = "test_understanding[q5]"
+hint = "What would the instruct model need to know to get the Removed line exactly right, and where could it learn it? Section 7."
+
+[[exercise]]
+id = "q6"
+test = "test_understanding[q6]"
+hint = "If 10% of replies were broken, how many would you expect to spot by reading five? Sections 2 and 9."
