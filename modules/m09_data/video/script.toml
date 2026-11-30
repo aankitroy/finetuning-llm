@@ -1,0 +1,66 @@
+# The M9 video: narration (spoken by Kokoro, shown as captions) and which drawing goes with it.
+# After editing a narration, run: make narration M=09
+# Written for the voice: "J S O N" for JSON, "H T M L", "N F K C", "X O R" and "C C BY" spelled out,
+# "Min Hash" as two words, "de-dupe" and "de-duplicated", numbers in words.
+
+title = "M9 · Data: the part that actually matters"
+
+[[scene]]
+id = "s01"
+visual = "problem"
+narration = "Since M5, you've trained on five hundred clean pairs, written by hand. Real data arrives as a raw dump, with copies, broken lines, markup, and text you may not use. M9's dump has nine hundred and thirty-seven lines, built around your four hundred training pairs. Your job: get back to those four hundred."
+
+[[scene]]
+id = "s02"
+visual = "loading"
+narration = "The dump is J S O N lines: one object per line, in theory. Eight hundred and ninety-one lines are objects. Thirty were cut off, ten are blank, and six are J S O N, but not objects. Keys come spelled three ways. Your parse line function returns a clean row, or None, and never crashes."
+
+[[scene]]
+id = "s03"
+visual = "cleaning"
+narration = "Text that looks the same isn't always the same string. N F K C turns odd characters, like a non-breaking space, into plain ones. Every H T M L tag becomes a space, each entity becomes its character, and runs of spaces become one. What's left: cuts and savings will be realised, going forward."
+
+[[scene]]
+id = "s04"
+visual = "exact"
+narration = "Among eight hundred and sixty rows, a hundred and eighty-five are exact copies. Copies add weight, not information: a pair seen five times is learned five times as hard. To find them, give each row a key: its cleaned jargon, in lowercase. Same key, same example. Keep the first."
+
+[[scene]]
+id = "s05"
+visual = "near"
+narration = "But change one word, customers to clients, and it's a different string, still a copy. So cut each text into shingles: overlapping pieces, five characters long. Jaccard similarity is the shingles two texts share, divided by all their different shingles. Sixty-nine of eighty-five: zero point eight one. An unrelated sentence: zero."
+
+[[scene]]
+id = "s06"
+visual = "minhash"
+narration = "Min Hash is faster. Hash every shingle, X O R each hash with a random mask to shuffle their order, and keep the smallest. Do that with a hundred and twenty-eight masks. The share that agree estimates the Jaccard: zero point seven seven, against a true zero point eight one. Your originals score at most about zero point two seven against each other; near copies, zero point seven four or more. So the threshold is zero point six."
+
+[[scene]]
+id = "s07"
+visual = "contamination"
+narration = "Sixty rows copy validation or test pairs: the exam answers. Trained without them, the small model's loss is zero point nine three three on the leaked test pairs, and zero point eight two eight on the rest. With them, the leaked pairs drop to zero point seven nine six, but the rest rise to zero point eight four two. The score lies. So drop leaks checks both sides, and the exam never changes."
+
+[[scene]]
+id = "s08"
+visual = "licences"
+narration = "Every row names its licence. Eight hundred are C C BY four point zero: use them, with credit. Twenty say all rights reserved, twenty say unknown, and twenty have none. No permission, no training. Then write a dataset card: what's in it, where it came from, the licence, how it was cleaned, and its limits."
+
+[[scene]]
+id = "s09"
+visual = "synthetic"
+narration = "Your four-bit seven B from M8 can write more: shown eight of your pairs, it writes five new ones, a hundred and twenty times. About six hundred lines, in seventy seconds. But they use eleven hundred and fifty-two different words, against your sixteen hundred and thirty-nine. They're shorter. Eighty-one start with We'll or We're, against seventeen. And seven keep a buzzword."
+
+[[scene]]
+id = "s10"
+visual = "funnel"
+narration = "Your build script counts what each step keeps. Real: nine thirty-seven lines, eight hundred parsed, seven ten filtered, four sixty de-duplicated, and four hundred with no leaks: exactly your originals. Synthetic: six hundred, five eighty-five, then five seventy-eight. At most one per real pair keeps four hundred."
+
+[[scene]]
+id = "s11"
+visual = "result"
+narration = "Do they help? The one point five B model, trained like M7, on M5's four hundred pairs: zero point six nine three. Add four hundred synthetic: zero point seven six six. Eleven hundred and twenty-one: zero point eight two zero. Synthetic only: one point zero zero one. More data, in another voice, made it worse. Quality beats quantity: data helps when it's like what you're tested on. More real pairs do help, a little less with each doubling."
+
+[[scene]]
+id = "s12"
+visual = "your_turn"
+narration = "Your turn: seven functions, from clean text to passes filters, six questions, and three scripts: generate, build, and train. The checkpoint wants exactly the four hundred real pairs, at least a hundred synthetic, a passing validator, and a held-out loss under zero point nine. You don't need to beat M7."
