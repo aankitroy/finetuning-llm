@@ -5,6 +5,7 @@ Uses the reference solutions and temp folders only. The MLX parts skip where MLX
 
 import importlib.util
 import json
+import shutil
 import subprocess
 import sys
 
@@ -250,3 +251,57 @@ def _env():
     env = dict(os.environ)
     env.pop("FTCOURSE_RECORD", None)
     return env
+
+
+# --- what the final review found ---
+
+
+def test_preflight_accepts_a_correct_jaccard_written_with_arrays():
+    build = _load(M / "build.py", "m09_build_arrays")
+    sol = _load(M / "solutions" / "exercises.py", "m09_sol_arrays")
+    m7 = _load(REPO_ROOT / "modules" / "m07_lora_tools" / "solutions" / "exercises.py", "m07_sol3")
+    sol.estimated_jaccard = lambda a, b: float((a == b).mean())  # right for real signatures
+    build.preflight(sol, m7)
+
+
+def test_build_counts_real_and_synthetic_even_if_rows_are_copied(tmp_path):
+    """A pipeline that returns fresh rows with just jargon, plain and source is still correct."""
+    work = tmp_path / "copying"
+    shutil.copytree(M, work / "modules" / "m09_data", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(REPO_ROOT / "modules" / "m07_lora_tools", work / "modules" / "m07_lora_tools",
+                    ignore=shutil.ignore_patterns("__pycache__"))  # fmt: skip
+    shutil.copytree(M5_DATA, work / "modules" / "m05_full_finetune" / "data")
+    shutil.copytree(REPO_ROOT / "common", work / "common")
+    sol = work / "modules" / "m09_data" / "solutions" / "exercises.py"
+    sol.write_text(
+        sol.read_text()
+        + "\n\n_dedupe, _drop = dedupe, drop_leaks\n"
+        + "def _fresh(r):\n    return {k: r.get(k) for k in ('jargon', 'plain', 'source')}\n"
+        + "def dedupe(rows, threshold):\n    return [_fresh(r) for r in _dedupe(rows, threshold)]\n"
+        + "def drop_leaks(rows, held_out, threshold):\n"
+        + "    return [_fresh(r) for r in _drop(rows, held_out, threshold)]\n"
+    )
+    out = tmp_path / "out" / "m09"
+    out.mkdir(parents=True)
+    good = [json.loads(line) for line in (M / "data" / "unlicensed_pairs.jsonl").open()]
+    lines = [json.dumps(r | {"source": "synthetic", "license": "CC-BY-4.0"}) for r in good]
+    (out / "synthetic_raw.jsonl").write_text("\n".join(lines) + "\n")
+    env = {"FTCOURSE_SOLUTIONS": "1", "FTCOURSE_OUTPUTS": str(tmp_path / "out"),
+           "PYTHONPATH": str(work)}  # fmt: skip
+    run = subprocess.run([sys.executable, str(work / "modules" / "m09_data" / "build.py")],
+                         env={**_env(), **env}, capture_output=True, text=True)  # fmt: skip
+    assert (out / "build.json").exists(), run.stdout + run.stderr
+    s = json.loads((out / "build.json").read_text())
+    assert s["real_kept"] == 400 and s["synthetic_kept"] > 0, run.stdout + run.stderr
+
+
+def test_raw_dump_rebuilds_exactly_without_touching_the_repo(tmp_path):
+    before = {f: (M / "data" / f).stat().st_mtime_ns for f in ("raw.jsonl", "raw_counts.json")}
+    subprocess.run(
+        [sys.executable, str(M / "data" / "build_raw.py"), "--out", str(tmp_path)],
+        check=True,
+        capture_output=True,
+    )
+    for f in ("raw.jsonl", "raw_counts.json"):
+        assert (tmp_path / f).read_bytes() == (M / "data" / f).read_bytes(), f
+        assert (M / "data" / f).stat().st_mtime_ns == before[f], f"{f} in the repo was rewritten"

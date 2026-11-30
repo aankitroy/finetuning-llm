@@ -191,9 +191,15 @@ def expected_funnel(lines: list[str]) -> dict:
 
 
 def main() -> None:
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Rebuild raw.jsonl and raw_counts.json.")
+    ap.add_argument("--out", default=str(HERE), help="where to write them (default: here)")
+    out = Path(ap.parse_args().out)
+    out.mkdir(parents=True, exist_ok=True)
     lines, kinds = build()
     funnel = expected_funnel(lines)
-    (HERE / "raw.jsonl").write_text("".join(line + "\n" for line in lines))
+    (out / "raw.jsonl").write_text("".join(line + "\n" for line in lines))
     counts = {
         "kinds": kinds,
         "funnel": funnel,
@@ -201,7 +207,7 @@ def main() -> None:
         "dedup_threshold": DEDUP_THRESHOLD,
         "leak_threshold": LEAK_THRESHOLD,
     }
-    (HERE / "raw_counts.json").write_text(json.dumps(counts, indent=2) + "\n")
+    (out / "raw_counts.json").write_text(json.dumps(counts, indent=2) + "\n")
     print(json.dumps(counts, indent=2))
 
 

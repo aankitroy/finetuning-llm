@@ -263,15 +263,6 @@ def test_pipeline_on_the_raw_dump(ex):
     )
 
 
-def test_raw_dump_is_reproducible():
-    import subprocess
-    import sys
-
-    before = (DATA / "raw.jsonl").read_bytes()
-    subprocess.run([sys.executable, str(DATA / "build_raw.py")], check=True, capture_output=True)
-    assert (DATA / "raw.jsonl").read_bytes() == before, "build_raw.py should rebuild it exactly"
-
-
 def test_signature_is_a_numpy_friendly_list(ex):
     sig = ex.minhash_signature(SENTENCE)
     assert np.asarray(sig).dtype.kind in "iu", "Signatures hold whole numbers"

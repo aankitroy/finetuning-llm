@@ -63,11 +63,15 @@ def read_jsonl(path: Path) -> list[dict]:
 def preflight(ex, ex7) -> None:
     """Call every exercise once on something tiny: an unwritten or broken one stops us here."""
     row = {"jargon": "We will leverage synergies going forward to win.", "plain": "We'll win."}
+
+    def same(sig):  # a real signature against itself, as dedupe will call it
+        return ex.estimated_jaccard(sig, sig)
+
     checks = [
         (1, "clean_text", lambda: ex.clean_text(" a "), str),
         (2, "parse_line", lambda: ex.parse_line("[]", ALLOWED_LICENSES), type(None)),
         (3, "minhash_signature", lambda: ex.minhash_signature("hello there"), None),
-        (4, "estimated_jaccard", lambda: ex.estimated_jaccard([1, 2], [1, 3]), (int, float)),
+        (4, "estimated_jaccard", lambda: same(ex.minhash_signature("hello there")), (int, float)),
         (5, "dedupe", lambda: ex.dedupe([row, row], 0.6), list),
         (6, "drop_leaks", lambda: ex.drop_leaks([row], [row], 0.5), list),
         (7, "passes_filters", lambda: ex.passes_filters(row, ["synergies"]), None),
@@ -140,19 +144,17 @@ def build(args) -> dict:
     real = [r for r in real if ex.passes_filters(r, buzzwords)]
     syn = [r for r in syn if ex.passes_filters(r, buzzwords)]
     step("passes_filters", real, syn)
-    for r in real:
-        r["synthetic"] = False
-    for r in syn:
-        r["synthetic"] = True
+    # Which rows are synthetic, by their text: your dedupe and drop_leaks may return new dicts
+    real_texts = {r["jargon"] for r in real}
+
+    def split(rows):
+        return [r for r in rows if r["jargon"] in real_texts], [
+            r for r in rows if r["jargon"] not in real_texts
+        ]
+
     both = ex.dedupe(real + syn, DEDUP_THRESHOLD)  # real first: a synthetic copy of one goes
-    step(
-        "dedupe",
-        [r for r in both if not r.get("synthetic")],
-        [r for r in both if r.get("synthetic")],
-    )
-    both = ex.drop_leaks(both, val + test, LEAK_THRESHOLD)
-    real = [r for r in both if not r.get("synthetic")]
-    syn = [r for r in both if r.get("synthetic")]
+    step("dedupe", *split(both))
+    real, syn = split(ex.drop_leaks(both, val + test, LEAK_THRESHOLD))
     step("drop_leaks", real, syn)
     cap = int(args.synthetic_per_real * len(real))
     capped = len(syn) - min(len(syn), cap)
