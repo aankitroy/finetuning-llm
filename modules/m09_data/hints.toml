@@ -10,7 +10,7 @@ hint = "Four tidy-ups, in order: odd characters to plain ones, markup to spaces,
 id = "2"
 test = "test_parse_line_good_rows"
 name = "parse_line"
-hint = "Every way a line can be bad gets a None, and a line that isn't JSON makes json.loads raise, so catch that. Section 1 sorts a handful of real lines from the dump."
+hint = "Every way a line can be bad gets a None, and reading a line that isn't JSON raises an error you can catch. Section 1 sorts every line of the dump by kind."
 
 [[exercise]]
 id = "3"

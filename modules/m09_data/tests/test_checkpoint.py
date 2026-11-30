@@ -322,7 +322,7 @@ def test_build_cleaned_the_dump_and_kept_synthetic_pairs(outputs):
     _own_code(s, "build.py run")
     assert s["real_kept"] == COUNTS["funnel"]["no_leaks"], (
         f"From the raw dump your pipeline kept {s['real_kept']} pairs; a correct one keeps "
-        f"{COUNTS['funnel']['no_leaks']}. make check M=09 shows which exercise is off"
+        f"{COUNTS['funnel']['no_leaks']}. The exercise tests above show which step is off"
     )
     if not s["synthetic_tiny"]:
         assert s["synthetic_kept"] >= MIN_SYNTHETIC, (
