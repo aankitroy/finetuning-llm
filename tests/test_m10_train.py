@@ -104,3 +104,26 @@ def test_packed_batches_keep_labels_lined_up(train):
     args.no_packing = True
     _, plain = train.training_batches(sol, train.TinyChat(), chats, args)
     assert plain["rows"] == 10
+
+
+# --- what the final review found ---
+
+
+def test_a_pack_that_returns_no_rows_is_named_not_a_hang(train):
+    import argparse
+
+    sol = _load(M / "solutions" / "exercises.py", "m10_sol_empty_pack")
+    sol.pack = lambda examples, max_len: []  # e.g. `return rows` indented into the loop, emptied
+    chats = [sol.build_chat([{"jargon": "We leverage it.", "plain": "We use it."}], "S", [])]
+    args = argparse.Namespace(no_packing=False, seed=0, tiny=True)
+    with pytest.raises(train.ExerciseError, match="exercise 4"):
+        train.training_batches(sol, train.TinyChat(), chats, args)
+
+
+def test_preflight_checks_pack_keeps_examples(train):
+    m7 = train.load_m07_train()
+    m7_sol = _load(REPO_ROOT / "modules" / "m07_lora_tools" / "solutions" / "exercises.py", "m7s2")
+    sol = _load(M / "solutions" / "exercises.py", "m10_sol_pack_pf")
+    sol.pack = lambda examples, max_len: [examples[0]]  # drops all but the first
+    with pytest.raises(train.ExerciseError, match="exercise 4"):
+        train.preflight(sol, m7_sol, m7)

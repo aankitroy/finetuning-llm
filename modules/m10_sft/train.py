@@ -1,4 +1,4 @@
-"""Turn base Qwen2.5-1.5B into your rewrite assistant, with your M9 data. About 3 minutes.
+"""Turn base Qwen2.5-1.5B into your rewrite assistant, with your M9 data. About 2 minutes.
 
     uv run python modules/m10_sft/train.py                   # after M9's build.py
     uv run python modules/m10_sft/train.py --no-end-token    # stretch: what if it never sees one?
@@ -156,9 +156,12 @@ def preflight(ex, ex7, m7) -> None:
         raise ExerciseError(
             f"assistant_mask should return one label per token, not {labels!r} (exercise 3)"
         )
-    rows = ex.pack([([5], [5])], 4)
-    if not isinstance(rows, list):
-        raise ExerciseError(f"pack should return a list of rows, not {rows!r} (exercise 4)")
+    rows = ex.pack([([5], [5]), ([6], [6])], 4)
+    if not isinstance(rows, list) or [list(r[0]) for r in rows] != [[5, 6]]:
+        raise ExerciseError(
+            f"pack should put two short examples in one row, [5, 6], not {rows!r:.80} "
+            "(exercise 4). Is `return rows` after the loop, not inside it?"
+        )
     ex.parse_reply("Plain: a\nRemoved: none")
     report = ex.format_report([{"text": "x", "stopped": False}], ["x"], [])
     if not isinstance(report, dict) or "format_rate" not in report:
@@ -193,6 +196,11 @@ def training_batches(ex, text, chats, args, end_token=True):
             labels = [-100 if t == text.end_id else lab for t, lab in zip(ids, labels, strict=True)]
         examples.append((ids, labels))
     rows = examples if args.no_packing else ex.pack(examples, MAX_LEN)
+    if not rows:
+        raise ExerciseError(
+            f"pack returned no rows for {len(examples)} chats (exercise 4). Is `return rows` "
+            "after the loop, not inside it?"
+        )
     per_step = 2 * ROWS_PER_STEP if args.no_packing else ROWS_PER_STEP
     rng = random.Random(args.seed)
     batches, order = [], list(range(len(rows)))

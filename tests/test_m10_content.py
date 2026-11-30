@@ -363,3 +363,9 @@ def test_scripts_agree_on_the_settings():
     assert "MAX_LEN = 512" in train and "rows of 512 tokens" in readme
     test = (M / "tests" / "test_checkpoint.py").read_text()
     assert 'MODEL = "Qwen/Qwen2.5-1.5B"' in test
+
+
+def test_trl_snippet_says_what_the_template_needs():
+    """trl's assistant_only_loss raises on Qwen2.5's stock template: the lesson must say so."""
+    text = _markdown()
+    assert "{% generation %}" in text, "say which markers trl needs in the chat template"
