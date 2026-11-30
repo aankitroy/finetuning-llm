@@ -2,13 +2,13 @@ id = "m08"
 title = "QLoRA: bigger models, same laptop"
 part = "C · Efficient tuning"
 order = 8
-summary = "Fine-tune a 7B–8B model in 4-bit on 36 GB."
+summary = "Quantize a 7B model to 4 bits and train LoRA adapters on it, in under 9 GB."
 est_minutes = 240
 
 [next]
-start = "Read modules/m08_qlora/README.md, then open lesson.ipynb"
+start = "Watch the video on the dashboard, then read modules/m08_qlora/README.md and open lesson.ipynb"
 finish = "make check M=08"
-why = "Your QLoRA run fits the memory budget and beats the untuned 4-bit baseline"
+why = "Your QLoRA run fits the memory budget and beats the untuned 4-bit model"
 
 [artifacts]
 any = ["outputs/m08/*"]
@@ -32,3 +32,51 @@ better = "higher"
 key = "trainable_pct"
 label = "Trainable parameters (%)"
 better = "lower"
+
+[[steps]]
+kind = "video"
+title = "Watch the video"
+detail = "A 4-minute narrated animation of the whole idea: why a 7B model doesn't fit, squeezing weights into 4 bits a group at a time, how the adapters still learn, and gradient checkpointing. Watch it first, with the sound on (captions too)."
+
+[[steps]]
+kind = "lesson"
+title = "Run the lesson"
+detail = "Open the notebook and run every cell, top to bottom. It uses Qwen2.5-1.5B-Instruct from M7, so it runs in a few minutes. When a cell says Predict, write your guess down before running it. Save the notebook (Cmd-S) so your progress shows here."
+command = "uv run jupyter lab modules/m08_qlora/lesson.ipynb"
+file = "lesson.ipynb"
+
+[[steps]]
+kind = "exercises"
+title = "Write the exercises"
+detail = "Open exercises.py and replace each `raise NotImplementedError` with your code, following the numbered steps. Run make check M=08 as often as you like; this panel shows which exercises pass."
+command = "make check M=08"
+file = "exercises.py"
+
+[[steps]]
+kind = "answers"
+title = "Answer the understanding checks"
+detail = "Open answers.toml and put your answer between the quotes for each question. Predict first, then check yourself in the notebook."
+command = "make check M=08"
+file = "answers.toml"
+
+[[steps]]
+kind = "train"
+title = "Quantize the 7B model"
+detail = "Downloads Qwen2.5-7B-Instruct the first time (about 15 GB), then quantizes it to 4 bits with your exercise 5: about 4.3 GB. Takes seconds once downloaded, up to about 8 GB of memory."
+command = "uv run python modules/m08_qlora/prepare.py"
+file = "outputs/m08/prepare.json"
+metric = "size_gb"
+
+[[steps]]
+kind = "train"
+title = "Train QLoRA"
+detail = "Trains rank-8 adapters on the frozen 4-bit 7B model with gradient checkpointing, scores it against the untuned model, saves the adapter and loads it back with your M7 code. About 3 minutes, up to about 9 GB of memory."
+command = "uv run python modules/m08_qlora/train.py"
+file = "outputs/m08/run.json"
+metric = "heldout_after"
+
+[[steps]]
+kind = "checkpoint"
+title = "Pass the checkpoint"
+detail = "Checks your exercises, your answers, your 4-bit model and your run together. M8 turns green when everything passes."
+command = "make check M=08"

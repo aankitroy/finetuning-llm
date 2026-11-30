@@ -23,6 +23,7 @@ import importlib.util
 import inspect
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -644,17 +645,34 @@ def preflight(ex) -> None:
             raise NotImplementedError(f"Exercise {5 if 'peft' in name else 6}: {name}")
 
 
-def where(e: Exception) -> str:
+def _exercise_frame(e: Exception):
     frames = [
         f for f in traceback.extract_tb(e.__traceback__) if f.filename.endswith("exercises.py")
     ]
-    if not frames:
+    return frames[-1] if frames else None
+
+
+def _module_number(filename: str) -> str:
+    """ "07" for .../modules/m07_lora_tools/exercises.py: whichever module's file it was."""
+    match = re.search(r"m(\d\d)_[^/\\]*[/\\](?:solutions[/\\])?exercises\.py$", filename)
+    return match.group(1) if match else "07"
+
+
+def where(e: Exception) -> str:
+    frame = _exercise_frame(e)
+    if frame is None:
         return ""
-    module = "M5" if "m05_" in frames[-1].filename else "M7"
-    return f" It happened in your {module} {frames[-1].name}, line {frames[-1].lineno}."
+    module = f"M{int(_module_number(frame.filename))}"
+    return f" It happened in your {module} {frame.name}, line {frame.lineno}."
 
 
-def explain(e: Exception) -> int:
+def check_hint(e: Exception) -> str:
+    frame = _exercise_frame(e)
+    nn = _module_number(frame.filename) if frame else "07"
+    return f"Run make check M={nn} to see which test fails, and why."
+
+
+def explain(e: Exception, model: str = MODEL, size: str = "about 3 GB") -> int:
     """A plain message for the usual problems; a real bug in the course code still raises."""
     if type(e).__name__ == "ExerciseError":  # ours, or M5's (a different class, same idea)
         print(f"Your exercises returned something unexpected: {e}")
@@ -665,11 +683,11 @@ def explain(e: Exception) -> int:
         return 1
     if where(e):  # a bug in an exercise: say so plainly, not with a traceback
         print(f"One of your exercises raised {type(e).__name__}: {e}.{where(e)}")
-        print("Run make check M=07 (or M=05) to see which test fails, and why.")
+        print(check_hint(e))
         return 1
     if isinstance(e, OSError):
-        print(f"Couldn't load {MODEL} ({e}).")
-        print("Connect to the internet once so it can download (about 3 GB), or use --tiny.")
+        print(f"Couldn't load {model} ({e}).")
+        print(f"Connect to the internet once so it can download ({size}), or use --tiny.")
         return 1
     raise e
 

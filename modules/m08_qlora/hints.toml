@@ -1,0 +1,61 @@
+# Hints for `make hint M=08 EX=<id>`. `make solution` shows the reference answer.
+
+[[exercise]]
+id = "1"
+test = "test_quantize"
+name = "quantize"
+hint = "Work one group at a time: lay the weights out so each group of group_size numbers sits on its own, then its smallest number is level 0 and its largest is the top level. Section 2 does one group by hand."
+
+[[exercise]]
+id = "2"
+test = "test_dequantize"
+name = "dequantize"
+hint = "A code counts how many steps above the group's lowest number a weight sits. Each group has its own step size and its own lowest number. Section 2 turns one group back."
+
+[[exercise]]
+id = "3"
+test = "test_bits_per_weight"
+name = "bits_per_weight"
+hint = "Every group stores two extra 16-bit numbers. Share them out over the weights in the group. Section 3 counts it for groups of 64."
+
+[[exercise]]
+id = "4"
+test = "test_quantized_gb"
+name = "quantized_gb"
+hint = "Weights times bits each, then bits to bytes, then bytes to GB. Section 3 does it for the 7B model."
+
+[[exercise]]
+id = "5"
+test = "test_convert_to_4bit"
+name = "convert_to_4bit"
+hint = "mlx-lm has one function that reads a Hugging Face model and writes an MLX one; ask it to quantize, and tell it the bits and the group size. Section 4 uses it on the 1.5B model."
+
+[[exercise]]
+id = "q1"
+test = "test_understanding[q1]"
+hint = "Count the codes 1 bit can make (0, 1), then 2 bits (00, 01, 10, 11). Section 1 lists them."
+
+[[exercise]]
+id = "q2"
+test = "test_understanding[q2]"
+hint = "Two things depend on the group size: how far apart the levels sit, and how many scales and biases are stored. Section 3 measures both."
+
+[[exercise]]
+id = "q3"
+test = "test_understanding[q3]"
+hint = "The same sum as exercise 4, with 70 billion weights."
+
+[[exercise]]
+id = "q4"
+test = "test_understanding[q4]"
+hint = "What does the forward pass do with the 4-bit weights, and which numbers have requires_grad on? Section 5 follows one gradient."
+
+[[exercise]]
+id = "q5"
+test = "test_understanding[q5]"
+hint = "What does the backward pass need from the forward pass, and what if you didn't keep it? Section 6 measures both runs."
+
+[[exercise]]
+id = "q6"
+test = "test_understanding[q6]"
+hint = "Compare the three losses with how much they differ from run to run, and with the memory each needs. Section 4 shows the same for the 1.5B."

@@ -1,0 +1,26 @@
+{
+  "q1": {
+    "kind": "number",
+    "sha256": "b2ae6d3029a1be5392dbdf2132ca7492861ed14eeb83da63a975d76b5b319c82"
+  },
+  "q2": {
+    "kind": "choice",
+    "sha256": "e83134ff71b259c84509d0dcc6290bc33b93aabb01af0917187fa4ceed5d3ef3"
+  },
+  "q3": {
+    "kind": "number",
+    "sha256": "3dcb9a67aa01d937f9f0b26ec563a70a4ceeabac216c5f6c04d3691886dd6672"
+  },
+  "q4": {
+    "kind": "choice",
+    "sha256": "771a4ab668c4d36caea5d3ec2f6b4036cc189270d3af593e5e37657293ad52b2"
+  },
+  "q5": {
+    "kind": "choice",
+    "sha256": "4475de7df341deaa4beb47586d545506b98c13b1ff907e739f9c39683f8dd5a6"
+  },
+  "q6": {
+    "kind": "choice",
+    "sha256": "ca16542d40e01c9eb45bab7909d87e03df598472833f64c29ca4dfde4f5c940f"
+  }
+}
