@@ -8,7 +8,7 @@
 
 **Download:** none. The lesson uses the 0.5B model from M5, `generate.py` uses your 4-bit 7B from M8, and `train.py` the 1.5B from M7. The checkpoint's exercise tests use a few sentences.
 
-**Memory:** `generate.py` peaked at about 13 GB and `train.py` at about 9.5 GB on the reference Mac. Close the lesson notebook (or restart its kernel) before you run them.
+**Memory:** `generate.py` peaked at about 13 GB and `train.py` at about 9.5 GB on the reference Mac. The lesson peaks at about 6 GB (about 9 GB when your M8 model is there for one live demo). Close the lesson notebook (or restart its kernel) before you run the scripts.
 
 **Mac only for the runs:** MLX runs only on Apple-silicon Macs. The exercises, `build.py` and `validate.py` run anywhere.
 
