@@ -4,11 +4,17 @@ Run `generate.py`, `build.py` and `train.py` in modules/m09_data first, then `ma
 The exercise tests run in seconds and need nothing else.
 """
 
+import hashlib
 import json
+import os
+import sys
 
 import numpy as np
 import pytest
 from conftest import MODULE_DIR, ROOT
+
+from common.checkpoint import check_answer
+from common.progress import report_metric
 
 DATA = MODULE_DIR / "data"
 M5_DATA = ROOT / "modules" / "m05_full_finetune" / "data"
@@ -269,3 +275,98 @@ def test_raw_dump_is_reproducible():
 def test_signature_is_a_numpy_friendly_list(ex):
     sig = ex.minhash_signature(SENTENCE)
     assert np.asarray(sig).dtype.kind in "iu", "Signatures hold whole numbers"
+
+
+# --- the runs ---
+
+MIN_SYNTHETIC = 100  # synthetic pairs your pipeline must keep (the reference run kept 400)
+M7_REFERENCE = 0.693  # held-out loss of M7's same run on M5's 400 pairs (reference Mac)
+MAX_HELDOUT = 0.90  # yours must stay under this: within about 0.2 of M7's. Beating it isn't needed
+MAX_PEAK_GB = 18.0  # M7's budget
+STEPS = 100  # the same number of steps as M7, so only the data differs
+
+
+def _json(outputs, name, command):
+    f = outputs / name
+    assert f.exists(), f"Nothing from {command} yet. Run: uv run python modules/m09_data/{command}"
+    return json.loads(f.read_text())
+
+
+def _own_code(s, what):
+    if os.environ.get("FTCOURSE_SOLUTIONS"):
+        return
+    assert not s.get("used_solutions"), (
+        f"That {what} used the reference solutions. Run it again with your own code."
+    )
+    now = hashlib.sha256((MODULE_DIR / "exercises.py").read_bytes()).hexdigest()
+    assert s.get("exercises_sha256") == now, (
+        f"exercises.py has changed since your last {what}. Run it again, so it uses the code "
+        "you're being checked on."
+    )
+
+
+def test_generate_wrote_synthetic_pairs(outputs):
+    s = _json(outputs, "generate.json", "generate.py")
+    if s["tiny"] and os.environ.get("FTCOURSE_SOLUTIONS"):
+        return
+    assert not s["tiny"], "That was a --tiny run. Run generate.py without --tiny."
+    assert s["json_lines"] >= MIN_SYNTHETIC, (
+        f"Your 7B model wrote only {s['json_lines']} usable lines; run generate.py again "
+        "(the default 120 prompts)"
+    )
+
+
+def test_build_cleaned_the_dump_and_kept_synthetic_pairs(outputs):
+    s = _json(outputs, "build.json", "build.py")
+    report_metric("examples", s["examples"])
+    _own_code(s, "build.py run")
+    assert s["real_kept"] == COUNTS["funnel"]["no_leaks"], (
+        f"From the raw dump your pipeline kept {s['real_kept']} pairs; a correct one keeps "
+        f"{COUNTS['funnel']['no_leaks']}. make check M=09 shows which exercise is off"
+    )
+    if not s["synthetic_tiny"]:
+        assert s["synthetic_kept"] >= MIN_SYNTHETIC, (
+            f"Only {s['synthetic_kept']} synthetic pairs made it in; at least {MIN_SYNTHETIC}, "
+            "please. Run generate.py, then build.py without --no-synthetic"
+        )
+    sys.path.insert(0, str(MODULE_DIR))
+    from validate import validate
+
+    problems, _ = validate(outputs)
+    assert not problems, "validate.py found problems in your dataset:\n" + "\n".join(problems)
+    now = hashlib.sha256((outputs / "train.jsonl").read_bytes()).hexdigest()
+    assert s["train_sha256"] == now, "train.jsonl changed after build.py: run build.py again"
+
+
+def test_training_on_your_data_stays_close_to_m7(outputs):
+    s = _json(outputs, "run.json", "train.py")
+    report_metric("heldout_after", s["heldout_after"])
+    build = _json(outputs, "build.json", "build.py")
+    assert s["train_sha256"] == build["train_sha256"], (
+        "That training run used an older train.jsonl. Run train.py again after build.py"
+    )
+    assert s["train_examples"] == build["examples"]
+    if s["tiny"]:
+        assert os.environ.get("FTCOURSE_SOLUTIONS"), (
+            "That was a --tiny run. Run train.py without --tiny."
+        )
+        return
+    assert s["steps"] == STEPS, f"The run took {s['steps']} steps, not {STEPS}: run train.py as is"
+    assert s["heldout_after"] <= MAX_HELDOUT, (
+        f"Held-out loss after training on your data: {s['heldout_after']:.3f}. It should stay "
+        f"under {MAX_HELDOUT:g} (M7 reached {M7_REFERENCE:g} on M5's pairs alone). Too much "
+        "synthetic data? Try build.py with the default mix"
+    )
+    assert s["peak_mem_gb"] <= MAX_PEAK_GB, (
+        f"Training peaked at {s['peak_mem_gb']:.1f} GB; the budget is {MAX_PEAK_GB:g} GB. "
+        "Close the lesson notebook and other big apps, then run it again"
+    )
+
+
+ANSWER_IDS = sorted(json.loads((MODULE_DIR / "tests" / "answer_hashes.json").read_text()))
+
+
+@pytest.mark.parametrize("qid", ANSWER_IDS)
+def test_understanding(qid):
+    ok, message = check_answer(MODULE_DIR, "m09", qid)
+    assert ok, message

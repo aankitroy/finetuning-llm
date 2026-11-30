@@ -2,13 +2,13 @@ id = "m09"
 title = "Data: the part that actually matters"
 part = "D · Making it useful"
 order = 9
-summary = "Build a cleaning, dedup and formatting pipeline, plus filtered synthetic data."
+summary = "Clean a messy dump with your own pipeline, add filtered synthetic data, and measure what it does."
 est_minutes = 240
 
 [next]
-start = "Read modules/m09_data/README.md, then open lesson.ipynb"
+start = "Watch the video on the dashboard, then read modules/m09_data/README.md and open lesson.ipynb"
 finish = "make check M=09"
-why = "The dataset validator passes: schema, no split leakage, sane lengths"
+why = "The dataset validator passes on your data (schema, no leakage between splits, sane lengths), and a model trained on it holds up"
 
 [artifacts]
 any = ["outputs/m09/*"]
@@ -17,3 +17,64 @@ any = ["outputs/m09/*"]
 key = "examples"
 label = "Training examples"
 better = "higher"
+
+[[metrics]]
+key = "heldout_after"
+label = "Held-out loss after training"
+better = "lower"
+
+[[steps]]
+kind = "video"
+title = "Watch the video"
+detail = "A 4-minute narrated animation of the whole idea: a messy dump, cleaning it, spotting near duplicates with MinHash, test answers leaking into training, and synthetic data that isn't as good as it looks. Watch it first, with the sound on (captions too)."
+
+[[steps]]
+kind = "lesson"
+title = "Run the lesson"
+detail = "Open the notebook and run every cell, top to bottom. It cleans the dump step by step and trains the 0.5B model a few times to measure what data does. When a cell says Predict, write your guess down before running it. Save the notebook (Cmd-S) so your progress shows here."
+command = "uv run jupyter lab modules/m09_data/lesson.ipynb"
+file = "lesson.ipynb"
+
+[[steps]]
+kind = "exercises"
+title = "Write the exercises"
+detail = "Open exercises.py and replace each `raise NotImplementedError` with your code, following the numbered steps. Together they're a data pipeline. Run make check M=09 as often as you like; this panel shows which exercises pass."
+command = "make check M=09"
+file = "exercises.py"
+
+[[steps]]
+kind = "answers"
+title = "Answer the understanding checks"
+detail = "Open answers.toml and put your answer between the quotes for each question. Predict first, then check yourself in the notebook."
+command = "make check M=09"
+file = "answers.toml"
+
+[[steps]]
+kind = "train"
+title = "Write synthetic pairs"
+detail = "Your 4-bit 7B model from M8 writes about 600 new jargon and plain pairs. About 2 minutes, up to about 13 GB of memory. Needs M8's prepare.py first."
+command = "uv run python modules/m09_data/generate.py"
+file = "outputs/m09/generate.json"
+metric = "json_lines"
+
+[[steps]]
+kind = "train"
+title = "Build the dataset"
+detail = "Runs your exercises on the raw dump and the synthetic pairs, writes the train, val and test splits and a dataset card, and checks them with validate.py. Seconds."
+command = "uv run python modules/m09_data/build.py"
+file = "outputs/m09/build.json"
+metric = "examples"
+
+[[steps]]
+kind = "train"
+title = "Train on your data"
+detail = "Trains the 1.5B model exactly as M7 did, on your dataset instead of M5's, and compares the two. About 2 minutes, up to about 10 GB of memory."
+command = "uv run python modules/m09_data/train.py"
+file = "outputs/m09/run.json"
+metric = "heldout_after"
+
+[[steps]]
+kind = "checkpoint"
+title = "Pass the checkpoint"
+detail = "Checks your exercises, your answers, your dataset and your training run together. M9 turns green when everything passes."
+command = "make check M=09"

@@ -1,0 +1,32 @@
+# M9 reference answers. Use `make solution M=09 EX=q1` instead of reading this file,
+# so the dashboard shows what you did unaided.
+
+[q1]
+kind = "choice"
+answer = "c"
+why = "A test set is an exam. If each module drew a new one, a better score could just mean easier questions. With the same 100 pairs everywhere, M5's 0.94, M7's 0.69 and your M9 run are all marked on one exam. Section 5 shows what happens when the exam leaks into training."
+
+[q2]
+kind = "choice"
+answer = "b"
+why = "Exact matching compares whole strings: one different word and they're not equal. Lowercasing and cleaning only catch differences in case, spacing and markup. MinHash measures how much two texts overlap, so a one-word edit still scores about 0.8. Sections 3 and 4."
+
+[q3]
+kind = "number"
+answer = "0.75"
+why = "Each position agrees with probability equal to the Jaccard similarity, so the share that agree estimates it: 96 / 128 = 0.75. Section 4."
+
+[q4]
+kind = "choice"
+answer = "d"
+why = "The dump holds copies and near copies of 60 val and test pairs. A model trained on them has seen the exam's answers, so its test score says how well it remembers them, not how well it rewrites new text. That's contamination. Section 5 measures it."
+
+[q5]
+kind = "choice"
+answer = "a"
+why = "A licence says what you may do with someone's work. All rights reserved means you may not reuse it, and rewording it doesn't change whose work it is. parse_line keeps only CC-BY-4.0 and CC0-1.0 rows, and the dataset card says so. Section 6."
+
+[q6]
+kind = "choice"
+answer = "b"
+why = "The held-out loss measures how likely the model finds the human-written rewrites. The synthetic rewrites are good, but in another voice, so training on them pulls the model away from the house style. More data only helps if it's like the data you're tested on. Sections 7 and 9."

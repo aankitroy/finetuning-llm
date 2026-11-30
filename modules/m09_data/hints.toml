@@ -1,0 +1,73 @@
+# Hints for `make hint M=09 EX=<id>`. `make solution` shows the reference answer.
+
+[[exercise]]
+id = "1"
+test = "test_clean_text"
+name = "clean_text"
+hint = "Four tidy-ups, in order: odd characters to plain ones, markup to spaces, entities back to characters, then the spacing. Section 2 runs each on one messy line."
+
+[[exercise]]
+id = "2"
+test = "test_parse_line_good_rows"
+name = "parse_line"
+hint = "Every way a line can be bad gets a None, and a line that isn't JSON makes json.loads raise, so catch that. Section 1 sorts a handful of real lines from the dump."
+
+[[exercise]]
+id = "3"
+test = "test_minhash_signature"
+name = "minhash_signature"
+hint = "Overlapping pieces of the text, one hash each, then for every mask the smallest of the shuffled hashes. Section 4 builds one signature step by step."
+
+[[exercise]]
+id = "4"
+test = "test_estimated_jaccard"
+name = "estimated_jaccard"
+hint = "Compare the two signatures position by position and count how often they agree, as a share. Section 4."
+
+[[exercise]]
+id = "5"
+test = "test_dedupe_exact_and_near"
+name = "dedupe"
+hint = "Walk the rows once, remembering what you've kept: first an exact check on the lowercased text, then a near check against every kept signature. Sections 3 and 4."
+
+[[exercise]]
+id = "6"
+test = "test_drop_leaks_both_sides"
+name = "drop_leaks"
+hint = "Like the near check in dedupe, but against the held-out rows, and on both the jargon and the plain side. Section 5."
+
+[[exercise]]
+id = "7"
+test = "test_passes_filters"
+name = "passes_filters"
+hint = "Count words on each side with the given words(), check the bounds, then look for each buzzword as a run of words in the plain side. Section 7 filters the synthetic pairs the same way."
+
+[[exercise]]
+id = "q1"
+test = "test_understanding[q1]"
+hint = "If two modules scored on different test pairs, could you tell whether the model got better or the test got easier? Section 5."
+
+[[exercise]]
+id = "q2"
+test = "test_understanding[q2]"
+hint = "What exactly does an exact match compare, and what does one changed word do to that? Sections 3 and 4."
+
+[[exercise]]
+id = "q3"
+test = "test_understanding[q3]"
+hint = "Exercise 4 does exactly this sum. Section 4 explains why the share of agreeing positions estimates the Jaccard."
+
+[[exercise]]
+id = "q4"
+test = "test_understanding[q4]"
+hint = "Look at which rows drop_leaks removes. Where did those sentences come from? Section 5."
+
+[[exercise]]
+id = "q5"
+test = "test_understanding[q5]"
+hint = "What does all rights reserved allow you to do with the text? Section 6."
+
+[[exercise]]
+id = "q6"
+test = "test_understanding[q6]"
+hint = "What does the held-out loss reward: good rewrites in general, or rewrites like the ones people wrote? Sections 7 and 9."
