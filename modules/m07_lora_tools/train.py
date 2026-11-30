@@ -471,7 +471,8 @@ def free(device):
         mx.clear_cache()
 
 
-def run_tool(tool, args) -> dict:
+def run_tool(tool, args, custom_rows=None, out_dir=None, max_steps=None) -> dict:
+    """Train with one tool. M9 passes its own train rows, output folder and a fixed step count."""
     import torch
 
     m5 = load_m05_train()
@@ -484,6 +485,8 @@ def run_tool(tool, args) -> dict:
     train_rows, val_rows, test_rows = (
         m5.read_jsonl(data / f"{s}.jsonl") for s in ("train", "val", "test")
     )
+    if custom_rows is not None:
+        train_rows = custom_rows
     general = m5.read_jsonl(data / "general.jsonl")
     if args.tiny:
         train_rows, val_rows, test_rows, general = (
@@ -493,14 +496,17 @@ def run_tool(tool, args) -> dict:
             general[:2],
         )
     max_new = 16 if args.tiny else 96
-    out = outputs_dir() / tool
+    out = Path(out_dir) if out_dir else outputs_dir() / tool
     adapter_dir = out / "adapter"
 
     text_tools = m5.TinyText() if args.tiny else m5.RealText()
     records = {s: chat_records(ex, r) for s, r in [("train", train_rows), ("valid", val_rows)]}
     for split, recs in records.items():  # the files mlx-lm's own command line would read
-        write_jsonl(outputs_dir() / "data" / f"{split}.jsonl", recs)
+        if not out_dir:  # (M9 passes its own folder, which has its own data files)
+            write_jsonl(outputs_dir() / "data" / f"{split}.jsonl", recs)
     batches = build_batches(m5, ex5, text_tools, records["train"], args, args.epochs, True)
+    if max_steps:
+        batches = batches[:max_steps]
     val = held_out_batches(m5, ex5, text_tools, records["valid"], args)
     test_prompts = [text_tools.prompt_ids(t["jargon"]) for t in test_rows]
     general_prompts = [text_tools.prompt_ids(g["question"], system=None) for g in general]

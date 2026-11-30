@@ -1,0 +1,33 @@
+{
+  "kinds": {
+    "original": 400,
+    "near_duplicate": 100,
+    "empty_field": 15,
+    "bad_json": 30,
+    "unlicensed": 60,
+    "exact_duplicate": 150,
+    "leak_test": 40,
+    "missing_field": 15,
+    "blank": 10,
+    "swapped": 15,
+    "too_long": 20,
+    "buzzword_left": 20,
+    "unchanged": 15,
+    "leak_val": 20,
+    "too_short": 20,
+    "not_a_row": 7
+  },
+  "funnel": {
+    "lines": 937,
+    "parsed": 800,
+    "filtered": 710,
+    "deduped": 460,
+    "no_leaks": 400
+  },
+  "allowed_licenses": [
+    "CC-BY-4.0",
+    "CC0-1.0"
+  ],
+  "dedup_threshold": 0.6,
+  "leak_threshold": 0.5
+}

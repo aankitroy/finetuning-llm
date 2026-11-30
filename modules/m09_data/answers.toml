@@ -1,0 +1,47 @@
+# M9 understanding checks. Put your answer between the quotes, then run: make check M=09
+# There are six questions. Numbers like "0.5", choices as a single letter like "b".
+# Predict first, then check yourself in lesson.ipynb. Stuck? make hint M=09 EX=q1
+
+[q1]
+question = """M5 to M11 all test on the same 50 val and 50 test pairs, never reshuffled. Why keep them fixed?
+  a) Because 50 is the most examples a test set is allowed to have, and drawing a fresh set would go over that limit
+  b) So the model can learn them by heart over several modules, which is what a test set is meant for
+  c) So every module's score is on the same exam, and a change in the score comes from the model, not the questions
+  d) Because shuffling a JSONL file would corrupt it"""
+answer = ""
+
+[q2]
+question = """Your dump has the same sentence twice: once as written, once with "customers" changed to "clients". Why doesn't exact deduplication catch it?
+  a) It does catch it: exact deduplication lowercases both sentences first, and that makes any two similar sentences match
+  b) Exact matching only finds identical text: one changed word makes a different string
+  c) Exact deduplication only looks at the plain side of each row, and the plain sides are the ones that are different here
+  d) It's too slow to compare that many rows"""
+answer = ""
+
+[q3]
+question = "Two MinHash signatures of 128 numbers agree in 96 positions. What is the estimated Jaccard similarity of the two texts? (A decimal, like 0.5)"
+answer = ""
+
+[q4]
+question = """You train on the raw dump without drop_leaks, and the test loss comes out much lower than ever before. What happened?
+  a) The raw dump has more examples, and more examples always mean a better model, so the score is a fair measure of that
+  b) The duplicates in the dump made the training steps more stable, which lowers the loss on any data you score it on
+  c) Nothing: drop_leaks only removes rows that have broken JSON in them, which can't change how well the model learns
+  d) Some test pairs were in the training data, so the model saw the answers; the score is inflated, not real"""
+answer = ""
+
+[q5]
+question = """A forum post has a perfect jargon/plain pair for your task, but its licence says "all rights reserved". What do you do?
+  a) Leave it out: you don't have permission to train on it, however good it is
+  b) Keep it, because once it's inside a model's weights nobody can tell where any of the training data came from
+  c) Keep it but change a few of the words first, so that it's no longer the same text as the original forum post
+  d) Keep it if the dataset is small"""
+answer = ""
+
+[q6]
+question = """Adding 400 synthetic pairs from the 7B made the 1.5B's held-out loss worse (0.69 to about 0.77). What's the most likely reason?
+  a) The 7B is too small a model to write any useful training data, and a bigger teacher would always have helped here
+  b) The pairs are in the 7B's own words, but the held-out pairs are in the style people wrote
+  c) There were too few of them: 400 is too small a number of extra pairs to make any measurable difference to a model
+  d) The synthetic pairs leaked the test set"""
+answer = ""
