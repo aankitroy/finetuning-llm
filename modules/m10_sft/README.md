@@ -8,7 +8,7 @@
 
 **Download:** [Qwen2.5-1.5B](https://huggingface.co/Qwen/Qwen2.5-1.5B), the base model (about 3 GB, Apache-2.0 licence), once, by `train.py` or the lesson. Qwen2.5-1.5B-Instruct is the one from M7.
 
-**Memory:** `train.py` peaked at about 15 GB on the reference Mac (three models load one after another). Close the lesson notebook (or restart its kernel) before you run it.
+**Memory:** `train.py` peaked at about 15 GB on the reference Mac (three models load one after another). The lesson peaks at about 9 GB. Close the lesson notebook (or restart its kernel) before you run `train.py`.
 
 **Mac only for the runs:** MLX runs only on Apple-silicon Macs. The exercises run anywhere.
 
