@@ -28,7 +28,7 @@ DPO never writes anything during training and needs no separate **reward model**
 
 ## Steps
 
-0. **Watch the video first.** Open the dashboard (`make progress`) and press **Play the video** on M12's first step: a 4-minute narrated animation of the whole module, with captions.
+0. **Watch the video first.** Open the dashboard (`make progress`) and press **Play the video** on M12's first step: a 5-minute narrated animation of the whole module, with captions.
 
 1. **Read and run the lesson.**
    ```bash

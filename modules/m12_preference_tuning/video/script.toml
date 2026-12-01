@@ -1,0 +1,61 @@
+# The M12 video: narration (spoken by Kokoro, shown as captions) and which drawing goes with it.
+# After editing a narration, run: make narration M=12
+# Written for the voice: "D P O", "O R P O", "R L H F", "P P O", "C H R F", "M M L U" and "S F T"
+# spelled out, "train dot py", numbers in words.
+
+title = "M12 · Preference tuning: DPO & ORPO"
+
+[[scene]]
+id = "s01"
+visual = "problem"
+narration = "In M10, your model learned to write a rewrite in the right format, from one right answer per sentence. But most sentences have many decent rewrites and a few bad ones, and the model can't say which of its own rewrites is better. M12 teaches it that, from preference pairs: a prompt, a chosen reply, and a rejected one."
+
+[[scene]]
+id = "s02"
+visual = "rlhf"
+narration = "The classic recipe is R L H F, reinforcement learning from human feedback. People pick the better of two replies. A reward model learns to score replies the way they did. Then P P O trains the model against it, writing new replies during training: slow, with four models in memory. D P O, from twenty twenty-three, reaches the same goal with one loss: no reward model, and no writing during training."
+
+[[scene]]
+id = "s03"
+visual = "variety"
+narration = "The pairs come from your model's own variety. At temperature zero point seven, your M10 model writes four rewrites of each prompt: seven hundred training prompts, plus one hundred and fifty held out. A score checked by code ranks them: C H R F against the reference rewrite, minus ten for each buzzword left, minus ten if the Removed line is wrong, and minus one hundred if it isn't in the format."
+
+[[scene]]
+id = "s04"
+visual = "pairs"
+narration = "The best rewrite becomes chosen, and the worst, rejected. Here, the landlord knows about the damp scores one hundred, and the wetness, with a worker, scores sixty-five point nine. Pairs closer than five points are dropped: a near tie is mostly noise. In the reference run, that left six hundred and seventy-six training pairs, and one hundred and forty-nine held out."
+
+[[scene]]
+id = "s05"
+visual = "logprob"
+narration = "How likely does the model find a reply? Add up the log-probabilities of its tokens, counting only the reply's tokens, not the prompt's. D P O also needs a reference model: the frozen M10 model. Every reply is measured with it once. You don't load it twice: the new adapter starts at zero, so before step one, the model is the reference."
+
+[[scene]]
+id = "s06"
+visual = "dpo_loss"
+narration = "Now the loss. A reply's move is how far its log-probability has moved from the reference. The margin is beta times the chosen move minus the rejected move, and the loss is minus log sigmoid of the margin. Before training, both moves are zero, so the loss is log two: zero point six nine three. With a larger beta, a small move already satisfies the loss, so the model stays closer to M10."
+
+[[scene]]
+id = "s07"
+visual = "training"
+narration = "Training: one hundred and fifty steps of four pairs, beta zero point five, learning rate five times ten to the minus six. About a minute, on three point four million adapter numbers: zero point two two percent of the model. The held-out D P O loss falls from zero point six nine three to zero point five eight three, and reward accuracy reaches seventy percent. Often both replies get less likely, the rejected one much faster: D P O cares about the gap."
+
+[[scene]]
+id = "s08"
+visual = "results"
+narration = "Did it get better? S F T against D P O, on two hundred prompts. C H R F rises from sixty-three point three to sixty-six point two, beyond the noise, and the code score from sixty point two to sixty-two point eight. But buzzword-free rewrites fall from ninety-six to ninety-two percent, and rewrites grow from fourteen point seven words to sixteen. Format and stops stay at one hundred percent, M M L U at sixty-two. On M5's fifty test sentences alone, the gain is inside the noise."
+
+[[scene]]
+id = "s09"
+visual = "goodhart"
+narration = "The textbook beta, zero point one, made it worse: buzzwords left up nineteen point five points, rewrites two point four words longer, and the code score down two point five. Yet the four-bit seven B judge preferred that worse model eighty-three percent of the time, and the beta zero point five model, ninety. Judges like length. That's Goodhart's law: a score you train on stops being a fair test. Use both, and trust neither alone."
+
+[[scene]]
+id = "s10"
+visual = "orpo"
+narration = "O R P O, from twenty twenty-four, does it in one stage: the usual training loss on the chosen reply, plus a preference term on the odds, p over one minus p. No S F T stage, and no reference model. From the base model, in forty-six seconds: format eighty-eight percent, and C H R F sixty point eight. Close to M10 in one stage, but short of S F T followed by D P O."
+
+[[scene]]
+id = "s11"
+visual = "your_turn"
+narration = "Your turn. Six exercises: sequence log prob, score reply, make pairs, D P O loss, preference accuracy, and O R P O loss. Six questions. Then run train dot py, and make check, M equals twelve. To pass: reward accuracy of at least sixty percent on the held-out pairs, and nothing worse beyond noise. D P O doesn't have to win on the judge."

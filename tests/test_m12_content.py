@@ -198,7 +198,7 @@ def test_lesson_shows_the_tools_the_exercises_need():
         "mx.logsumexp(logits, axis=-1, keepdims=True)",
         "mx.take_along_axis(",
         'set(parsed["removed"])',
-        "sorted(zip(scores, samples), reverse=True)",
+        "sorted(zip(scores, samples, strict=True), reverse=True)",
         "mx.logaddexp(0, -margin)",
         "c / nc > r / nr",
         "mx.log1p(-mx.exp(lc))",

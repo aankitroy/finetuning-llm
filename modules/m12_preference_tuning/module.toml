@@ -51,7 +51,7 @@ better = "lower"
 [[steps]]
 kind = "video"
 title = "Watch the video"
-detail = "A 4-minute narrated animation of the whole idea: from one answer to which answer is better, RLHF in brief, the DPO loss and its beta, why a reference model, what the report shows, and ORPO. Watch it first, with the sound on (captions too)."
+detail = "A 5-minute narrated animation of the whole idea: from one answer to which answer is better, RLHF in brief, the DPO loss and its beta, why a reference model, what the report shows, and ORPO. Watch it first, with the sound on (captions too)."
 
 [[steps]]
 kind = "lesson"
