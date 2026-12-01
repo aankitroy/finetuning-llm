@@ -15,7 +15,8 @@
 - System prompt and reply format: `reply_format.SYSTEM`, `parse_reply` (M10). Buzzwords: M5's list.
 - Prompts: M9 train jargon (800) minus 100 held out with seed 0 → pair-building; held-out 100 + M9 val 50 → DPO val set; M5's 50 test sentences → final comparison. Greedy for test generations, max tokens as M10.
 - Loss (exercise 4): `loss = mean(-logsigmoid(beta * ((pc - rc) - (pr - rr))))`, rewards `beta*(pc-rc)`, `beta*(pr-rr)` with `stop_gradient`. ORPO (exercise 6): `mean(nll_c / len_c) - lam * mean(logsigmoid(log_odds_c - log_odds_r))`, `log_odds = lp - log1p(-exp(lp))` on length-normalised `lp`. Tolerance vs the PyTorch reference: 1e-5.
-- Pass conditions (checkpoint): val preference accuracy (length-normalised, exercise 5) after ≥ threshold from the ledger and > SFT's; format rate, stop rate and MMLU not worse than SFT beyond noise (paired 95% interval entirely below 0 fails). Code-score win rate and judge win rate reported with intervals, never gated.
+- Comparison set: 200 prompts = M5's 50 test + the 150 DPO-val prompts (spec, spike decisions).
+- Pass conditions (checkpoint): val preference accuracy (length-normalised, exercise 5) after > SFT's; implicit reward accuracy on val ≥ 0.60; format rate, stop rate and MMLU not worse than SFT beyond noise (paired 95% interval entirely below 0 fails). Code-score win rate and judge win rate reported with intervals, never gated.
 - Memory: `train.py` peak ≤ 16 GB, lesson ≤ 12 GB; one model in memory at a time; nothing heavy in parallel (the user's Mac swapped hard during M11).
 - Saved: `outputs/m12/adapter` (DPO LoRA only), `pairs.jsonl`, `ref_logps.json`, `generations/`, `judge/`, `run.json`, `report.md`, `runs.jsonl`. `run.json` records M10 adapter path + sha256 and M9 train sha256.
 - Never touch the learner's `exercises.py`, `answers.toml`, `lesson.ipynb`, `.progress`, `outputs`; real runs use `FTCOURSE_OUTPUTS` (scratch) and `FTCOURSE_SOLUTIONS=1` or a scratch repo copy. Never run `make check`/`make doctor` at the real repo root. Beginner style as M1–M11.
@@ -37,7 +38,7 @@ Use the scratch outputs from M11's build (M9, M10, M8 runs) via `FTCOURSE_OUTPUT
 - [ ] `--orpo` from base: time, peak, format rate.
 - [ ] Ledger below: chosen K, T, penalties, min gap, β, lr, steps, batch size, val accuracy threshold (comfortably below the measured value, as M10's), expected time and peak. **Gate:** if DPO doesn't clearly raise val preference accuracy over SFT, or costs format/stop/MMLU beyond noise at every setting, stop and bring the numbers to the user.
 
-**Ledger:** _(filled by Task 1)_
+**Ledger:** in `.superpowers/sdd/2026-12-01-m12-preference-tuning/progress.md`; decisions copied into the spec's "Spike results and decisions". Constants: K=4, T=0.7, BUZZ_PENALTY=10, REMOVED_PENALTY=10, MIN_GAP=5, BETA=0.5, LR=5e-6, STEPS=150, PAIRS_PER_STEP=4.
 
 ### Task 2: Exercises and exercise tests
 **Files:** `modules/m12_preference_tuning/{starter,solutions}/exercises.py`, root `exercises.py` (copy of starter), `tests/conftest.py`, `tests/reference_losses.py` (PyTorch, course-owned), `tests/test_checkpoint.py` (exercise part).

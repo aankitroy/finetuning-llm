@@ -197,3 +197,21 @@ before building further.
 ## Left to the builder
 File layout following M10/M11; exact names of course-owned helpers; how generations are cached
 (reuse M11's rule); lesson cell details within the sections above; hint wording; video script.
+
+## Spike results and decisions (2026-12-02)
+Measured on the learner-equivalent M10 adapter (details in the plan's ledger). The user, shown
+the numbers, delegated the call ("proceed with what you feel right"); decisions *(author's call)*:
+- **Plain DPO at the textbook β = 0.1 makes the model worse** (code score −4.9 on 200 prompts,
+  more buzzwords left, format down to 71% at a higher learning rate): pushing the rejected reply
+  down drags good replies down with it. **β = 0.5** (lr 5e-6, 150 steps, 4 pairs per step) helps a
+  little: code score +2.6 (+0.9 to +4.4), chrF +3.1, format and stops unchanged, buzzwords left
+  +0.04 per reply. DPO with an NLL term helped about as much; plain DPO at β = 0.5 is the module's
+  recipe, and `train.py --beta 0.1` is an optional run the lesson and README use to show the
+  failure.
+- Sampling: K = 4 at T = 0.7 (673 of 700 prompts give a pair; 143 of 150 val prompts).
+  Penalties: 10 per buzzword left, 10 for a wrong `Removed:` line; minimum gap 5.
+- **The final comparison uses 200 prompts** (M5's 50 test + the 150 DPO-val prompts): the gain is
+  invisible on 50 alone. The judge and MMLU run on both models as designed.
+- **Pass conditions, replacing "≥ a threshold from the spike":** length-normalised val
+  preference accuracy after training above the SFT model's (measured 0.734 → 0.783), the implicit
+  reward accuracy on val ≥ 0.60 (measured 0.66–0.70), and no format, stop or MMLU drop beyond noise.
