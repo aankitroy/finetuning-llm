@@ -1,0 +1,56 @@
+# The M11 video: narration (spoken by Kokoro, shown as captions) and which drawing goes with it.
+# After editing a narration, run: make narration M=11
+# Written for the voice: "C H R F", "M M L U" and "L L M" spelled out, "report dot py",
+# numbers in words.
+
+title = "M11 · Evaluation you can trust"
+
+[[scene]]
+id = "s01"
+visual = "problem"
+narration = "From M5 to M10, you tuned five models, and each module gave you a number: a loss, a C H R F score, a format rate. But each measured its own model its own way, with different prompts and metrics, and each was a single number, with no word on how much it could move. Is M8 really better than M7? Did M10 forget anything? M11 builds the harness that can say."
+
+[[scene]]
+id = "s02"
+visual = "loss_vs_task"
+narration = "Loss and quality can disagree. On M5's fifty test sentences, the one point five B instruct model's perplexity on the reference rewrites is three point four five, and the zero point five B's, four point six six. Yet their own rewrites score fifty-five point two and fifty-four on C H R F: about a point apart. Loss scores the reference answer. A task metric scores the model's own reply."
+
+[[scene]]
+id = "s03"
+visual = "code_metrics"
+narration = "The simplest task metrics are rules in code. On M5's ten general questions, the instruct model gets five exact matches, but contains the answer ten times out of ten. The same replies, two rules. The capital of France is Paris, is right, but it isn't an exact match for Paris. Rules can check shape too: a regular expression catches a reply that opens with, Sure, here's the rewrite."
+
+[[scene]]
+id = "s04"
+visual = "mmlu"
+narration = "Tuning can damage what a model knew before: catastrophic forgetting. To catch it, keep a regression suite: two hundred and eighty-five M M L U questions, five from each of fifty-seven subjects. End the prompt with Answer, and see which letter the model finds most likely next. One forward pass, nothing generated. How you ask matters. In the chat template, the base model put three percent of its probability on the letters, and scored twenty-one percent: chance. As plain text, ninety-five percent on the letters, and sixty-three right."
+
+[[scene]]
+id = "s05"
+visual = "noise"
+narration = "Now, noise. Split one model's fifty sentences into two random halves: fifty-eight point five, and fifty-one point nine. Six point six apart, from luck alone. The bootstrap measures this with the sentences you have: draw fifty with replacement, take the mean, and repeat a thousand times. The middle ninety-five percent is the interval: fifty-five point two, from fifty-one point three to fifty-nine point one. On ten sentences, it's much wider."
+
+[[scene]]
+id = "s06"
+visual = "paired"
+narration = "Two models, the same fifty sentences: the one point five B beats the zero point five B by one point three. Resampled separately, the interval runs from minus four to plus six point seven. Paired, sentence by sentence, it narrows: minus two to plus four point three. But it still includes zero: you can't tell them apart. M7 against its start: plus six point nine, from plus three point three to plus ten point four. That one is real."
+
+[[scene]]
+id = "s07"
+visual = "judge"
+narration = "C H R F only rewards sharing characters with the reference. So people also ask a model which rewrite is better: an L L M judge. Yours is the untuned four-bit seven B from M8. It sees the original, Rewrite one and Rewrite two, and answers one, two, or tie. Your parser reads that answer, and anything it can't read counts as unclear."
+
+[[scene]]
+id = "s08"
+visual = "bias"
+narration = "Judges have habits. Ask twice, with the rewrites swapped. Yours picked the same position both times on forty to seventy-four percent of prompts. So a win counts only if it survives the swap, and everything else is a tie. It also likes its own writing. C H R F says M8 beats the untuned seven B by six point three. But the untuned seven B, judging, picked its own rewrites twenty times, and M8's eight. Check a judge against yourself."
+
+[[scene]]
+id = "s09"
+visual = "report"
+narration = "Report dot py scores six models in three pairs: each tuned model next to its start. On C H R F, M7 beats its start sixty-two point one to fifty-five point two, M10 sixty point seven to twenty-six, and M8 sixty-six point one to fifty-nine point eight. Every interval leaves out zero. On M M L U, none does: a regression score of one point zero zero three, no measurable forgetting. One command, about three minutes."
+
+[[scene]]
+id = "s10"
+visual = "your_turn"
+narration = "Your turn. Eight exercises: the metrics, the regex check, the M M L U prompt and letter pick, the judge prompt and its verdict, the swap rule, the bootstrap, and the paired difference. Six questions. Then run report dot py, and make check, M equals eleven. No model has to win: an honest, no clear difference, passes."
