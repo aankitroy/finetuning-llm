@@ -4,34 +4,34 @@
 
 [q1]
 question = """You train DPO twice on the same pairs, once with beta = 0.1 and once with beta = 0.5. What does the larger beta do?
-  a) It is the learning rate: the beta = 0.5 run takes bigger steps
-  b) It lets the model move further from your M10 model before the loss is satisfied
+  a) It acts as a learning rate: the beta = 0.5 run takes five times bigger steps each time
+  b) It lets the model move further from your M10 model before the loss is satisfied, so it learns more
   c) The loss is satisfied by a smaller move, so the model stays closer to your M10 model
-  d) Nothing in training: it only scales the rewards the report shows"""
+  d) Nothing in training: it only changes how big the rewards in the report look, not the adapter"""
 answer = ""
 
 [q2]
 question = """Why does DPO measure each reply against the frozen M10 model (the reference), instead of just raising the chosen reply's log-probability and lowering the rejected one's?
-  a) Because it is faster to compute
-  b) Without it, the easiest way to lower the loss is to push rejected replies' probability toward 0, which drags good replies down too; moves measured from the start keep the model near what already worked
-  c) Because the reference model is the judge that picks the better reply
-  d) Because the reference model writes the chosen replies during training"""
+  a) Because comparing against a frozen copy is faster to compute than the model's own log-probabilities, and DPO was designed above all to be fast
+  b) Without it, the easy way to lower the loss is to make every reply unlikely; measuring moves from the start keeps it near what worked
+  c) Because the reference model is the judge: it reads both replies and decides which one is better, and that decision is the label DPO trains on
+  d) Because the reference model writes new chosen replies during training, so the pairs keep getting better as the model trained against them improves"""
 answer = ""
 
 [q3]
 question = """Classic RLHF trains a separate reward model on the preference pairs, then uses reinforcement learning (PPO) in which the model writes new replies during training and the reward model scores them. What does DPO do without?
-  a) The preference pairs
-  b) The reference model
+  a) The preference pairs: it learns which reply is better from the reward model's scores alone, so no person ever compares two replies
+  b) The reference model: it only needs the model being trained, so there is one model in memory instead of two
   c) Both the separate reward model and writing new replies during training: it learns from fixed pairs with one loss
   d) The base model"""
 answer = ""
 
 [q4]
 question = """M12 picks the chosen and rejected rewrites with your code score, and uses the 4-bit 7B judge only to grade the result. Why not let the judge pick the pairs too?
-  a) Only because the judge is too slow
-  b) The model would then be graded by the same judge it was trained to please: part of a high win rate would be the model learning the judge's biases (its taste for a position or for longer replies), not better rewrites
-  c) Because a judge can't compare two rewrites
-  d) Because the judge is the reference model"""
+  a) Only because the judge is too slow: judging 700 pairs in both orders would take longer than the whole training run does
+  b) It would be graded by the judge it was trained to please: a high win rate could be the judge's biases, not better rewrites
+  c) Because a judge model can't compare two rewrites at all: it can only score one reply at a time, so it can't say which of two is better
+  d) Because the judge is the same model as the reference, so using it for pairs would make DPO compare the model with itself and learn nothing"""
 answer = ""
 
 [q5]
@@ -40,8 +40,8 @@ answer = ""
 
 [q6]
 question = """Your ORPO run started from the base model, with no M10 and no reference model, and still learned the format. What does ORPO's loss do that DPO's doesn't?
-  a) It trains a reward model first
+  a) It trains a reward model on the pairs first, then trains the base model against that reward model, like classic RLHF but faster
   b) Its first part is the ordinary training loss on the chosen reply, so it teaches the replies and the preference in one stage
-  c) It writes new replies during training
-  d) Nothing: it is DPO under another name"""
+  c) It writes new replies during training and compares their odds with the chosen replies', which is how it learns the format without SFT
+  d) Nothing new: it is DPO with a different name and a different hyperparameter, and needs the same reference model"""
 answer = ""

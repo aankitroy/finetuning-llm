@@ -22,7 +22,7 @@ hint = "max and min over the indexes, with key=lambda i: s[i], give you where th
 id = "4"
 test = "test_dpo_loss_matches_reference"
 name = "dpo_loss"
-hint = "Work out how far the model moved from the reference for each reply, subtract, multiply by beta: that's the margin. The loss is the mean of logaddexp(0, -margin). The rewards are beta times each move, inside mx.stop_gradient. Section 5."
+hint = "First the margin: how far the model moved from the reference on each reply, the difference, times beta. Then -log(sigmoid(margin)) averaged, written so a huge margin can't overflow (section 5 shows two ways and which is safe). The rewards are for reading only. Section 5."
 
 [[exercise]]
 id = "5"
@@ -34,7 +34,7 @@ hint = "Divide each log-probability by its own length before comparing, and use 
 id = "6"
 test = "test_orpo_loss_matches_reference"
 name = "orpo_loss"
-hint = "Per token first: divide by the lengths. log_odds = lp - mx.log1p(-mx.exp(lp)). The loss is the mean of -lc minus lam times the mean of log(sigmoid(odds_c - odds_r)), and log(sigmoid(x)) is -logaddexp(0, -x). Section 9."
+hint = "Work per token: divide each log-probability by its length first. Then two parts: the usual training loss on the chosen reply, and lam times a comparison of the two replies' log-odds. Section 9 computes both on two numbers; exercise 4 shows how to write log(sigmoid(x)) safely."
 
 [[exercise]]
 id = "q1"
