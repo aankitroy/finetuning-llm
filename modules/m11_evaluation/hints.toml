@@ -1,0 +1,79 @@
+# Hints for `make hint M=11 EX=<id>`. `make solution` shows the reference answer.
+
+[[exercise]]
+id = "1"
+test = "test_exact_and_contains_match"
+name = "normalize"
+hint = "Do the clean-up once, in normalize, and let the other two only compare. For contains, padding both strings with a space on each side turns 'find these words' into 'find this text'. Section 2."
+
+[[exercise]]
+id = "2"
+test = "test_is_single_rewrite"
+name = "is_single_rewrite"
+hint = "Trim first, then reject each kind of wrapping in turn: empty, a second line, a chatty start, a list item, quotes. Whatever survives is one rewrite. Section 2."
+
+[[exercise]]
+id = "3"
+test = "test_mmlu_prompt"
+name = "mmlu_prompt"
+hint = "Build a list of lines (the instruction, an empty line, the question, a line per choice, the last line) and join them with newlines. The test shows the exact text. Section 3."
+
+[[exercise]]
+id = "4"
+test = "test_pick_letter"
+name = "pick_letter"
+hint = "Which of the four letters has the biggest number? Going through them in A-D order settles ties for you. Section 3."
+
+[[exercise]]
+id = "5"
+test = "test_parse_verdict"
+name = "parse_verdict"
+hint = "Clean the text (lowercase, no stars, no spaces at the ends), let the given pattern find a verdict at the start, and refuse it if it goes on with 'or' or '/'. Section 6."
+
+[[exercise]]
+id = "6"
+test = "test_combine_orders"
+name = "combine_orders"
+hint = "In the second order the labels swap: a is '2'. A real win is a win in both orders. Section 7."
+
+[[exercise]]
+id = "7"
+test = "test_bootstrap_ci"
+name = "bootstrap_ci"
+hint = "Draw n sets of indices at once with the generator, look up the scores, take each row's mean, then the 2.5th and 97.5th percentiles. Section 4."
+
+[[exercise]]
+id = "8"
+test = "test_paired_difference"
+name = "paired_difference"
+hint = "The same indices for both lists: that one detail is what makes it paired. Then the difference of the means, per draw. Section 5."
+
+[[exercise]]
+id = "q1"
+test = "test_understanding[q1]"
+hint = "If you had drawn 50 other test sentences, would the scores be exactly the same? Section 4."
+
+[[exercise]]
+id = "q2"
+test = "test_understanding[q2]"
+hint = "Go through the five pairs with exercise 6's rule. In the second order, which number means the tuned model? Sections 6 and 7."
+
+[[exercise]]
+id = "q3"
+test = "test_understanding[q3]"
+hint = "Who wrote the text the judge is reading, in each pair? Section 7."
+
+[[exercise]]
+id = "q4"
+test = "test_understanding[q4]"
+hint = "What exactly does loss measure: the model's own rewrite, or the reference one? Section 1."
+
+[[exercise]]
+id = "q5"
+test = "test_understanding[q5]"
+hint = "What would you have to do with a generated answer before you could score it? Section 3."
+
+[[exercise]]
+id = "q6"
+test = "test_understanding[q6]"
+hint = "What does it mean when 'no difference at all' sits inside the interval? Section 5."

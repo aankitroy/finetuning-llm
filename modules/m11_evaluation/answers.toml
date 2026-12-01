@@ -1,0 +1,47 @@
+# M11 understanding checks. Put your answer between the quotes, then run: make check M=11
+# There are six questions. Numbers like "4", choices as a single letter like "b".
+# Predict first, then check yourself in lesson.ipynb. Stuck? make hint M=11 EX=q1
+
+[q1]
+question = """Your M7 model scores chrF 52.1 on M5's 50 test sentences; the model it started from scores 50.8. Why does the report show an interval next to each number?
+  a) Because chrF is a rough metric, and a better metric would not need one
+  b) Because 50 prompts are a small sample: with 50 other sentences, both scores would move, maybe by more than the 1.3 points between them
+  c) Because the model gives a different reply every time it is asked the same prompt
+  d) Because the interval shows the lowest and highest chrF any reply got"""
+answer = ""
+
+[q2]
+question = """The judge is asked about the same five prompts twice: once with the tuned model's rewrite first, once with it second. Its verdicts (first order, second order) are: (1, 2), (1, 1), (2, 1), (2, 2), (1, 2). Using exercise 6's rule, how many wins does the tuned model get?"""
+answer = ""
+
+[q3]
+question = """Your judge is the untuned 4-bit 7B. Which comparison should you trust least, and why?
+  a) m7 vs instruct-1.5b, because the judge is bigger than both contestants
+  b) m10 vs base-1.5b, because the base model's replies are often not in the format
+  c) m8 vs q4-7b, because both contestants are the judge itself or its own fine-tune, and a judge tends to prefer text like its own
+  d) None: an LLM judge has no preferences of its own"""
+answer = ""
+
+[q4]
+question = """M10's adapter lowered held-out loss a lot. You want to know whether its rewrites are better plain English than the base model's. What should you trust most?
+  a) The held-out loss: lower loss always means better rewrites
+  b) Perplexity, since it's the same as loss but easier to read
+  c) A task metric on the rewrites themselves (chrF, buzzword-free rate, a judge): loss measures how well it predicts the reference tokens, not whether what it writes is good
+  d) Whichever number moved the most"""
+answer = ""
+
+[q5]
+question = """Why does report.py score MMLU by the letter the model finds most likely, instead of generating an answer and reading it?
+  a) It's the only way to get an accuracy between 0 and 1
+  b) Generated answers ramble ("The answer is probably B, because..."), so reading them needs fragile parsing, and generating is slower; one forward pass gives a clean pick for every model
+  c) Models can't generate single letters
+  d) MMLU's licence requires it"""
+answer = ""
+
+[q6]
+question = """M8 vs q4-7b, MMLU: difference -1.8 points, paired 95% interval -5.3 to +1.8. What does that mean?
+  a) M8 forgot 1.8 points of general knowledge, for certain
+  b) The interval includes 0, so this test can't tell M8 apart from the model it started from: no clear forgetting, and no clear proof there was none
+  c) M8 is better, because the interval goes up to +1.8
+  d) The test is broken, since intervals should not cross 0"""
+answer = ""

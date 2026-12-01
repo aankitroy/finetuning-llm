@@ -4,7 +4,15 @@ Run `uv run python modules/m11_evaluation/report.py` first, then `make check M=1
 The exercise tests run in seconds and need nothing else.
 """
 
+import hashlib
+import json
+import os
+
 import pytest
+from conftest import MODULE_DIR
+
+from common.checkpoint import check_answer
+from common.progress import report_metric
 
 # --- exercise 1 ---
 
@@ -224,3 +232,73 @@ def test_paired_difference_noise(ex):
     )
     with pytest.raises(ValueError):
         ex.paired_difference([1, 0], [1, 0, 1])
+
+
+# --- the run ---
+
+ROWS = ["instruct-1.5b", "m7", "base-1.5b", "m10", "q4-7b", "m8"]
+PAIRS = ["m7_vs_instruct-1.5b", "m10_vs_base-1.5b", "m8_vs_q4-7b"]
+MMLU_N = sum(1 for _ in (MODULE_DIR / "data" / "mmlu.jsonl").open())
+MAX_PEAK_GB = 12.0  # the reference run peaked at 8.0 GB (the 7B with an adapter)
+MIN_LETTER_MASS = 0.5  # the reference models: 0.95 to 0.99
+
+
+def _report(outputs):
+    f = outputs / "report.json"
+    assert f.exists(), "No report yet. Run: uv run python modules/m11_evaluation/report.py"
+    return json.loads(f.read_text())
+
+
+def test_report_compares_every_model(outputs):
+    r = _report(outputs)
+    for key in ("regression_score", "judge_win_rate", "position_bias_rate"):
+        if key in r["summary"]:
+            report_metric(key, r["summary"][key])
+    if not os.environ.get("FTCOURSE_SOLUTIONS"):
+        assert not r["tiny"], "That was a --tiny run. Run report.py without --tiny."
+        assert not r["used_solutions"], "That run used the reference solutions; use your own code."
+        now = hashlib.sha256((MODULE_DIR / "exercises.py").read_bytes()).hexdigest()
+        assert r["exercises_sha256"] == now, (
+            "exercises.py has changed since your last report.py run. Run it again (it reuses "
+            "the saved replies, so it's quick)."
+        )
+    missing = [row for row in ROWS if row not in r["rows"]]
+    assert not missing, (
+        f"The report has no {', '.join(missing)}. Run report.py without --only, so all six "
+        "models are in it."
+    )
+    assert sorted(r["pairs"]) == sorted(PAIRS), f"Three judged pairs, please: {sorted(r['pairs'])}"
+    for row, data in r["rows"].items():
+        for name, m in data["metrics"].items():
+            assert m["low"] <= m["value"] <= m["high"], (
+                f"{row} {name}: {m['value']} is outside its interval ({m['low']}, {m['high']}). "
+                "Check bootstrap_ci (exercise 7)"
+            )
+    for name, p in r["pairs"].items():
+        for metric, d in p["diffs"].items():
+            assert d["low"] <= d["diff"] <= d["high"] or d["low"] == d["high"], (
+                f"{name} {metric}: the difference {d['diff']} is outside its interval. Check "
+                "paired_difference (exercise 8)"
+            )
+    if r["tiny"]:
+        return
+    assert r["mmlu_n"] == MMLU_N, f"All {MMLU_N} MMLU questions, not {r['mmlu_n']}"
+    for row, data in r["rows"].items():
+        mass = data["metrics"]["mmlu_letter_mass"]["value"]
+        assert mass >= MIN_LETTER_MASS, (
+            f"{row} put only {100 * mass:.0f}% of its probability on the four letters, so its "
+            "MMLU pick means little. Check that mmlu_prompt ends with 'Answer:' (exercise 3)"
+        )
+    assert r["peak_mem_gb"] <= MAX_PEAK_GB, (
+        f"A model peaked at {r['peak_mem_gb']:.1f} GB; the budget is {MAX_PEAK_GB:g} GB. Close "
+        "the lesson notebook and other big apps, then run report.py --fresh"
+    )
+
+
+ANSWER_IDS = sorted(json.loads((MODULE_DIR / "tests" / "answer_hashes.json").read_text()))
+
+
+@pytest.mark.parametrize("qid", ANSWER_IDS)
+def test_understanding(qid):
+    ok, message = check_answer(MODULE_DIR, "m11", qid)
+    assert ok, message

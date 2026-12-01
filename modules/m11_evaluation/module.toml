@@ -2,11 +2,11 @@ id = "m11"
 title = "Evaluation you can trust"
 part = "D · Making it useful"
 order = 11
-summary = "Build an eval harness with metrics, an LLM judge and a regression suite."
+summary = "Score six models the same way, with an interval on every number, and a judge you check."
 est_minutes = 240
 
 [next]
-start = "Read modules/m11_evaluation/README.md, then open lesson.ipynb"
+start = "Watch the video on the dashboard, then read modules/m11_evaluation/README.md and open lesson.ipynb"
 finish = "make check M=11"
 why = "One command produces a comparison report across your models"
 
@@ -17,3 +17,53 @@ any = ["outputs/m11/*"]
 key = "regression_score"
 label = "General-capability regression score"
 better = "higher"
+
+[[metrics]]
+key = "judge_win_rate"
+label = "Judge win rate (tuned vs start)"
+better = "higher"
+
+[[metrics]]
+key = "position_bias_rate"
+label = "Judge position bias"
+better = "lower"
+
+[[steps]]
+kind = "video"
+title = "Watch the video"
+detail = "A 4-minute narrated animation of the whole idea: why the numbers from M5 to M10 can't be lined up, metrics checked by code, a regression suite, how noisy a score on 50 prompts is, and an LLM judge with its biases. Watch it first, with the sound on (captions too)."
+
+[[steps]]
+kind = "lesson"
+title = "Run the lesson"
+detail = "Open the notebook and run every cell, top to bottom. It splits a test set in two and watches the score move, swaps a judge's two answers and watches its verdict flip, and has you grade ten rewrites yourself. When a cell says Predict, write your guess down before running it. Save the notebook (Cmd-S) so your progress shows here."
+command = "uv run jupyter lab modules/m11_evaluation/lesson.ipynb"
+file = "lesson.ipynb"
+
+[[steps]]
+kind = "exercises"
+title = "Write the exercises"
+detail = "Open exercises.py and replace each `raise NotImplementedError` with your code, following the numbered steps. Run make check M=11 as often as you like; this panel shows which exercises pass."
+command = "make check M=11"
+file = "exercises.py"
+
+[[steps]]
+kind = "answers"
+title = "Answer the understanding checks"
+detail = "Open answers.toml and put your answer between the quotes for each question. Predict first, then check yourself in the notebook."
+command = "make check M=11"
+file = "answers.toml"
+
+[[steps]]
+kind = "train"
+title = "Build the report"
+detail = "Scores six models with your code: the 1.5B instruct and your M7, the 1.5B base and your M10, your 4-bit 7B and your M8. Each on the same rewrites, general questions and 285 MMLU questions, then the 7B judges each pair in both orders. Needs your M7, M8 and M10 runs. About 3 minutes and 8 GB the first time; a rerun reuses the saved replies."
+command = "uv run python modules/m11_evaluation/report.py"
+file = "outputs/m11/report.json"
+metric = "regression_score"
+
+[[steps]]
+kind = "checkpoint"
+title = "Pass the checkpoint"
+detail = "Checks your exercises, your answers and your report together. M11 turns green when everything passes. No model has to win: an honest 'no clear difference' passes."
+command = "make check M=11"

@@ -1,0 +1,32 @@
+# M11 reference answers. Use `make solution M=11 EX=q1` instead of reading this file,
+# so the dashboard shows what you did unaided.
+
+[q1]
+kind = "choice"
+answer = "b"
+why = "A score on 50 prompts is an estimate of how the model does on sentences like these, not a fact about it. The bootstrap asks how much that estimate moves if you had drawn a different 50, and the answer is often more than the gap between two models. Section 4."
+
+[q2]
+kind = "number"
+answer = "2"
+why = "In the second order the tuned model is Rewrite 2, so (1, 2) means it won both times: a win. (1, 1) and (2, 2) picked the same position whatever was there: ties. (2, 1) means it lost both times: a loss. (1, 2) again: a win. Two wins. Sections 6 and 7."
+
+[q3]
+kind = "choice"
+answer = "c"
+why = "Judges tend to rate text that reads like their own writing higher: self-preference. In m8 vs q4-7b one contestant is the judge and the other its fine-tune, so the verdict says as much about the judge as about the rewrites. Section 7 compares the judge with you on 10 replies."
+
+[q4]
+kind = "choice"
+answer = "c"
+why = "Loss and perplexity measure how likely the reference answer is under the model. That often tracks quality, but not always: a model can get lower loss and still write worse replies, or change format so the losses aren't comparable at all. Ask the question you care about of the output itself. Section 1."
+
+[q5]
+kind = "choice"
+answer = "b"
+why = "One forward pass, then compare four numbers: the same rule for every model, nothing to parse and no reply that wanders off. It's how most benchmark harnesses score multiple choice. Section 3."
+
+[q6]
+kind = "choice"
+answer = "b"
+why = "An interval that includes 0 means 'no difference' is a reasonable explanation for what you saw. It does not prove the models are the same: a bigger test might find a small difference. Section 5."
