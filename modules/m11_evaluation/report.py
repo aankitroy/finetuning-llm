@@ -168,11 +168,29 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def folder_fingerprint(folder: Path) -> dict:
+    """Small files by content; big weight files by size and time (hashing 4 GB each run is slow)."""
+    out = {}
+    for f in sorted(folder.iterdir()):
+        if f.is_file() and f.suffix in (".json", ".safetensors"):
+            st = f.stat()
+            big = st.st_size > 200_000_000
+            out[f.name] = [st.st_size, st.st_mtime_ns] if big else _sha256(f)
+    return out
+
+
+def model_fingerprint(row: str, tiny: bool) -> dict | str:
+    """A local model folder (the 4-bit 7B, the tiny model) by its files; a Hub model by its id."""
+    path = Path(model_path(row, tiny))
+    return folder_fingerprint(path) if path.is_dir() else str(path)
+
+
 def cache_key(row: str, prompts: dict, tiny: bool) -> str:
-    """Changes when anything that changes the replies does: model, adapter, prompts, length."""
+    """Changes with anything that changes the replies: model, adapter, loader, prompts, length."""
     adapter = adapter_dir(row)
-    adapter_sha = _sha256(adapter / "adapters.safetensors") if adapter else None
-    blob = [row, model_path(row, tiny), adapter_sha, prompts, MAX_NEW, tiny]
+    adapter_fp = folder_fingerprint(adapter) if adapter else None
+    loader = _sha256(M7_DIR / "exercises.py") if adapter else None  # your M7 load_mlx_adapter
+    blob = [row, model_fingerprint(row, tiny), adapter_fp, loader, prompts, MAX_NEW, tiny]
     return hashlib.sha256(json.dumps(blob, sort_keys=True).encode()).hexdigest()[:16]
 
 
@@ -412,7 +430,7 @@ def judge_requests(ex, data: dict, rewrites: dict, tiny: bool) -> dict:
             ex.judge_prompt(s, b, a)
             for s, a, b in zip(src, rewrites[tuned], rewrites[start], strict=True)
         ]
-        blob = [model_path("q4-7b", tiny), ab, ba, JUDGE_MAX_NEW, tiny]
+        blob = [model_fingerprint("q4-7b", tiny), ab, ba, JUDGE_MAX_NEW, tiny]
         key = hashlib.sha256(json.dumps(blob).encode()).hexdigest()[:16]
         jobs[f"{tuned}_vs_{start}"] = {"key": key, "ab": ab, "ba": ba}
     return jobs
@@ -445,7 +463,7 @@ def preflight(ex, ex5, ex7) -> None:
     ex5.chrf("we use it", "we use it")
     ex5.count_buzzwords("we leverage it", ["leverage"])
     if "raise NotImplementedError" in inspect.getsource(ex7.load_mlx_adapter):
-        raise NotImplementedError("M7's Exercise 5: load_mlx_adapter")
+        raise NotImplementedError("M7's Exercise 6: load_mlx_adapter")
 
 
 # --- the report ---
@@ -611,6 +629,9 @@ def run(args) -> dict:
         r: {
             "model": generations[r]["model"],
             "adapter": generations[r]["adapter"],
+            "adapter_sha256": (
+                _sha256(adapter_dir(r) / "adapters.safetensors") if adapter_dir(r) else None
+            ),
             "metrics": s["metrics"],
             "peak_gb": generations[r]["peak_gb"],
             "seconds": generations[r]["seconds"],

@@ -66,7 +66,7 @@ hint = "Who wrote the text the judge is reading, in each pair? Section 7."
 [[exercise]]
 id = "q4"
 test = "test_understanding[q4]"
-hint = "What exactly does loss measure: the model's own rewrite, or the reference one? Section 1."
+hint = "Section 1 put two models side by side on loss and on chrF. Did the two numbers agree?"
 
 [[exercise]]
 id = "q5"
@@ -76,4 +76,4 @@ hint = "What would you have to do with a generated answer before you could score
 [[exercise]]
 id = "q6"
 test = "test_understanding[q6]"
-hint = "What does it mean when 'no difference at all' sits inside the interval? Section 5."
+hint = "Section 5: an interval tells you which differences the data can rule out. Which ones can this one rule out?"

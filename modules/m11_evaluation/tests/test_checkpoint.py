@@ -276,7 +276,7 @@ def test_report_compares_every_model(outputs):
             )
     for name, p in r["pairs"].items():
         for metric, d in p["diffs"].items():
-            assert d["low"] <= d["diff"] <= d["high"] or d["low"] == d["high"], (
+            assert d["low"] - 1e-9 <= d["diff"] <= d["high"] + 1e-9, (
                 f"{name} {metric}: the difference {d['diff']} is outside its interval. Check "
                 "paired_difference (exercise 8)"
             )

@@ -12,7 +12,7 @@
 
 ## Global Constraints
 - Six rows, exactly these ids: `instruct-1.5b`, `m7`, `base-1.5b`, `m10`, `q4-7b`, `m8`. Pairs: `m7` vs `instruct-1.5b`, `m10` vs `base-1.5b`, `m8` vs `q4-7b`.
-- Task system prompt only on the 50 rewrite prompts (M5's for instruct/M7/7B/M8; `reply_format.SYSTEM` for `m10` and `base-1.5b`). No system prompt for general questions and MMLU on any row. Chat template on every row. Greedy, same max tokens for all.
+- Task system prompt only on the 50 rewrite prompts (M5's for instruct/M7/7B/M8; `reply_format.SYSTEM` for `m10` and `base-1.5b`). No system prompt for general questions and MMLU on any row. Chat template on every row except MMLU, which is scored on the plain prompt (see the spec). Greedy, same max tokens for all.
 - `m10`/`base-1.5b` rewrite = `reply_format.parse_plain(reply)` if not None, else the raw reply; format rate reported for both. General answers always raw.
 - General: `contains_match` (as M5's `score()`); task: chrF, buzzword-free rate, `is_single_rewrite` rate; MMLU: accuracy by letter log-prob; judge: win/tie/loss per pair and position-bias rate (share of prompts where the two orders disagree).
 - Every reported metric has a 95% bootstrap interval; each pair has paired differences. n=1000 resamples, seed 0.

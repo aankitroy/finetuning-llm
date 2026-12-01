@@ -57,7 +57,7 @@ file = "answers.toml"
 [[steps]]
 kind = "train"
 title = "Build the report"
-detail = "Scores six models with your code: the 1.5B instruct and your M7, the 1.5B base and your M10, your 4-bit 7B and your M8. Each on the same rewrites, general questions and 285 MMLU questions, then the 7B judges each pair in both orders. Needs your M7, M8 and M10 runs. About 3 minutes and 8 GB the first time; a rerun reuses the saved replies."
+detail = "Scores six models with your code: the 1.5B instruct and your M7, the 1.5B base and your M10, your 4-bit 7B and your M8. Each on the same rewrites, general questions and 285 MMLU questions, then the 7B judges each pair in both orders. Needs your M7, M8 and M10 runs. About 2 to 3 minutes and 8 GB the first time; a rerun reuses the saved replies."
 command = "uv run python modules/m11_evaluation/report.py"
 file = "outputs/m11/report.json"
 metric = "regression_score"

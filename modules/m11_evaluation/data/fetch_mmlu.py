@@ -26,9 +26,12 @@ def main() -> None:
     from huggingface_hub import hf_hub_download
 
     path = hf_hub_download("cais/mmlu", "all/test-00000-of-00001.parquet", repo_type="dataset")
-    by_subject = defaultdict(list)
+    by_subject, seen = defaultdict(list), set()
     for row in pq.read_table(path).to_pylist():
-        by_subject[row["subject"]].append(row)
+        key = (row["question"], tuple(row["choices"]))
+        if key not in seen:  # MMLU has a few rows twice, word for word
+            seen.add(key)
+            by_subject[row["subject"]].append(row)
 
     rng = random.Random(SEED)
     rows = []

@@ -87,30 +87,30 @@ Every number is the mean over prompts, then its 95% interval.
 
 | | chrF | no buzzwords | one clean rewrite | M10 format | general | MMLU |
 |---|---|---|---|---|---|---|
-| instruct-1.5b | 55.2 (51.3–59.1) | 98% | 98% | – | 10/10 | 64% (58–69%) |
-| m7 | 62.1 (58.2–65.8) | 98% | 98% | – | 10/10 | 64% (58–69%) |
-| base-1.5b | 26.0 (23.2–29.0) | 36% | 0% | 0% | 2/10 | 64% (58–70%) |
-| m10 | 60.7 (56.9–64.4) | 96% | 100% | 100% | 4/10 | 64% (59–70%) |
-| q4-7b | 59.8 (55.9–63.4) | 96% | 98% | – | 10/10 | 74% (69–79%) |
-| m8 | 66.1 (61.5–70.5) | 100% | 98% | – | 10/10 | 75% (69–79%) |
+| instruct-1.5b | 55.2 (51.3–59.1) | 98% | 98% | – | 10/10 | 62% (57–68%) |
+| m7 | 62.1 (58.2–65.8) | 98% | 98% | – | 10/10 | 62% (57–68%) |
+| base-1.5b | 26.0 (23.2–29.0) | 36% | 0% | 0% | 2/10 | 63% (58–69%) |
+| m10 | 60.7 (56.9–64.4) | 96% | 100% | 100% | 4/10 | 63% (57–69%) |
+| q4-7b | 59.8 (55.9–63.4) | 96% | 98% | – | 10/10 | 73% (68–78%) |
+| m8 | 66.1 (61.5–70.5) | 100% | 98% | – | 10/10 | 74% (68–79%) |
 
 Each tuned model against its start (paired differences; * = the interval leaves out 0):
 
 | pair | chrF | MMLU | judge W / T / L | judge picked a position |
 |---|---|---|---|---|
-| m7 vs instruct-1.5b | +6.9 (+3.3 to +10.4) * | −0.4 pts (−2.1 to +1.4) | 16 / 20 / 14 | 40% |
-| m10 vs base-1.5b | +34.7 (+30.6 to +38.5) * | +0.4 pts (−3.2 to +3.5) | 13 / 37 / 0 | 74% |
+| m7 vs instruct-1.5b | +6.9 (+3.3 to +10.4) * | +0.0 pts (−1.8 to +1.8) | 16 / 20 / 14 | 40% |
+| m10 vs base-1.5b | +34.7 (+30.6 to +38.5) * | +0.0 pts (−3.5 to +3.5) | 13 / 37 / 0 | 74% |
 | m8 vs q4-7b | +6.3 (+2.6 to +9.7) * | +0.7 pts (−1.4 to +2.8) | 8 / 22 / 20 | 42% |
 
-Regression score 1.003 (no measurable forgetting on MMLU). The full run took about 2.5 minutes; a rerun with saved replies, seconds.
+Regression score 1.003 (no measurable forgetting on MMLU). The full run took about 2 minutes; a rerun with saved replies, seconds.
 
 Three things to read in it:
 
-- **Every tuned model clearly beats its start on chrF**, and no interval on MMLU leaves out 0: by this test, none of them forgot general knowledge. The intervals are about ±3 points, so a small loss would go unnoticed; more questions would narrow them.
+- **Every tuned model clearly beats its start on chrF**, and no interval on MMLU leaves out 0: by this test, none of them forgot general knowledge. The intervals are ±2 to ±3.5 points, so a small loss would go unnoticed; more questions would narrow them.
 - **The judge picked a position, not a rewrite, 40% to 74% of the time.** Asked twice with the order swapped, it often chose "Rewrite 1" both times. Counting only verdicts that survive the swap is what keeps that out of the score.
 - **The judge prefers its own writing.** On chrF M8 beats the untuned 7B by 6 points, yet the untuned 7B, judging, picked its own rewrites 20 times and M8's 8. Judging strangers it leans the way chrF does: M10 over the base model 13 to 0, and M7 over the instruct model 16 to 14 (close to a coin flip). Lesson section 7 has you grade ten rewrites yourself and compare.
 
-**Why MMLU is scored on the plain prompt.** In chat form, the base model and M10 put only about 3% of their probability on the four letters (M10 wants to start with "Plain:") and score 21%: chance, picking "A" every time. On the plain text, ending in "Answer:", they put over 90% there and score 64%, the same as the instruct model. Benchmarks score multiple choice this way. Lesson section 3 shows both.
+**Why MMLU is scored on the plain prompt.** In chat form, the base model and M10 put only about 3% of their probability on the four letters (M10 wants to start with "Plain:") and score 21%: chance, picking "A" every time. On the plain text, ending in "Answer:", they put over 90% there and score 63%, about the same as the instruct model (62%). Benchmarks score multiple choice this way. Lesson section 3 shows both.
 
 ## Glossary
 
