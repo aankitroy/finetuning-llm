@@ -96,7 +96,10 @@ regression suite with little degradation") and M12 reuses the judge (win rate vs
   - Regression: the MMLU subset, about 300 questions (fixed seed, spread evenly across subjects).
     Scored without generation: the prompt shows the question and choices A–D and ends with
     "Answer:"; the model's pick is the letter (" A"…" D" tokens) with the highest next-token
-    log-probability. Chat-formatted for every row, the same template rules as above.
+    log-probability. Scored on the plain prompt, without the chat template, for every row
+    (letters " A"…" D"): in chat form the base model and M10 put about 3% of their probability on
+    the letters and score chance (21%), on the plain text 95% and 64%. (Changed during the build:
+    see the plan's ledger.)
   - Judge: the same 50 task prompts. For each pair, the judge sees the user's text and the two
     rewrites (tuned vs its starting point) and says which is better plain English or "tie". Asked
     twice, once in each order; a win counts only if both orders agree, otherwise a tie. The rate

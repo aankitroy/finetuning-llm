@@ -29,6 +29,18 @@ MODULES = [
         [["generate.py", "--tiny"], ["build.py"], ["validate.py"], ["train.py", "--tiny"]],
     ),
     ("m10_sft", [["../m09_data/build.py"], ["train.py", "--tiny"]]),
+    (
+        "m11_evaluation",
+        [
+            ["../m07_lora_tools/train.py", "--tiny", "--tool", "mlx"],
+            ["../m08_qlora/prepare.py", "--tiny"],
+            ["../m08_qlora/train.py", "--tiny"],
+            ["../m09_data/generate.py", "--tiny"],
+            ["../m09_data/build.py"],
+            ["../m10_sft/train.py", "--tiny"],
+            ["report.py", "--tiny"],
+        ],
+    ),
 ]
 
 
@@ -39,6 +51,7 @@ def test_checkpoint_passes_with_solutions(slug, train, tmp_path):
         "m08_qlora",
         "m09_data",
         "m10_sft",
+        "m11_evaluation",
     ):  # MLX only: Apple-silicon Macs with a usable GPU
         mx = pytest.importorskip("mlx.core")
         if not mx.metal.is_available():
