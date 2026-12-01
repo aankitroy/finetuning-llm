@@ -28,13 +28,18 @@ MODULES = [
         "m09_data",
         [["generate.py", "--tiny"], ["build.py"], ["validate.py"], ["train.py", "--tiny"]],
     ),
+    ("m10_sft", [["../m09_data/build.py"], ["train.py", "--tiny"]]),
 ]
 
 
 @pytest.mark.parametrize("slug,train", MODULES)
 def test_checkpoint_passes_with_solutions(slug, train, tmp_path):
     pytest.importorskip("torch")
-    if slug in ("m08_qlora", "m09_data"):  # MLX only: Apple-silicon Macs with a usable GPU
+    if slug in (
+        "m08_qlora",
+        "m09_data",
+        "m10_sft",
+    ):  # MLX only: Apple-silicon Macs with a usable GPU
         mx = pytest.importorskip("mlx.core")
         if not mx.metal.is_available():
             pytest.skip("MLX has no GPU here")

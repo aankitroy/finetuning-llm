@@ -2,11 +2,11 @@ id = "m10"
 title = "Instruction & chat tuning (SFT)"
 part = "D · Making it useful"
 order = 10
-summary = "Turn a base model into an assistant for your task."
+summary = "Turn a base model, which only continues text, into your rewrite assistant."
 est_minutes = 240
 
 [next]
-start = "Read modules/m10_sft/README.md, then open lesson.ipynb"
+start = "Watch the video on the dashboard, then read modules/m10_sft/README.md and open lesson.ipynb"
 finish = "make check M=10"
 why = "Your model follows the output format on at least 90% of held-out prompts"
 
@@ -37,3 +37,43 @@ better = "lower"
 key = "format_rate"
 label = "Format compliance"
 better = "higher"
+
+[[steps]]
+kind = "video"
+title = "Watch the video"
+detail = "A 4-minute narrated animation of the whole idea: a base model that only continues text, chat templates, a reply format, learning only from the assistant's replies, the end token, packing, and what a system prompt can and can't do. Watch it first, with the sound on (captions too)."
+
+[[steps]]
+kind = "lesson"
+title = "Run the lesson"
+detail = "Open the notebook and run every cell, top to bottom. It puts the base and the instruct model side by side, builds and masks a chat, and shows what packing saves. When a cell says Predict, write your guess down before running it. Save the notebook (Cmd-S) so your progress shows here."
+command = "uv run jupyter lab modules/m10_sft/lesson.ipynb"
+file = "lesson.ipynb"
+
+[[steps]]
+kind = "exercises"
+title = "Write the exercises"
+detail = "Open exercises.py and replace each `raise NotImplementedError` with your code, following the numbered steps. Run make check M=10 as often as you like; this panel shows which exercises pass."
+command = "make check M=10"
+file = "exercises.py"
+
+[[steps]]
+kind = "answers"
+title = "Answer the understanding checks"
+detail = "Open answers.toml and put your answer between the quotes for each question. Predict first, then check yourself in the notebook."
+command = "make check M=10"
+file = "answers.toml"
+
+[[steps]]
+kind = "train"
+title = "Train your assistant"
+detail = "Trains LoRA adapters on the base Qwen2.5-1.5B with your chats, masks and packing, and checks the format before and after, next to the instruct model told the format. Downloads the base model the first time (about 3 GB). About 2 minutes, up to about 15 GB of memory."
+command = "uv run python modules/m10_sft/train.py"
+file = "outputs/m10/run.json"
+metric = "format_rate"
+
+[[steps]]
+kind = "checkpoint"
+title = "Pass the checkpoint"
+detail = "Checks your exercises, your answers and your training run together. M10 turns green when everything passes."
+command = "make check M=10"

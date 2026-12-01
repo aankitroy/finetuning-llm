@@ -1,0 +1,61 @@
+# The M10 video: narration (spoken by Kokoro, shown as captions) and which drawing goes with it.
+# After editing a narration, run: make narration M=10
+# Written for the voice: "S F T", "Chat M L", "M L P", "Q, K, V and O" spelled out, "I M end" for
+# <|im_end|>, numbers in words.
+
+title = "M10 · Instruction & chat tuning (SFT)"
+
+[[scene]]
+id = "s01"
+visual = "problem"
+narration = "Every model you've tuned since M5 was an instruct model. Before you ever touched it, Qwen had already taught it to chat: to answer, and to stop. M10 does that step yourself. You start from a base model, Qwen two point five, one point five B, which has only ever learned to continue text. By the end, it's your rewrite assistant."
+
+[[scene]]
+id = "s02"
+visual = "base_vs_instruct"
+narration = "Give both models the same chat, asking for a plain rewrite. The instruct model answers: We will use our strengths together in the future. Then it stops. The base model has no idea it's in a conversation. It writes one word, over and over, and never stops. Teaching it is supervised fine-tuning, or S F T: training on examples of the answers you want."
+
+[[scene]]
+id = "s03"
+visual = "template"
+narration = "In M3, you wrote a chat template by hand. Chat M L wraps every message the same way: a start token, the role, a new line, the text, and an end token. These special tokens are single tokens, each with a number of its own, not the characters you see. The base and the instruct model share this template. Only the instruct model learned what it means."
+
+[[scene]]
+id = "s04"
+visual = "format"
+narration = "Your assistant always answers in two lines. Plain, and the rewrite. Removed, and the buzzwords from M5's list found in the user's text, or none. Because the right answer is known, code can check every reply. Parse reply rejects anything else: Sure, before Plain, fails. So does a third line."
+
+[[scene]]
+id = "s05"
+visual = "chats"
+narration = "Real assistants see whole conversations. So build chat makes one from your pairs: a system prompt that states the format, then one to three exchanges. In each, the user sends the jargon, and the assistant replies in your format. Training sees hundreds of chats like this, of different lengths."
+
+[[scene]]
+id = "s06"
+visual = "mask"
+narration = "In M5, the prompt got the label minus one hundred, so the loss skipped it. A chat has many prompts and many answers. So the mask is minus one hundred everywhere, except inside the assistant's replies: every reply, and each reply's end token. In a chat of three exchanges, seventy-two of two hundred and ten tokens are labels: thirty-four percent."
+
+[[scene]]
+id = "s07"
+visual = "end_token"
+narration = "After a finished reply, how likely is the end token next? The instruct model is certain. The base model: zero. Its I M end embedding is less than half as long as an ordinary token's: zero point four one, against one point zero two. Here, the embedding is also the output layer, so a short row is hard to pick. Adapters on Q, K, V and O learned the format, but not one reply stopped, even at rank sixteen. One more adapter, on the embedding: every reply stopped. That's the stop-token problem."
+
+[[scene]]
+id = "s08"
+visual = "packing"
+narration = "Chats have different lengths. In batches of eight, each padded to its longest, thirty percent of the slots are padding, in two hundred and five rows. Packing puts whole chats one after another, in rows of five hundred and twelve tokens: fourteen percent padding, in seventy-nine rows. In a hundred and fifty steps, packed training learned from seventy-four thousand answer tokens. Padded, fifty-four thousand."
+
+[[scene]]
+id = "s09"
+visual = "system_prompt"
+narration = "Can a system prompt do it alone? Tell the instruct model the format, with no training. It followed the two-line shape fifty-two percent of the time: twelve percent on a sentence alone, ninety-two as a second turn. It stopped ninety-seven percent of the time. But its Removed line was exactly right just one percent. A prompt can set the shape. Only data teaches which eighty-six words count."
+
+[[scene]]
+id = "s10"
+visual = "results"
+narration = "A hundred held-out prompts. The base model, untrained: zero format, zero stopped, zero right, and a held-out loss of two point five three. With your S F T, a hundred and fifty steps in about eighty seconds: a hundred percent, a hundred percent, and sixty-two percent, at zero point six two. The instruct model, told the format: fifty-two, ninety-seven and one. And trained without the end token in the labels: zero stopped."
+
+[[scene]]
+id = "s11"
+visual = "your_turn"
+narration = "Your turn: six functions, from format reply to format report, and six questions. Then the training script: about two minutes, and about fifteen gigabytes. To pass, at least: the format on ninety percent of prompts, ninety percent of replies ending by themselves, forty-five percent of Removed lines exactly right, ninety-five percent the same after reloading, and a peak under eighteen gigabytes."
