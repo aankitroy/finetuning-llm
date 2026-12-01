@@ -50,6 +50,7 @@ MODULES = [
             ["../m09_data/build.py"],
             ["../m10_sft/train.py", "--tiny"],
             ["train.py", "--tiny"],
+            ["train.py", "--tiny", "--orpo"],
         ],
     ),
 ]

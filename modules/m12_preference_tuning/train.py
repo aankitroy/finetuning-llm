@@ -2,6 +2,7 @@
 
     uv run python modules/m12_preference_tuning/train.py              # after M9, M10 (and M8, M11)
     uv run python modules/m12_preference_tuning/train.py --beta 0.1   # stretch: watch it go wrong
+    uv run python modules/m12_preference_tuning/train.py --orpo       # optional: ORPO from base
     uv run python modules/m12_preference_tuning/train.py --tiny       # a tiny random model, seconds
 
 1. Your M10 model (the base 1.5B with your M10 adapter, fused) writes 4 rewrites for each of
@@ -504,7 +505,8 @@ def score_model(ex, ex11, gens: dict, prompts: list[dict], mmlu: list[dict], buz
         per["stop_rate"].append(float(r["stopped"]))
         per["length"].append(float(len(ex.words(rewrite))))
         per["code_score"].append(float(ex.score_reply(r, p["plain"], p["jargon"], buzz)))
-    per["mmlu"] = [float(g == q["answer"]) for g, q in zip(gens["mmlu"], mmlu, strict=True)]
+    if mmlu:
+        per["mmlu"] = [float(g == q["answer"]) for g, q in zip(gens["mmlu"], mmlu, strict=True)]
     return {"metrics": {k: m11.interval(ex11, v) for k, v in per.items()}, "per_prompt": per}
 
 
@@ -674,6 +676,118 @@ def compare(args, ex, sets: dict, train: dict) -> dict:
     }
 
 
+# --- optional: ORPO from the base model, on the same pairs (its own process) ---
+
+ORPO_LAMBDA = 0.1  # the weight of the preference part (trl's default)
+ORPO_LR = 1e-4  # higher than DPO's: ORPO also has to teach the base model the format
+
+
+def check_orpo_ready() -> None:
+    if not (outputs_dir() / "pairs.jsonl").exists() or not (outputs_dir() / "run.json").exists():
+        raise MissingStep(
+            "ORPO trains on the same pairs as DPO. Run train.py first (without --orpo):\n"
+            "  uv run python modules/m12_preference_tuning/train.py"
+        )
+
+
+def orpo_batch_loss(ex, model, encoded, lam):
+    """Your orpo_loss on a batch of pairs: no reference model needed."""
+    import mlx.core as mx
+
+    lp, n = _row_logps(ex, model, encoded)
+    n = n.astype(mx.float32)
+    return ex.orpo_loss(lp[0::2], lp[1::2], n[0::2], n[1::2], lam)
+
+
+def orpo_stage(tiny: bool) -> None:
+    import mlx.core as mx
+    import mlx.nn as nn
+    import mlx.optimizers as optim
+    from mlx_lm import load
+
+    m7, m10 = load_m07_train(), load_m10_train()
+    ex, ex10 = load_exercise(MODULE_DIR), load_exercise(M10_DIR)
+    mx.set_cache_limit(CACHE_LIMIT_GB * 1024**3)
+    folder = outputs_dir() / "orpo"
+    request = json.loads((folder / "request.json").read_text())
+    pairs = [json.loads(x) for x in (outputs_dir() / "pairs.jsonl").read_text().splitlines()]
+    print("Loading the base model (no M10, no reference model), with a fresh adapter...",
+          flush=True)  # fmt: skip
+    model, tok = load(dpo_model.model_path(tiny))
+    config = dpo_model.add_dpo_adapter(model)
+    text = m10.TinyChat() if tiny else m10.RealChat(tok)
+    enc = encode_pairs(ex10, text, pairs)
+    steps, per_step = (4, 2) if tiny else (STEPS, PAIRS_PER_STEP)
+    order = list(range(len(enc)))
+    random.Random(SEED).shuffle(order)
+    optimizer = optim.AdamW(learning_rate=ORPO_LR, weight_decay=0.0)
+    step = nn.value_and_grad(
+        model, lambda m, idx: orpo_batch_loss(ex, m, [enc[i] for i in idx], ORPO_LAMBDA)
+    )
+    print(f"ORPO: {len(enc)} pairs, {steps} steps of {per_step}, lambda {ORPO_LAMBDA}", flush=True)
+    losses, start = [], time.perf_counter()
+    for s in range(steps):
+        idx = [order[(s * per_step + j) % len(order)] for j in range(per_step)]
+        loss, grads = step(model, idx)
+        optimizer.update(model, grads)
+        mx.eval(model.parameters(), optimizer.state, loss)
+        losses.append(loss.item())
+        if s % 25 == 0 or s == steps - 1:
+            recent = losses[-25:]
+            print(f"  step {s + 1:>3}  loss {sum(recent) / len(recent):.4f}", flush=True)
+    seconds = time.perf_counter() - start
+    model.eval()
+    dpo_model.save_dpo_adapter(model, config, folder / "adapter")
+    msgs = [[{"role": "system", "content": SYSTEM}, {"role": "user", "content": j}]
+            for j in request["prompts"]]  # fmt: skip
+    replies = m10.generate(model, text, [text.prompt_ids(m) for m in msgs], request["max_new"])
+    (folder / "generations.json").write_text(json.dumps({
+        "replies": replies, "losses": [round(x, 4) for x in losses],
+        "seconds": round(seconds, 1), "peak_gb": round(m7.process_peak_gb(), 2),
+    }) + "\n")  # fmt: skip
+
+
+def run_orpo(args) -> dict:
+    ex = load_exercise(MODULE_DIR)
+    ex11 = load_exercise(M11_DIR)
+    preflight(ex, load_exercise(M7_DIR), load_exercise(M10_DIR))
+    preflight_m11(ex11)
+    check_prerequisites(args.tiny)
+    check_orpo_ready()
+    sets = prompt_sets(m09_splits())
+    if args.tiny:
+        sets = {"pairs": sets["pairs"][:12], "val": sets["val"][:4], "test": sets["test"][:4]}
+    prompts = sets["test"] + sets["val"]
+    folder = outputs_dir() / "orpo"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "request.json").write_text(json.dumps(
+        {"prompts": [p["jargon"] for p in prompts], "max_new": 8 if args.tiny else MAX_NEW}
+    ))  # fmt: skip
+    run_child("orpo", args)
+    gens = json.loads((folder / "generations.json").read_text())
+    scored = score_model(ex, ex11, gens, prompts, [], buzzwords())
+    dpo_run = json.loads((outputs_dir() / "run.json").read_text())
+    result = {
+        "lambda": ORPO_LAMBDA, "lr": ORPO_LR, "seconds": gens["seconds"],
+        "peak_mem_gb": gens["peak_gb"], "final_train_loss": gens["losses"][-1],
+        "models": {"sft": dpo_run["models"]["sft"], "dpo": dpo_run["models"]["dpo"],
+                   "orpo": scored["metrics"]},
+        "tiny": args.tiny,
+    }  # fmt: skip
+    (folder / "run.json").write_text(json.dumps(result, indent=2) + "\n")
+    return result
+
+
+def orpo_markdown(r: dict) -> str:
+    lines = ["| | SFT (M10) | DPO on SFT | ORPO from base |", "|---|---|---|---|"]
+    for label, key, kind in ROWS:
+        if key == "mmlu":
+            continue
+        cells = [_fmt(r["models"][w][key]["value"], kind) for w in ("sft", "dpo", "orpo")]
+        lines.append(f"| {label} | {' | '.join(cells)} |")
+    return "\n".join(lines) + "\n"
+
+
 # --- the whole run ---
 
 
@@ -809,6 +923,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--beta", type=float, default=BETA, help=f"DPO's beta (default {BETA})")
     ap.add_argument("--tiny", action="store_true", help="a tiny random model, seconds")
+    ap.add_argument("--orpo", action="store_true", help="optional: ORPO from the base model")
     ap.add_argument("--stage", help=argparse.SUPPRESS)  # internal: one step, in its own process
     args = ap.parse_args()
     m7 = load_m07_train()
@@ -821,11 +936,19 @@ def main() -> int:
         "generate-sft": lambda: generate_stage("sft", args.tiny),
         "generate-dpo": lambda: generate_stage("dpo", args.tiny),
         "judge": lambda: judge_stage(args.tiny),
+        "orpo": lambda: orpo_stage(args.tiny),
     }
     if args.stage:
         stages[args.stage]()
         return 0
     try:
+        if args.orpo:
+            r = run_orpo(args)
+            print()
+            print(orpo_markdown(r))
+            print(f"ORPO took {r['seconds']:.0f}s of training, peak {r['peak_mem_gb']:.1f} GB. "
+                  f"Saved {outputs_dir() / 'orpo' / 'run.json'}")  # fmt: skip
+            return 0
         s = run(args)
     except MissingStep as e:
         print(e)
