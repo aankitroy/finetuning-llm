@@ -1,0 +1,32 @@
+# M12 reference answers. Use `make solution M=12 EX=q1` instead of reading this file,
+# so the dashboard shows what you did unaided.
+
+[q1]
+kind = "choice"
+answer = "c"
+why = "The margin is beta times how far the model moved. With a larger beta, a small move already gives a large margin and a small loss, so there's little push to move further: the model stays close to M10. In the reference run, beta = 0.1 drifted far enough to leave more buzzwords in and, at a higher learning rate, break the format. Section 5."
+
+[q2]
+kind = "choice"
+answer = "b"
+why = "DPO's loss only cares how much the model moved toward the chosen reply compared with toward the rejected one, both measured from where it started. That turns 'be better' into 'be a little better than you were', which is what keeps the model from wrecking itself. Sections 4 and 5."
+
+[q3]
+kind = "choice"
+answer = "c"
+why = "DPO's insight is that the best policy for a reward model with a KL penalty can be written in terms of the policy itself, so the reward model disappears into the loss (the 'implicit reward' you computed) and training needs no sampling. That is why one loss, a reference model and fixed pairs are enough. Section 1."
+
+[q4]
+kind = "choice"
+answer = "b"
+why = "A score you train on stops being a fair test (Goodhart's law). The code-score win rate in your report shows it: it's what DPO optimised, so it's expected to look good. Keeping the judge out of training keeps one view that DPO never saw. Sections 3 and 8."
+
+[q5]
+kind = "number"
+answer = "2.5"
+why = "Chosen reward: 0.5 x (-39 - -40) = 0.5. Rejected reward: 0.5 x (-46 - -42) = -2. Margin: 0.5 - (-2) = 2.5. Positive: the model moved toward the better rewrite. Section 7."
+
+[q6]
+kind = "choice"
+answer = "b"
+why = "ORPO adds a preference term (comparing the odds of the chosen and the rejected reply) to plain supervised training on the chosen reply. No separate SFT stage, no reference model. In the reference run it got close to M10 in one 46-second run, but not as good as SFT followed by DPO. Section 9."

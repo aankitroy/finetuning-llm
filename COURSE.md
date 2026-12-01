@@ -151,9 +151,9 @@ Each module lists **Goal**, **You'll build**, **Checkpoint** (the auto-graded ch
 
 #### M12 · Preference tuning: DPO & ORPO
 - **Goal:** teach the model *which* answer is better, not just *an* answer.
-- **You'll build:** a preference dataset of (prompt, chosen, rejected) triples; implement the DPO loss by hand on a tiny model, then train with `trl`'s `DPOTrainer`.
+- **You'll build:** a preference dataset of (prompt, chosen, rejected) triples; implement the DPO loss by hand, then train your M10 model with it (MLX); `trl`'s `DPOTrainer` is shown alongside.
 - **Concepts:** RLHF in brief, reward models, the DPO objective, β, reference models, ORPO as a single-stage alternative.
-- **Checkpoint:** your handwritten DPO loss matches the library's to within tolerance, and the win rate against the SFT model is above 50% on held-out prompts.
+- **Checkpoint:** your handwritten DPO loss matches a library implementation to within tolerance; on held-out pairs the model learned the preferences (reward accuracy at least 60%, DPO loss below its starting value), and nothing (format, stops, MMLU, the code score) got worse beyond noise. The win rate against the SFT model is reported with its interval, not required.
 
 #### M13 · RL with verifiable rewards (GRPO)
 - **Goal:** improve reasoning on tasks where correctness can be checked.

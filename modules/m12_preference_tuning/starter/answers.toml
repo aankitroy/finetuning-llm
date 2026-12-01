@@ -1,0 +1,47 @@
+# M12 understanding checks. Put your answer between the quotes, then run: make check M=12
+# There are six questions. Numbers like "2.5", choices as a single letter like "b".
+# Predict first, then check yourself in lesson.ipynb. Stuck? make hint M=12 EX=q1
+
+[q1]
+question = """You train DPO twice on the same pairs, once with beta = 0.1 and once with beta = 0.5. What does the larger beta do?
+  a) It is the learning rate: the beta = 0.5 run takes bigger steps
+  b) It lets the model move further from your M10 model before the loss is satisfied
+  c) The loss is satisfied by a smaller move, so the model stays closer to your M10 model
+  d) Nothing in training: it only scales the rewards the report shows"""
+answer = ""
+
+[q2]
+question = """Why does DPO measure each reply against the frozen M10 model (the reference), instead of just raising the chosen reply's log-probability and lowering the rejected one's?
+  a) Because it is faster to compute
+  b) Without it, the easiest way to lower the loss is to push rejected replies' probability toward 0, which drags good replies down too; moves measured from the start keep the model near what already worked
+  c) Because the reference model is the judge that picks the better reply
+  d) Because the reference model writes the chosen replies during training"""
+answer = ""
+
+[q3]
+question = """Classic RLHF trains a separate reward model on the preference pairs, then uses reinforcement learning (PPO) in which the model writes new replies during training and the reward model scores them. What does DPO do without?
+  a) The preference pairs
+  b) The reference model
+  c) Both the separate reward model and writing new replies during training: it learns from fixed pairs with one loss
+  d) The base model"""
+answer = ""
+
+[q4]
+question = """M12 picks the chosen and rejected rewrites with your code score, and uses the 4-bit 7B judge only to grade the result. Why not let the judge pick the pairs too?
+  a) Only because the judge is too slow
+  b) The model would then be graded by the same judge it was trained to please: part of a high win rate would be the model learning the judge's biases (its taste for a position or for longer replies), not better rewrites
+  c) Because a judge can't compare two rewrites
+  d) Because the judge is the reference model"""
+answer = ""
+
+[q5]
+question = """After training, one held-out pair has these log-probabilities. Your M10 model (the reference): chosen -40, rejected -42. The DPO model: chosen -39, rejected -46. With beta = 0.5, what is the reward margin (the chosen reward minus the rejected reward)?"""
+answer = ""
+
+[q6]
+question = """Your ORPO run started from the base model, with no M10 and no reference model, and still learned the format. What does ORPO's loss do that DPO's doesn't?
+  a) It trains a reward model first
+  b) Its first part is the ordinary training loss on the chosen reply, so it teaches the replies and the preference in one stage
+  c) It writes new replies during training
+  d) Nothing: it is DPO under another name"""
+answer = ""

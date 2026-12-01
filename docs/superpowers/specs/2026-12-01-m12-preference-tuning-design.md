@@ -224,3 +224,9 @@ Pass conditions are now: held-out **implicit-reward accuracy ≥ 0.60** (a coin 
 held-out **DPO loss below log 2** (the untrained value), plus no format, stop or MMLU drop beyond
 noise. Exercise 5 stays, reported before and after; the lesson uses its fall to show what DPO
 does and doesn't change.
+
+**Changed during the build (Task 6):** `train.py --beta 0.1` passed the checkpoint although it
+made the rewrites clearly worse (buzzwords left +19.5 points, code score −2.5 (−4.8 to −0.3)):
+format, stops and MMLU held. The "no visible cost" list now also includes the **code score**:
+not worse beyond noise (it doesn't have to win). The judge still preferred that run 83% of the
+time, longer rewrites and all: the lesson uses this to show length bias.

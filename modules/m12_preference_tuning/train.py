@@ -523,7 +523,8 @@ def win_rate(ex11, a: list[float], b: list[float]) -> dict:
 
 
 PASS_REWARD_ACCURACY = 0.60  # a coin flip is 0.5; the reference run gives 0.71
-NO_COST = ["format_rate", "stop_rate", "mmlu"]  # things DPO wasn't trained on: must not get worse
+# Must not get worse beyond noise: what DPO wasn't trained on, and the score it was trained on.
+NO_COST = ["format_rate", "stop_rate", "mmlu", "code_score"]
 
 
 def pass_conditions(after: dict, diffs: dict) -> dict:

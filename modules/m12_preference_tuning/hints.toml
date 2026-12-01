@@ -1,0 +1,67 @@
+# Hints for `make hint M=12 EX=<id>`. `make solution` shows the reference answer.
+
+[[exercise]]
+id = "1"
+test = "test_sequence_logprob_counts_reply_tokens_only"
+name = "sequence_logprob"
+hint = "Three steps: log_softmax over the vocabulary (the last axis), pick the target's number at each position, add up only where the mask is 1. mx.take_along_axis needs the targets to have one more axis than they do: targets[..., None]. Section 4."
+
+[[exercise]]
+id = "2"
+test = "test_score_reply"
+name = "score_reply"
+hint = "Check for an unusable reply first and return early. Then start from chrF and take penalties off. Compare the Removed words as sets, so their order doesn't matter. Section 3."
+
+[[exercise]]
+id = "3"
+test = "test_make_pairs"
+name = "make_pairs"
+hint = "max and min over the indexes, with key=lambda i: s[i], give you where the best and the worst are. Two reasons to skip a prompt: the same text, or a gap under min_gap. Section 3."
+
+[[exercise]]
+id = "4"
+test = "test_dpo_loss_matches_reference"
+name = "dpo_loss"
+hint = "Work out how far the model moved from the reference for each reply, subtract, multiply by beta: that's the margin. The loss is the mean of logaddexp(0, -margin). The rewards are beta times each move, inside mx.stop_gradient. Section 5."
+
+[[exercise]]
+id = "5"
+test = "test_preference_accuracy"
+name = "preference_accuracy"
+hint = "Divide each log-probability by its own length before comparing, and use > (not >=), so a tie counts as wrong. Section 7."
+
+[[exercise]]
+id = "6"
+test = "test_orpo_loss_matches_reference"
+name = "orpo_loss"
+hint = "Per token first: divide by the lengths. log_odds = lp - mx.log1p(-mx.exp(lp)). The loss is the mean of -lc minus lam times the mean of log(sigmoid(odds_c - odds_r)), and log(sigmoid(x)) is -logaddexp(0, -x). Section 9."
+
+[[exercise]]
+id = "q1"
+test = "test_understanding[q1]"
+hint = "The margin is beta times the move. If beta is big, how big does the move have to be for the loss to be small? Section 5."
+
+[[exercise]]
+id = "q2"
+test = "test_understanding[q2]"
+hint = "What is the cheapest way to make 'rejected is less likely' true, and what else does it do to the model? Section 5."
+
+[[exercise]]
+id = "q3"
+test = "test_understanding[q3]"
+hint = "Count the models RLHF trains or runs, and when replies get written. Then do the same for train.py. Section 1."
+
+[[exercise]]
+id = "q4"
+test = "test_understanding[q4]"
+hint = "If you trained to please a grader, would its grade still tell you how good you are? Section 8."
+
+[[exercise]]
+id = "q5"
+test = "test_understanding[q5]"
+hint = "Each reward is beta times (DPO minus reference) for that reply. Work out both, then subtract. Section 7."
+
+[[exercise]]
+id = "q6"
+test = "test_understanding[q6]"
+hint = "Look at the two parts of orpo_loss. Which part would teach a base model to write the format at all? Section 9."

@@ -4,12 +4,19 @@ Run `uv run python modules/m12_preference_tuning/train.py` first, then `make che
 The exercise tests run in seconds and need nothing else.
 """
 
+import hashlib
+import json
 import math
+import os
 
 import numpy as np
 import pytest
 import reference_losses as ref
 import torch
+from conftest import MODULE_DIR
+
+from common.checkpoint import check_answer
+from common.progress import report_metric
 
 BUZZ = ["leverage", "synergy", "circle back"]
 USER = "We will leverage our synergy and circle back."
@@ -189,3 +196,126 @@ def test_orpo_loss_near_certain_replies_stay_finite(ex, mx):
     n = mx.array([10.0])
     loss = ex.orpo_loss(mx.array([-1e-5]), mx.array([-2e-5]), n, n, 1.0)
     assert math.isfinite(float(loss)), "Log-probabilities near 0 must not give inf or nan"
+
+
+# --- your run: train.py ---
+
+MAX_PEAK_GB = 16
+MMLU_N = 285
+PASS_REWARD_ACCURACY = 0.60
+NO_COST = ["format_rate", "stop_rate", "mmlu", "code_score"]
+
+
+def _run(outputs):
+    f = outputs / "run.json"
+    assert f.exists(), "No run yet. Run: uv run python modules/m12_preference_tuning/train.py"
+    return json.loads(f.read_text())
+
+
+def _sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_the_run_is_yours_and_current(outputs):
+    r = _run(outputs)
+    for key in ("final_loss", "win_rate", "peak_mem_gb", "tokens_per_sec", "trainable_pct"):
+        report_metric(key, r[key])
+    report_metric("reward_accuracy", r["after"]["reward_accuracy"])
+    report_metric("code_win_rate", r["code_win_rate"]["value"])
+    if os.environ.get("FTCOURSE_SOLUTIONS"):
+        return
+    assert not r["tiny"], "That was a --tiny run. Run train.py without --tiny."
+    assert not r["used_solutions"], "That run used the reference solutions; use your own code."
+    assert r["exercises_sha256"] == _sha(MODULE_DIR / "exercises.py"), (
+        "exercises.py has changed since your last train.py run. Run it again (it reuses the "
+        "saved rewrites, so it's quicker)."
+    )
+    m10 = outputs.parent / "m10" / "adapter" / "adapters.safetensors"
+    assert m10.exists() and r["m10_adapter_sha256"] == _sha(m10), (
+        "Your M10 adapter has changed since this run: M12 must start from the M10 model you "
+        "have now. Run train.py again."
+    )
+    m9 = outputs.parent / "m09" / "train.jsonl"
+    assert m9.exists() and r["m09_train_sha256"] == _sha(m9), (
+        "Your M9 dataset has changed since this run. Run train.py again."
+    )
+
+
+def test_dpo_trained_and_reloads(outputs):
+    r = _run(outputs)
+    assert r["trainable"] > 0 and r["steps"] > 0, "No adapter was trained"
+    assert r["reload_ok"], (
+        f"The saved adapter, loaded back, gives different numbers (max difference "
+        f"{r['reload_max_diff']}). Run train.py again; if it repeats, check sequence_logprob."
+    )
+    assert abs(r["first_loss"] - math.log(2)) < 1e-3, (
+        f"The first step's loss was {r['first_loss']:.4f}, not log 2 = 0.6931. Before training "
+        "the model is its own reference, so every margin is 0. Check dpo_loss (exercise 4) and "
+        "sequence_logprob (exercise 1)."
+    )
+
+
+def test_dpo_learned_the_preferences(outputs):
+    a = _run(outputs)["after"]
+    assert a["dpo_loss"] < math.log(2), (
+        f"On held-out pairs the DPO loss is {a['dpo_loss']:.3f}, no better than before training "
+        "(0.693). The model didn't learn which rewrite is better."
+    )
+    assert a["reward_accuracy"] >= PASS_REWARD_ACCURACY, (
+        f"On held-out pairs the model moved toward the better rewrite only "
+        f"{100 * a['reward_accuracy']:.0f}% of the time; at least "
+        f"{100 * PASS_REWARD_ACCURACY:.0f}% is needed (a coin flip is 50%). Check score_reply and "
+        "make_pairs (exercises 2 and 3): are the chosen rewrites really the better ones?"
+    )
+
+
+def test_dpo_cost_nothing_visible(outputs):
+    r = _run(outputs)
+    for key in NO_COST:
+        d = r["diffs"][key]
+        assert d["high"] >= 0, (
+            f"DPO made {key} worse than your M10 model, beyond noise: {d['diff']:+.3f} "
+            f"({d['low']:+.3f} to {d['high']:+.3f}). Run without --beta (0.5), which keeps the "
+            "model closer to M10."
+        )
+    if not r["tiny"]:
+        assert r["mmlu_n"] == MMLU_N, f"All {MMLU_N} MMLU questions, not {r['mmlu_n']}"
+        assert r["peak_mem_gb"] <= MAX_PEAK_GB, (
+            f"A step peaked at {r['peak_mem_gb']:.1f} GB; the budget is {MAX_PEAK_GB} GB. Close "
+            "the lesson notebook and other big apps, then run train.py again."
+        )
+
+
+def test_every_number_has_an_interval(outputs):
+    r = _run(outputs)
+    for model, metrics in r["models"].items():
+        for name, m in metrics.items():
+            assert m["low"] <= m["value"] <= m["high"], (
+                f"{model} {name}: {m['value']} is outside its interval. Check your M11 bootstrap_ci"
+            )
+    for name, d in r["diffs"].items():
+        assert d["low"] - 1e-9 <= d["diff"] <= d["high"] + 1e-9, (
+            f"{name}: the difference is outside its interval. Check your M11 paired_difference"
+        )
+    for w in (r["code_win_rate"], r["judge"]["win_rate"]):
+        assert w["low"] <= w["value"] <= w["high"]
+
+
+@pytest.mark.optional_checkpoint
+def test_orpo_run(outputs):
+    f = outputs / "orpo" / "run.json"
+    if not f.exists():
+        pytest.skip("Optional: uv run python modules/m12_preference_tuning/train.py --orpo")
+    r = json.loads(f.read_text())
+    assert {"sft", "dpo", "orpo"} <= set(r["models"]), "The ORPO run compares three models"
+
+
+# --- understanding ---
+
+ANSWER_IDS = sorted(json.loads((MODULE_DIR / "tests" / "answer_hashes.json").read_text()))
+
+
+@pytest.mark.parametrize("qid", ANSWER_IDS)
+def test_understanding(qid):
+    ok, message = check_answer(MODULE_DIR, "m12", qid)
+    assert ok, message

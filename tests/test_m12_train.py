@@ -275,8 +275,19 @@ def test_pass_conditions(train, reward_acc, val_loss, format_high, mmlu_high, pa
         "format_rate": {"high": format_high},
         "stop_rate": {"high": 0.0},
         "mmlu": {"high": mmlu_high},
+        "code_score": {"high": 1.0},
     }
     assert train.pass_conditions(after, diffs)["passed"] is passed
+
+
+def test_a_worse_code_score_fails(train):
+    """beta = 0.1 in the reference run: code score -2.5 (-4.8 to -0.3), buzzwords left +19.5."""
+    after = {"reward_accuracy": 0.70, "dpo_loss": 0.60}
+    diffs = {k: {"high": 0.0} for k in ("format_rate", "stop_rate", "mmlu")}
+    diffs["code_score"] = {"high": -0.3}
+    assert train.pass_conditions(after, diffs) == {
+        "learned": True, "worse": ["code_score"], "passed": False
+    }
 
 
 # --- ORPO (Task 5) ---
