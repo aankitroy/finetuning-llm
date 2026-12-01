@@ -286,7 +286,9 @@ def test_a_worse_code_score_fails(train):
     diffs = {k: {"high": 0.0} for k in ("format_rate", "stop_rate", "mmlu")}
     diffs["code_score"] = {"high": -0.3}
     assert train.pass_conditions(after, diffs) == {
-        "learned": True, "worse": ["code_score"], "passed": False
+        "learned": True,
+        "worse": ["code_score"],
+        "passed": False,
     }
 
 
@@ -310,7 +312,7 @@ def test_orpo_batch_loss_uses_your_orpo_loss(train, sol, m10sol, tmp_path, monke
     pairs = [{"prompt": "We leverage it.", "chosen": "Plain: use it\nRemoved: leverage",
               "rejected": "Plain: leverage\nRemoved: none"}]  # fmt: skip
     enc = train.encode_pairs(m10sol, text, pairs)
-    (lc, lr, nc, nr), = train.pair_logps(sol, model, enc)
+    ((lc, lr, nc, nr),) = train.pair_logps(sol, model, enc)
     want = sol.orpo_loss(mx.array([lc]), mx.array([lr]), mx.array([nc]), mx.array([nr]), 0.1)
     got = train.orpo_batch_loss(sol, model, enc, lam=0.1)
     assert float(got) == pytest.approx(float(want), abs=1e-4)
