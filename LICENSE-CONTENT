@@ -19,4 +19,6 @@ All other files (source code, tests, scripts, configuration and the dashboard)
 are licensed under the MIT License in LICENSE.
 
 Third-party files keep their own licenses, for example
-dashboard/vendor/chart.umd.min.js (Chart.js, MIT License).
+dashboard/vendor/chart.umd.min.js (Chart.js, MIT License) and
+modules/m11_evaluation/data/mmlu.jsonl (a subset of MMLU, MIT License; see the
+README.md next to it).
