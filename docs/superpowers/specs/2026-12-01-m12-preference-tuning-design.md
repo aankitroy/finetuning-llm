@@ -215,3 +215,12 @@ the numbers, delegated the call ("proceed with what you feel right"); decisions 
 - **Pass conditions, replacing "≥ a threshold from the spike":** length-normalised val
   preference accuracy after training above the SFT model's (measured 0.734 → 0.783), the implicit
   reward accuracy on val ≥ 0.60 (measured 0.66–0.70), and no format, stop or MMLU drop beyond noise.
+
+**Changed during the build (Task 3, full run):** the length-normalised preference accuracy is too
+fragile to gate on: on a new draw of samples it went 0.738 → 0.718 while the spike saw 0.734 →
+0.783, although training clearly worked (held-out DPO loss 0.693 → 0.579, reward accuracy 0.71).
+DPO moves each reply *relative to the reference*; a reply's absolute likelihood can still fall.
+Pass conditions are now: held-out **implicit-reward accuracy ≥ 0.60** (a coin flip is 0.5) and
+held-out **DPO loss below log 2** (the untrained value), plus no format, stop or MMLU drop beyond
+noise. Exercise 5 stays, reported before and after; the lesson uses its fall to show what DPO
+does and doesn't change.

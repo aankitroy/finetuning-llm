@@ -41,6 +41,16 @@ MODULES = [
             ["report.py", "--tiny"],
         ],
     ),
+    (
+        "m12_preference_tuning",
+        [
+            ["../m07_lora_tools/train.py", "--tiny", "--tool", "mlx"],
+            ["../m09_data/generate.py", "--tiny"],
+            ["../m09_data/build.py"],
+            ["../m10_sft/train.py", "--tiny"],
+            ["train.py", "--tiny"],
+        ],
+    ),
 ]
 
 
@@ -52,6 +62,7 @@ def test_checkpoint_passes_with_solutions(slug, train, tmp_path):
         "m09_data",
         "m10_sft",
         "m11_evaluation",
+        "m12_preference_tuning",
     ):  # MLX only: Apple-silicon Macs with a usable GPU
         mx = pytest.importorskip("mlx.core")
         if not mx.metal.is_available():
