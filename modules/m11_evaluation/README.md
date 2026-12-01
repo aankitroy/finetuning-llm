@@ -8,7 +8,7 @@
 
 **Download:** none. The models are the ones from M7, M8 and M10. The regression suite (285 MMLU questions, MIT licence) is in [`data/`](data/).
 
-**Memory:** `report.py` loads one model at a time, each in its own process; the reference run peaked at about 8 GB (the 7B with its adapter). The lesson peaks at about 9 GB. Close the lesson notebook (or restart its kernel) before you run `report.py`.
+**Memory:** `report.py` loads one model at a time, each in its own process; the reference run peaked at about 8 GB (the 7B with its adapter). The lesson peaks at about 11 GB. Close the lesson notebook (or restart its kernel) before you run `report.py`.
 
 **Mac only for the runs:** MLX runs only on Apple-silicon Macs. The exercises run anywhere.
 
