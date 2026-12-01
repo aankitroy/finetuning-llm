@@ -198,3 +198,82 @@ def test_loss_starts_at_log2(train, sol, m10sol, tmp_path, monkeypatch):
     assert float(loss) == pytest.approx(math.log(2), abs=1e-5), (
         "With a fresh adapter the model is its own reference: the loss must be exactly log 2"
     )
+
+
+# --- the comparison: SFT vs DPO (Task 4) ---
+
+
+@pytest.fixture(scope="module")
+def m11sol():
+    return _load(REPO_ROOT / "modules" / "m11_evaluation" / "solutions" / "exercises.py", "m11_sol")
+
+
+def test_missing_judge_names_m8(train, tmp_path, monkeypatch):
+    monkeypatch.setenv("FTCOURSE_OUTPUTS", str(tmp_path))
+    with pytest.raises(train.MissingStep, match=r"(?s)M8.*prepare\.py"):
+        train.check_judge(tiny=False)
+
+
+def test_unwritten_m11_exercise_is_named(train, sol):
+    m11 = _load(REPO_ROOT / "modules" / "m11_evaluation" / "starter" / "exercises.py", "m11_st")
+    with pytest.raises(NotImplementedError, match="judge_prompt"):
+        train.preflight_m11(m11)
+
+
+def test_dpo_is_rewrite_1_in_the_first_order(train, m11sol):
+    jobs = train.judge_prompts(m11sol, ["We leverage it."], ["dpo says"], ["sft says"])
+    assert jobs["ab"][0] == m11sol.judge_prompt("We leverage it.", "dpo says", "sft says")
+    assert jobs["ba"][0] == m11sol.judge_prompt("We leverage it.", "sft says", "dpo says")
+
+
+def _fake_gens(texts, stopped=True):
+    return {"replies": [{"text": t, "stopped": stopped} for t in texts], "mmlu": ["A", "B"]}
+
+
+def test_score_model_gives_every_metric_an_interval(train, sol, m11sol):
+    prompts = [
+        {"jargon": "We will leverage synergy.", "plain": "We will work together."},
+        {"jargon": "Let's circle back.", "plain": "Let's talk later."},
+    ]
+    gens = _fake_gens([
+        "Plain: We will work together.\nRemoved: leverage, synergy",
+        "Let's circle back later, said the bot",
+    ])  # fmt: skip
+    mmlu = [{"answer": "A"}, {"answer": "C"}]
+    s = train.score_model(sol, m11sol, gens, prompts, mmlu, ["leverage", "synergy", "circle back"])
+    per = s["per_prompt"]
+    assert per["format_rate"] == [1.0, 0.0]
+    assert per["removed_exact"] == [1.0, 0.0]
+    assert per["buzzword_free"] == [1.0, 0.0], "The raw reply is the rewrite when it isn't parsed"
+    assert per["chrf"][0] == pytest.approx(100.0)
+    assert per["mmlu"] == [1.0, 0.0]
+    assert per["code_score"][1] == sol.UNUSABLE
+    for name, m in s["metrics"].items():
+        assert m["low"] <= m["value"] <= m["high"], name
+
+
+def test_code_win_rate_ignores_ties(train, m11sol):
+    w = train.win_rate(m11sol, [80, 50, 60, 70], [70, 50, 65, 60])
+    assert (w["wins"], w["ties"], w["losses"]) == (2, 1, 1)
+    assert w["value"] == pytest.approx(2 / 3, abs=1e-4), "Wins over decided prompts: 2 of 3"
+    assert w["low"] <= w["value"] <= w["high"]
+
+
+@pytest.mark.parametrize(
+    "reward_acc, val_loss, format_high, mmlu_high, passed",
+    [
+        (0.71, 0.58, 0.0, 1.0, True),
+        (0.59, 0.58, 0.0, 1.0, False),  # didn't learn the preferences well enough
+        (0.71, 0.70, 0.0, 1.0, False),  # held-out loss no better than untrained (log 2)
+        (0.71, 0.58, -0.02, 1.0, False),  # format clearly worse
+        (0.71, 0.58, 0.0, -0.5, False),  # MMLU clearly worse
+    ],
+)
+def test_pass_conditions(train, reward_acc, val_loss, format_high, mmlu_high, passed):
+    after = {"reward_accuracy": reward_acc, "dpo_loss": val_loss}
+    diffs = {
+        "format_rate": {"high": format_high},
+        "stop_rate": {"high": 0.0},
+        "mmlu": {"high": mmlu_high},
+    }
+    assert train.pass_conditions(after, diffs)["passed"] is passed

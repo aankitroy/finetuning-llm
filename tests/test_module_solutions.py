@@ -45,6 +45,7 @@ MODULES = [
         "m12_preference_tuning",
         [
             ["../m07_lora_tools/train.py", "--tiny", "--tool", "mlx"],
+            ["../m08_qlora/prepare.py", "--tiny"],
             ["../m09_data/generate.py", "--tiny"],
             ["../m09_data/build.py"],
             ["../m10_sft/train.py", "--tiny"],
