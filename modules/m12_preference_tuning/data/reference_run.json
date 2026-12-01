@@ -1,0 +1,486 @@
+{
+ "note": "The course's reference runs of train.py (beta 0.5, then --beta 0.1) and --orpo, on Qwen2.5-1.5B + the reference M10 adapter. Used by lesson sections 3 and 8.",
+ "beta_0.5": {
+  "beta": 0.5,
+  "models": {
+   "sft": {
+    "chrf": {
+     "value": 63.269,
+     "low": 61.1639,
+     "high": 65.2975
+    },
+    "buzzword_free": {
+     "value": 0.96,
+     "low": 0.93,
+     "high": 0.985
+    },
+    "removed_exact": {
+     "value": 0.735,
+     "low": 0.675,
+     "high": 0.795
+    },
+    "format_rate": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0
+    },
+    "stop_rate": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0
+    },
+    "length": {
+     "value": 14.745,
+     "low": 14.3249,
+     "high": 15.165
+    },
+    "code_score": {
+     "value": 60.219,
+     "low": 57.8522,
+     "high": 62.4188
+    },
+    "mmlu": {
+     "value": 0.6246,
+     "low": 0.5684,
+     "high": 0.6842
+    }
+   },
+   "dpo": {
+    "chrf": {
+     "value": 66.2066,
+     "low": 64.3779,
+     "high": 68.0713
+    },
+    "buzzword_free": {
+     "value": 0.925,
+     "low": 0.885,
+     "high": 0.96
+    },
+    "removed_exact": {
+     "value": 0.735,
+     "low": 0.67,
+     "high": 0.79
+    },
+    "format_rate": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0
+    },
+    "stop_rate": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0
+    },
+    "length": {
+     "value": 15.985,
+     "low": 15.5949,
+     "high": 16.355
+    },
+    "code_score": {
+     "value": 62.7566,
+     "low": 60.6231,
+     "high": 64.9055
+    },
+    "mmlu": {
+     "value": 0.6175,
+     "low": 0.5613,
+     "high": 0.6772
+    }
+   }
+  },
+  "diffs": {
+   "chrf": {
+    "diff": 2.9376,
+    "low": 1.5197,
+    "high": 4.3982,
+    "excludes_zero": true
+   },
+   "buzzword_free": {
+    "diff": -0.035,
+    "low": -0.065,
+    "high": -0.01,
+    "excludes_zero": true
+   },
+   "removed_exact": {
+    "diff": 0.0,
+    "low": -0.025,
+    "high": 0.0251,
+    "excludes_zero": false
+   },
+   "format_rate": {
+    "diff": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "excludes_zero": false
+   },
+   "stop_rate": {
+    "diff": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "excludes_zero": false
+   },
+   "length": {
+    "diff": 1.24,
+    "low": 0.975,
+    "high": 1.4901,
+    "excludes_zero": true
+   },
+   "code_score": {
+    "diff": 2.5376,
+    "low": 1.0411,
+    "high": 4.0307,
+    "excludes_zero": true
+   },
+   "mmlu": {
+    "diff": -0.007,
+    "low": -0.0211,
+    "high": 0.007,
+    "excludes_zero": false
+   }
+  },
+  "code_win_rate": {
+   "wins": 93,
+   "ties": 45,
+   "losses": 62,
+   "value": 0.6,
+   "low": 0.529,
+   "high": 0.6774
+  },
+  "judge": {
+   "wins": 90,
+   "ties": 100,
+   "losses": 10,
+   "position_bias_rate": 0.475,
+   "win_rate": {
+    "wins": 90,
+    "ties": 100,
+    "losses": 10,
+    "value": 0.9,
+    "low": 0.84,
+    "high": 0.95
+   }
+  },
+  "before": {
+   "preference_accuracy": 0.7383,
+   "reward_accuracy": 0.0,
+   "reward_margin": 0.0,
+   "dpo_loss": 0.6931
+  },
+  "after": {
+   "preference_accuracy": 0.7181,
+   "reward_accuracy": 0.7047,
+   "reward_margin": 0.4276,
+   "dpo_loss": 0.5829
+  }
+ },
+ "beta_0.1": {
+  "beta": 0.1,
+  "models": {
+   "sft": {
+    "chrf": {
+     "value": 63.269,
+     "low": 61.1639,
+     "high": 65.2975
+    },
+    "buzzword_free": {
+     "value": 0.96,
+     "low": 0.93,
+     "high": 0.985
+    },
+    "removed_exact": {
+     "value": 0.735,
+     "low": 0.675,
+     "high": 0.795
+    },
+    "format_rate": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0
+    },
+    "stop_rate": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0
+    },
+    "length": {
+     "value": 14.745,
+     "low": 14.3249,
+     "high": 15.165
+    },
+    "code_score": {
+     "value": 60.219,
+     "low": 57.8522,
+     "high": 62.4188
+    },
+    "mmlu": {
+     "value": 0.6246,
+     "low": 0.5684,
+     "high": 0.6842
+    }
+   },
+   "dpo": {
+    "chrf": {
+     "value": 63.3067,
+     "low": 61.5257,
+     "high": 64.9762
+    },
+    "buzzword_free": {
+     "value": 0.765,
+     "low": 0.71,
+     "high": 0.82
+    },
+    "removed_exact": {
+     "value": 0.705,
+     "low": 0.645,
+     "high": 0.765
+    },
+    "format_rate": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0
+    },
+    "stop_rate": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0
+    },
+    "length": {
+     "value": 17.11,
+     "low": 16.7549,
+     "high": 17.4301
+    },
+    "code_score": {
+     "value": 57.7567,
+     "low": 55.6389,
+     "high": 59.873
+    },
+    "mmlu": {
+     "value": 0.6281,
+     "low": 0.5684,
+     "high": 0.6877
+    }
+   }
+  },
+  "diffs": {
+   "chrf": {
+    "diff": 0.0376,
+    "low": -1.9647,
+    "high": 2.0355,
+    "excludes_zero": false
+   },
+   "buzzword_free": {
+    "diff": -0.195,
+    "low": -0.25,
+    "high": -0.145,
+    "excludes_zero": true
+   },
+   "removed_exact": {
+    "diff": -0.03,
+    "low": -0.07,
+    "high": 0.01,
+    "excludes_zero": false
+   },
+   "format_rate": {
+    "diff": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "excludes_zero": false
+   },
+   "stop_rate": {
+    "diff": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "excludes_zero": false
+   },
+   "length": {
+    "diff": 2.365,
+    "low": 2.005,
+    "high": 2.725,
+    "excludes_zero": true
+   },
+   "code_score": {
+    "diff": -2.4624,
+    "low": -4.8361,
+    "high": -0.2878,
+    "excludes_zero": true
+   },
+   "mmlu": {
+    "diff": 0.0035,
+    "low": -0.0105,
+    "high": 0.0175,
+    "excludes_zero": false
+   }
+  },
+  "code_win_rate": {
+   "wins": 76,
+   "ties": 5,
+   "losses": 119,
+   "value": 0.3897,
+   "low": 0.3179,
+   "high": 0.4564
+  },
+  "judge": {
+   "wins": 90,
+   "ties": 92,
+   "losses": 18,
+   "position_bias_rate": 0.445,
+   "win_rate": {
+    "wins": 90,
+    "ties": 92,
+    "losses": 18,
+    "value": 0.8333,
+    "low": 0.7593,
+    "high": 0.8981
+   }
+  },
+  "before": {
+   "preference_accuracy": 0.7383,
+   "reward_accuracy": 0.0,
+   "reward_margin": 0.0,
+   "dpo_loss": 0.6931
+  },
+  "after": {
+   "preference_accuracy": 0.745,
+   "reward_accuracy": 0.7047,
+   "reward_margin": 0.308,
+   "dpo_loss": 0.5958
+  }
+ },
+ "orpo": {
+  "chrf": 60.8466,
+  "format_rate": 0.88,
+  "removed_exact": 0.355,
+  "code_score": 36.6102,
+  "length": 14.245
+ },
+ "held_out_pairs": [
+  {
+   "prompt": "The landlord is cognizant of the ongoing damp issue in your bathroom and has instructed a contractor to attend on Thursday.",
+   "chosen": "Plain: The landlord knows about the damp in your bathroom. A contractor will come on Thursday.\nRemoved: cognizant",
+   "rejected": "Plain: The landlord knows about the wetness in your bathroom. A worker will arrive on Thursday to fix it.\nRemoved: cognizant",
+   "chosen_score": 100.0,
+   "rejected_score": 65.9
+  },
+  {
+   "prompt": "I don't have the bandwidth for another committee, but Sofia may be able to represent our department.",
+   "chosen": "Plain: I don't have time for another committee. Sofia might be able to represent our department.\nRemoved: bandwidth",
+   "rejected": "Plain: I can't add another committee, but Sofia may represent our department.\nRemoved: bandwidth",
+   "chosen_score": 84.6,
+   "rejected_score": 50.6
+  },
+  {
+   "prompt": "The aforementioned fee waiver applies only to applications received between January 1 and March 31.",
+   "chosen": "Plain: This fee waiver is for applications between January 1 and March 31.\nRemoved: aforementioned,",
+   "rejected": "Plain: This only applies to applications from January 1 through March 31.\nRemoved: aforementioned, apply,",
+   "chosen_score": 71.3,
+   "rejected_score": 31.8
+  },
+  {
+   "prompt": "The management company is looking to optimize parking allocation and will issue new permits to all residents by March 1.",
+   "chosen": "Plain: The management is making better parking plans. All residents will get new permits by March 1.\nRemoved: optimize",
+   "rejected": "Plain: The company plans to better manage parking. It will give new permits to all residents by March 1.\nRemoved: optimize, none",
+   "chosen_score": 54.6,
+   "rejected_score": 40.4
+  },
+  {
+   "prompt": "The transit authority is committed to optimizing service frequency on the Blue Line during peak hours.",
+   "chosen": "Plain: The transit authority aims to improve Blue Line service during peak hours.\nRemoved: optimize",
+   "rejected": "Plain: We'll make the Blue Line bus service more frequent during peak hours.\nRemoved: optimize",
+   "chosen_score": 33.9,
+   "rejected_score": 12.4
+  },
+  {
+   "prompt": "Can you provide a granular breakdown of the marketing spend by channel for the last two quarters?",
+   "chosen": "Plain: Please show me a detailed breakdown of the marketing spending by channel for the last two quarters.\nRemoved: granular",
+   "rejected": "Plain: Can you show me the detailed spending by channel for the last two quarters?\nRemoved: granular",
+   "chosen_score": 82.7,
+   "rejected_score": 64.6
+  },
+  {
+   "prompt": "The research council will commence accepting applications for the 2026 fellowship round on September 1.",
+   "chosen": "Plain: The research council will start taking applications for the 2026 fellowship round on September 1.\nRemoved: commence",
+   "rejected": "Plain: The research council starts accepting 2026 fellowship applications on September 1.\nRemoved: commence",
+   "chosen_score": 94.4,
+   "rejected_score": 70.1
+  },
+  {
+   "prompt": "Please send your actionable feedback on the draft strategy deck by end of day Wednesday.",
+   "chosen": "Plain: Please send your comments on the draft strategy deck by end of day Wednesday.\nRemoved: actionable",
+   "rejected": "Plain: Please send your feedback on the draft strategy plan by end of Wednesday.\nRemoved: actionable, plain",
+   "chosen_score": 63.1,
+   "rejected_score": 40.7
+  },
+  {
+   "prompt": "This evaluation endeavours to assess the return on investment of the city's $4 million job training scheme.",
+   "chosen": "Plain: This review tries to measure the money saved by the city's $4 million job training program.\nRemoved: endeavours",
+   "rejected": "Plain: We try to measure the money-back for job training the city gave $4 million.\nRemoved: none",
+   "chosen_score": 56.2,
+   "rejected_score": 30.6
+  },
+  {
+   "prompt": "The key learnings from the failed product launch in Toronto will be shared in a short write-up by Kenji.",
+   "chosen": "Plain: From the failed product launch in Toronto, Kenji will share what we learned in a short write-up.\nRemoved: none",
+   "rejected": "Plain: Kenji will share the key lessons from the Toronto launch in a short write-up.\nRemoved: learnings",
+   "chosen_score": 62.9,
+   "rejected_score": 41.3
+  }
+ ],
+ "examples": [
+  {
+   "jargon": "Our goal is to operationalize the new sales playbook across all twelve regional offices by the end of Q2.",
+   "reference": "We want all twelve regional offices using the new sales playbook by the end of Q2.",
+   "sft": "Plain: We want to start using the new sales plan in all twelve regions by the end of Q2.\nRemoved: operationalize",
+   "dpo_beta_0.5": "Plain: Our goal is to make the new sales playbook work in all twelve regional offices by the end of Q2.\nRemoved: operationalize",
+   "dpo_beta_0.1": "Plain: Our goal is to implement the new sales playbook across all twelve regional offices by the end of Q2.\nRemoved: operationalize"
+  },
+  {
+   "jargon": "The waiting list for a routine knee replacement at St. Mary's is, at this point in time, approximately 18 weeks.",
+   "reference": "Right now, the wait for a routine knee replacement at St. Mary's is about 18 weeks.",
+   "sft": "Plain: The waiting list for a knee replacement at St. Mary's is about 18 weeks long.\nRemoved: at this point in time",
+   "dpo_beta_0.5": "Plain: The waiting list for a knee replacement at St. Mary's is about 18 weeks long right now.\nRemoved: at this point in time",
+   "dpo_beta_0.1": "Plain: At this point in time, the waiting list for a routine knee replacement at St. Mary's is about 18 weeks long.\nRemoved: at this point in time"
+  },
+  {
+   "jargon": "As a value-add, all orders over $75 now qualify for free next-day delivery within the continental US.",
+   "reference": "As a bonus, all orders over $75 now get free next-day delivery in the continental US.",
+   "sft": "Plain: For orders over $75, free next-day delivery is now available in the continental US.\nRemoved: value-add",
+   "dpo_beta_0.5": "Plain: For orders over $75, free next-day delivery is now available in the continental US.\nRemoved: value-add",
+   "dpo_beta_0.1": "Plain: As a value-added benefit, orders over $75 now come with free next-day delivery within the continental US.\nRemoved: value-add"
+  },
+  {
+   "jargon": "Prior to using the equipment, all participants must sign the liability waiver and attend a ten-minute safety briefing.",
+   "reference": "Before using the equipment, everyone must sign the waiver and attend a ten-minute safety talk.",
+   "sft": "Plain: Before using the equipment, all participants must sign the waiver and attend a ten-minute safety briefing.\nRemoved: prior to",
+   "dpo_beta_0.5": "Plain: Before using the equipment, all participants must sign the liability form and attend a ten-minute safety briefing.\nRemoved: prior to",
+   "dpo_beta_0.1": "Plain: Before using the equipment, all participants must sign the liability waiver and attend a ten-minute safety briefing.\nRemoved: prior to"
+  },
+  {
+   "jargon": "We posit that rural broadband expansion constitutes a mission-critical enabler of telehealth adoption.",
+   "reference": "We argue that rural broadband is vital for telehealth to catch on.",
+   "sft": "Plain: We think rural broadband expansion is a key step for telehealth adoption.\nRemoved: none",
+   "dpo_beta_0.5": "Plain: We think rural broadband expansion is a critical step for telehealth adoption.\nRemoved: none",
+   "dpo_beta_0.1": "Plain: We propose that expanding rural broadband is a mission-critical enabler of telehealth adoption.\nRemoved: none"
+  },
+  {
+   "jargon": "The platform team is cognizant that the new authentication flow added two extra clicks for returning users.",
+   "reference": "The platform team knows the new login steps added two extra clicks for returning users.",
+   "sft": "Plain: The platform team noticed the new login step added two extra clicks for returning users.\nRemoved: cognizant",
+   "dpo_beta_0.5": "Plain: The platform team noticed that the new authentication flow added two extra clicks for returning users.\nRemoved: cognizant",
+   "dpo_beta_0.1": "Plain: The platform team is aware that the new authentication flow added two extra clicks for returning users.\nRemoved: cognizant"
+  },
+  {
+   "jargon": "In accordance with company policy, overtime must be approved in writing by your supervisor prior to being worked.",
+   "reference": "Under company rules, your supervisor must approve overtime in writing before you work it.",
+   "sft": "Plain: Under company rules, you must get your supervisor's written approval before working overtime.\nRemoved: in accordance with",
+   "dpo_beta_0.5": "Plain: Under company policy, you must get written approval from your supervisor before working overtime.\nRemoved: in accordance with",
+   "dpo_beta_0.1": "Plain: Under company policy, you must get written approval from your supervisor before working overtime.\nRemoved: in accordance with"
+  },
+  {
+   "jargon": "Residents are requested to place recycling bins at the curbside prior to 7 a.m. on collection days.",
+   "reference": "Please put recycling bins at the curb before 7 a.m. on collection days.",
+   "sft": "Plain: Please place recycling bins at the curb before 7 a.m. on collection days.\nRemoved: prior to",
+   "dpo_beta_0.5": "Plain: Please place your recycling bins at the curb before 7 a.m. on collection days.\nRemoved: prior to",
+   "dpo_beta_0.1": "Plain: Residents are asked to place recycling bins at the curb before 7 a.m. on collection days.\nRemoved: prior to"
+  }
+ ]
+}

@@ -8,7 +8,7 @@
 
 **Download:** none. The model is the base Qwen2.5-1.5B with your M10 adapter; the judge is your 4-bit 7B from M8.
 
-**Memory:** `train.py` runs each heavy step in its own process; the reference run peaked at about 13 GB (training, and the ORPO run). The lesson peaks at about 12 GB. Close the lesson notebook (or restart its kernel) before you run `train.py`.
+**Memory:** `train.py` runs each heavy step in its own process; the reference run peaked at about 13 GB (training, and the ORPO run). The lesson peaks at about 9 GB. Close the lesson notebook (or restart its kernel) before you run `train.py`.
 
 **Mac only for the runs:** MLX runs only on Apple-silicon Macs. Exercises 2, 3 and 5 run anywhere; 1, 4 and 6 need MLX.
 
