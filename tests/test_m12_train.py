@@ -298,7 +298,7 @@ def test_a_worse_code_score_fails(train):
 def test_orpo_needs_the_dpo_run_first(train, tmp_path, monkeypatch):
     monkeypatch.setenv("FTCOURSE_OUTPUTS", str(tmp_path))
     with pytest.raises(train.MissingStep, match=r"(?s)pairs.*train\.py"):
-        train.check_orpo_ready()
+        train.check_orpo_ready(tiny=False)
 
 
 def test_orpo_batch_loss_uses_your_orpo_loss(train, sol, m10sol, tmp_path, monkeypatch):
@@ -316,3 +316,69 @@ def test_orpo_batch_loss_uses_your_orpo_loss(train, sol, m10sol, tmp_path, monke
     want = sol.orpo_loss(mx.array([lc]), mx.array([lr]), mx.array([nc]), mx.array([nr]), 0.1)
     got = train.orpo_batch_loss(sol, model, enc, lam=0.1)
     assert float(got) == pytest.approx(float(want), abs=1e-4)
+
+
+# --- final review fixes ---
+
+
+def test_a_step_killed_for_memory_says_so(train, monkeypatch):
+    import subprocess
+
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, -9))
+    args = type("A", (), {"beta": 0.5, "tiny": False})()
+    with pytest.raises(train.StageFailed, match="memory"):
+        train.run_child("train", args)
+
+
+def test_a_failing_step_prints_a_plain_message(train, monkeypatch, capsys):
+    def boom(*_):
+        raise train.ExerciseError("No pairs to train on")
+
+    monkeypatch.setattr(train, "train_stage", boom)
+    monkeypatch.setattr(sys, "argv", ["train.py", "--stage", "train"])
+    assert train.main() == 1
+    assert "No pairs to train on" in capsys.readouterr().out
+
+
+def test_no_pairs_is_caught_before_training(train):
+    with pytest.raises(train.ExerciseError, match="No pairs"):
+        train.check_pairs(
+            {"pairs": {"prompts": 700, "pairs": 0}, "val": {"prompts": 150, "pairs": 9}}
+        )
+    train.check_pairs({"pairs": {"prompts": 700, "pairs": 5}, "val": {"prompts": 150, "pairs": 9}})
+
+
+def test_orpo_refuses_a_tiny_dpo_run(train, tmp_path, monkeypatch):
+    monkeypatch.setenv("FTCOURSE_OUTPUTS", str(tmp_path))
+    out = tmp_path / "m12"
+    out.mkdir()
+    (out / "pairs.jsonl").write_text("")
+    (out / "run.json").write_text(json.dumps({"tiny": True}))
+    with pytest.raises(train.MissingStep, match="--tiny"):
+        train.check_orpo_ready(tiny=False)
+    train.check_orpo_ready(tiny=True)
+
+
+def test_training_lets_the_model_go(train, sol, m10sol, tmp_path, monkeypatch):
+    """After fit returns, nothing it made (the gradient function, the optimizer) holds the model:
+    the reload check must not have two models in memory."""
+    import gc
+    import weakref
+
+    from mlx_lm import load
+
+    monkeypatch.setenv("FTCOURSE_OUTPUTS", str(tmp_path))
+    dpo_model = _load(M / "dpo_model.py", "m12_dpo_model_fit")
+    model, _ = load(str(train.load_m07_train().tiny_mlx_dir()))
+    dpo_model.add_dpo_adapter(model)
+    text = train.load_m10_train().TinyChat()
+    pairs = [{"prompt": "We leverage it.", "chosen": "Plain: use it\nRemoved: leverage",
+              "rejected": "Plain: leverage\nRemoved: none"}] * 2  # fmt: skip
+    enc = train.encode_pairs(m10sol, text, pairs)
+    ref = train.pair_logps(sol, model, enc)
+    losses, _ = train.fit(sol, model, enc, ref, beta=0.5, steps=2, per_step=1)
+    assert len(losses) == 2
+    alive = weakref.ref(model)
+    del model
+    gc.collect()
+    assert alive() is None, "Something fit made still holds the model"

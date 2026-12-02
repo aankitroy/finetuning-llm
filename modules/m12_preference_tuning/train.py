@@ -1,4 +1,4 @@
-"""Teach your M10 model which of its own rewrites is better, with DPO. About 6 minutes.
+"""Teach your M10 model which of its own rewrites is better, with DPO. About 5 minutes.
 
     uv run python modules/m12_preference_tuning/train.py              # after M9, M10 (and M8, M11)
     uv run python modules/m12_preference_tuning/train.py --beta 0.1   # stretch: watch it go wrong
@@ -65,6 +65,10 @@ class ExerciseError(Exception):
 
 class MissingStep(Exception):
     """An earlier step hasn't been run."""
+
+
+class StageFailed(Exception):
+    """A step, in its own process, stopped. Its own message is already printed."""
 
 
 def _load(path: Path, name: str):
@@ -308,6 +312,39 @@ def val_stats(ex, now, ref, beta) -> dict:
     }
 
 
+def fit(ex, model, train_enc, ref_train, beta, steps, per_step):
+    """The DPO training loop, with your dpo_loss. Returns (losses, tokens seen).
+
+    A function of its own so that the gradient function and the optimizer, which both hold the
+    model, are gone when it returns: the reload check then has one model in memory, not two.
+    """
+    import mlx.core as mx
+    import mlx.nn as nn
+    import mlx.optimizers as optim
+
+    order = list(range(len(train_enc)))
+    random.Random(SEED).shuffle(order)
+    optimizer = optim.AdamW(learning_rate=LR, weight_decay=0.0)
+
+    def loss_fn(model, idx):
+        return dpo_batch_loss(ex, model, [train_enc[i] for i in idx],
+                              [ref_train[i] for i in idx], beta)  # fmt: skip
+
+    step = nn.value_and_grad(model, loss_fn)
+    losses, tokens = [], 0
+    for s in range(steps):
+        idx = [order[(s * per_step + j) % len(order)] for j in range(per_step)]
+        loss, grads = step(model, idx)
+        optimizer.update(model, grads)
+        mx.eval(model.parameters(), optimizer.state, loss)
+        losses.append(loss.item())
+        tokens += sum(len(train_enc[i][0][0]) + len(train_enc[i][1][0]) for i in idx)
+        if s % 25 == 0 or s == steps - 1:
+            recent = losses[-25:]
+            print(f"  step {s + 1:>3}  loss {sum(recent) / len(recent):.4f}", flush=True)
+    return losses, tokens
+
+
 # --- step 1: sample (its own process) ---
 
 
@@ -360,8 +397,6 @@ def sample_stage(tiny: bool) -> None:
 
 def train_stage(tiny: bool, beta: float) -> None:
     import mlx.core as mx
-    import mlx.nn as nn
-    import mlx.optimizers as optim
     from mlx.utils import tree_flatten
 
     m7, m10 = load_m07_train(), load_m10_train()
@@ -395,29 +430,10 @@ def train_stage(tiny: bool, beta: float) -> None:
     first = float(first)
 
     steps, per_step = (4, 2) if tiny else (STEPS, PAIRS_PER_STEP)
-    order = list(range(len(train_enc)))
-    random.Random(SEED).shuffle(order)
-    optimizer = optim.AdamW(learning_rate=LR, weight_decay=0.0)
-
-    def loss_fn(model, idx):
-        return dpo_batch_loss(ex, model, [train_enc[i] for i in idx],
-                              [ref_train[i] for i in idx], beta)  # fmt: skip
-
-    step = nn.value_and_grad(model, loss_fn)
     print(f"\nTraining {trainable:,} adapter numbers on {len(train_enc)} pairs, "
           f"{steps} steps of {per_step} pairs, beta {beta}", flush=True)  # fmt: skip
-    losses, tokens = [], 0
     start = time.perf_counter()
-    for s in range(steps):
-        idx = [order[(s * per_step + j) % len(order)] for j in range(per_step)]
-        loss, grads = step(model, idx)
-        optimizer.update(model, grads)
-        mx.eval(model.parameters(), optimizer.state, loss)
-        losses.append(loss.item())
-        tokens += sum(len(train_enc[i][0][0]) + len(train_enc[i][1][0]) for i in idx)
-        if s % 25 == 0 or s == steps - 1:
-            recent = losses[-25:]
-            print(f"  step {s + 1:>3}  loss {sum(recent) / len(recent):.4f}", flush=True)
+    losses, tokens = fit(ex, model, train_enc, ref_train, beta, steps, per_step)
     seconds = time.perf_counter() - start
 
     model.eval()
@@ -522,7 +538,7 @@ def win_rate(ex11, a: list[float], b: list[float]) -> dict:
             "high": round(float(high), 4)}  # fmt: skip
 
 
-PASS_REWARD_ACCURACY = 0.60  # a coin flip is 0.5; the reference run gives 0.71
+PASS_REWARD_ACCURACY = 0.60  # a coin flip is 0.5; the reference run gave 0.70
 # Must not get worse beyond noise: what DPO wasn't trained on, and the score it was trained on.
 NO_COST = ["format_rate", "stop_rate", "mmlu", "code_score"]
 
@@ -683,11 +699,18 @@ ORPO_LAMBDA = 0.1  # the weight of the preference part (trl's default)
 ORPO_LR = 1e-4  # higher than DPO's: ORPO also has to teach the base model the format
 
 
-def check_orpo_ready() -> None:
+def check_orpo_ready(tiny: bool) -> None:
+    flag = " --tiny" if tiny else ""
     if not (outputs_dir() / "pairs.jsonl").exists() or not (outputs_dir() / "run.json").exists():
         raise MissingStep(
             "ORPO trains on the same pairs as DPO. Run train.py first (without --orpo):\n"
-            "  uv run python modules/m12_preference_tuning/train.py"
+            f"  uv run python modules/m12_preference_tuning/train.py{flag}"
+        )
+    if json.loads((outputs_dir() / "run.json").read_text()).get("tiny") != tiny:
+        last = "a --tiny run" if not tiny else "a full-size run"
+        raise MissingStep(
+            f"Your last train.py run was {last}, so its pairs don't fit this one. Run it again "
+            f"the same way first:\n  uv run python modules/m12_preference_tuning/train.py{flag}"
         )
 
 
@@ -754,7 +777,7 @@ def run_orpo(args) -> dict:
     preflight(ex, load_exercise(M7_DIR), load_exercise(M10_DIR))
     preflight_m11(ex11)
     check_prerequisites(args.tiny)
-    check_orpo_ready()
+    check_orpo_ready(args.tiny)
     sets = prompt_sets(m09_splits())
     if args.tiny:
         sets = {"pairs": sets["pairs"][:12], "val": sets["val"][:4], "test": sets["test"][:4]}
@@ -795,8 +818,24 @@ def orpo_markdown(r: dict) -> str:
 def run_child(stage: str, args) -> None:
     cmd = [sys.executable, __file__, "--stage", stage, "--beta", str(args.beta)]
     code = subprocess.run(cmd + (["--tiny"] if args.tiny else [])).returncode
+    if code < 0:  # stopped by a signal: on a Mac that's almost always macOS freeing memory
+        raise StageFailed(
+            f"The {stage} step was stopped by macOS, most likely because the Mac ran out of "
+            "memory. Close the lesson notebook and other big apps, then run train.py again (it "
+            "reuses what's saved)."
+        )
     if code != 0:
-        raise SystemExit(code)
+        raise StageFailed(f"The {stage} step stopped (see its message above).")
+
+
+def check_pairs(counts: dict) -> None:
+    """Stop before training if your score_reply and make_pairs left nothing to train on."""
+    if counts["pairs"]["pairs"] == 0 or counts["val"]["pairs"] == 0:
+        raise ExerciseError(
+            f"No pairs to train on ({counts['pairs']['pairs']} from {counts['pairs']['prompts']} "
+            f"prompts, {counts['val']['pairs']} held out). Check score_reply and make_pairs "
+            "(exercises 2 and 3): do different rewrites get different scores?"
+        )
 
 
 def write_jsonl(path: Path, rows: list[dict]) -> None:
@@ -845,6 +884,7 @@ def run(args) -> dict:
         counts[name] = {"prompts": len(texts), "pairs": len(pairs)}
         print(f"{name}: {len(pairs)} pairs from {len(texts)} prompts -> {out / file}", flush=True)
 
+    check_pairs(counts)
     run_child("train", args)
     train = json.loads((out / "train.json").read_text())
     result = compare(args, ex, sets, train)
@@ -939,10 +979,10 @@ def main() -> int:
         "judge": lambda: judge_stage(args.tiny),
         "orpo": lambda: orpo_stage(args.tiny),
     }
-    if args.stage:
-        stages[args.stage]()
-        return 0
     try:
+        if args.stage:
+            stages[args.stage]()
+            return 0
         if args.orpo:
             r = run_orpo(args)
             print()
@@ -951,7 +991,7 @@ def main() -> int:
                   f"Saved {outputs_dir() / 'orpo' / 'run.json'}")  # fmt: skip
             return 0
         s = run(args)
-    except MissingStep as e:
+    except (MissingStep, StageFailed) as e:
         print(e)
         return 1
     except NotImplementedError as e:

@@ -8,7 +8,7 @@ est_minutes = 240
 [next]
 start = "Watch the video on the dashboard, then read modules/m12_preference_tuning/README.md and open lesson.ipynb"
 finish = "make check M=12"
-why = "Your DPO loss matches the library's, and your model learned the preferences without getting worse"
+why = "Your DPO loss matches the library's, and your model learned the preferences on pairs it never saw, at no visible cost to format, stops, MMLU or the code score"
 
 [artifacts]
 any = ["outputs/m12/*"]
@@ -77,7 +77,7 @@ file = "answers.toml"
 [[steps]]
 kind = "train"
 title = "Train with DPO"
-detail = "Your M10 model writes four rewrites for each of 850 prompts, your code picks the best and the worst, and DPO trains a new adapter on top of M10 with your loss. Then SFT and DPO are compared on 200 prompts with intervals, the 4-bit 7B judge and MMLU. Needs your M8, M9, M10 and M11 work. About 5 minutes and 13 GB the first time; a rerun reuses the saved rewrites."
+detail = "Your M10 model writes four rewrites for each of 850 prompts, your code picks the best and the worst, and DPO trains a new adapter on top of M10 with your loss. Then SFT and DPO are compared on 200 prompts with intervals, the 4-bit 7B judge and MMLU. Needs your M8, M9, M10 and M11 work. About 5 minutes and 14 GB the first time; a rerun reuses the saved rewrites."
 command = "uv run python modules/m12_preference_tuning/train.py"
 file = "outputs/m12/run.json"
 metric = "final_loss"

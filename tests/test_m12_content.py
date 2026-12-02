@@ -390,3 +390,21 @@ def test_reference_numbers_match_the_readme():
     judge01 = 100 * ref["beta_0.1"]["judge"]["win_rate"]["value"]
     assert f"preferred the β = 0.1 model {judge01:.0f}%" in readme
     assert len(ref["held_out_pairs"]) == 10
+
+
+def test_run_time_and_peak_are_stated_the_same_everywhere():
+    docstring = (M / "train.py").read_text().split("\n", 1)[0]
+    texts = {
+        "train.py": docstring,
+        "README": (M / "README.md").read_text(),
+        "module.toml": (M / "module.toml").read_text(),
+        "lesson": _markdown(),
+    }
+    for name, text in texts.items():
+        assert "About 5 minutes" in text, f"{name} should say 'About 5 minutes'"
+    assert "about 14 GB" in texts["README"] and "14 GB" in texts["module.toml"]
+
+
+def test_module_summary_doesnt_overclaim():
+    why = tomllib.loads((M / "module.toml").read_text())["next"]["why"]
+    assert "without getting worse" not in why, "buzzwords left did get worse in the reference run"
