@@ -2,7 +2,7 @@
 
     uv run python modules/m13_grpo/train.py              # after M11's exercises
     uv run python modules/m13_grpo/train.py --beta 0     # stretch: no KL penalty
-    uv run python modules/m13_grpo/train.py --group 2    # stretch: groups of 2
+    uv run python modules/m13_grpo/train.py --group 2    # stretch: groups of 2 (32 problems a step)
     uv run python modules/m13_grpo/train.py --tiny       # a tiny random model, seconds
 
 1. 4000 training problems and 500 test problems, made by code (problems.py), never the same.
@@ -44,6 +44,7 @@ from common.checkpoint import load_exercise  # noqa: E402
 STEPS = 50
 PROMPTS_PER_STEP = 8
 GROUP = 8  # answers per problem
+ANSWERS_PER_STEP = PROMPTS_PER_STEP * GROUP  # --group changes the grouping, not this
 TEMP = 1.0  # sampling temperature while training: enough variety for groups to differ
 MAX_NEW = 300
 LR = 1e-5
@@ -114,6 +115,11 @@ def settings(tiny: bool) -> dict:
     s = {"steps": STEPS, "per_step": PROMPTS_PER_STEP, "max_new": MAX_NEW, "temp": TEMP,
          "pass_n": PASS_N, "pass_k": PASS_K, "mmlu": None}  # fmt: skip
     return {**s, **{k: TINY[k] for k in s if k in TINY}} if tiny else s
+
+
+def problems_per_step(group: int, tiny: bool) -> int:
+    """Problems per step: 64 answers a step whatever the group size (8 x 8, or 32 x 2)."""
+    return TINY["per_step"] if tiny else max(1, ANSWERS_PER_STEP // group)
 
 
 # --- checks before anything loads ---
@@ -354,7 +360,7 @@ def train_stage(tiny: bool, beta: float, group: int, folder: Path) -> None:
     mx.set_cache_limit(CACHE_LIMIT_GB * 1024**3)
     mx.random.seed(SEED)
     data = json.loads((outputs_dir() / "problems.json").read_text())
-    cfg = settings(tiny)
+    cfg = {**settings(tiny), "per_step": problems_per_step(group, tiny)}
     print(f"Loading {grpo_model.model_path(tiny)} with a fresh adapter...", flush=True)
     model, text = grpo_model.load_model(tiny)
     params = sum(v.size for _, v in tree_flatten(model.parameters()))

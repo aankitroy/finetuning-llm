@@ -24,7 +24,7 @@ why = "With one update per batch, old_logp is logp, so the ratio is exactly 1, a
 [q5]
 kind = "choice"
 answer = "c"
-why = "Listing several guesses ending with the right one scores 1 under 'last number' without working anything out. A model trained with that reward learns exactly that kind of trick: reward hacking. Your reward insists on one 'Answer:' line and takes the last one, and the test problems measure the greedy answer, not a lucky guess. Section 7."
+why = "Listing several guesses ending with the right one scores 1 under 'last number' without working anything out. A model trained with that reward learns exactly that kind of trick: reward hacking. Your reward reads only the number on the last 'Answer:' line of a reply that stopped, so a list of guesses has to commit to one, and the test problems measure the greedy answer, not a lucky guess. Section 7."
 
 [q6]
 kind = "choice"

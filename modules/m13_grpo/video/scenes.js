@@ -621,9 +621,9 @@
     [0, 5, 10, 15].forEach((v) => K.text(gain, X(v), 674, String(v), { "font-size": 15, fill: K.color.muted, "text-anchor": "middle", "font-family": K.color.mono }));
     const runs = [
       ["reference run", 11.2, 7.6, 14.6, K.color.moss],
-      ["seed 0", 9.4, 5.8, 13.0, K.color.cobalt],
-      ["seed 1", 10.2, 6.8, 13.8, K.color.cobalt],
-      ["seed 2", 11.6, 8.2, 15.0, K.color.cobalt],
+      ["build seed 0", 9.4, 5.8, 13.0, K.color.cobalt],
+      ["build seed 1", 10.2, 6.8, 13.8, K.color.cobalt],
+      ["build seed 2", 11.6, 8.2, 15.0, K.color.cobalt],
     ].map(([name, v, lo, hi, color], i) => {
       const r = K.el(g, "g", {});
       const y = 526 + i * 34;
@@ -683,7 +683,7 @@
     const beta = K.el(g, "g", {});
     panel(beta, K, 80, 478, 1120, 208, { fill: K.color.cobaltSoft, stroke: K.color.cobalt });
     K.text(beta, 104, 516, "Without the KL penalty: accuracy gain in points", { "font-size": 22, "font-weight": 700, fill: K.color.cobalt });
-    const bRows = [["β 0.04", 11.2, "+11.2  (7.6 to 14.6)", K.color.moss], ["β 0, no KL", 5.2, "+5.2  (1.6 to 8.8)", K.color.amber]].map(([s, v, txt, color], i) => {
+    const bRows = [["β 0.04", 11.2, "+11.2  (7.6 to 14.6)", K.color.moss], ["β 0 (build)", 5.2, "+5.2  (1.6 to 8.8)", K.color.amber]].map(([s, v, txt, color], i) => {
       const r = K.el(g, "g", {});
       const y = 540 + i * 50;
       K.text(r, 104, y + 26, s, { "font-size": 20, "font-weight": 700, "font-family": K.color.mono, fill: color });

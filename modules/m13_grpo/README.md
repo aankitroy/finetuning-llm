@@ -35,7 +35,7 @@ Word problems made by code (`problems.py`), five templates with three to four st
 
 Every answer is known exactly, so the reward is **verifiable**: right or wrong, no judge. The reply's last line must be `Answer: <number>`. 4000 problems to train on, 500 to test on, never the same question.
 
-**Why this model:** Qwen2.5-1.5B-Instruct already writes `Answer:` 98% of the time and gets 74% of the test problems right, so there is room to improve and any gain is arithmetic, not format. Qwen fine-tuned it already (SFT, then preference tuning): it is M13's **SFT baseline**. Qwen2.5-0.5B-Instruct was tried and writes `\boxed{}` instead of `Answer:` most of the time, so GRPO would mostly teach it the format.
+**Why this model:** Qwen2.5-1.5B-Instruct already writes `Answer:` 98% of the time and gets 74% of the test problems right, so there is room to improve and the gain is mostly arithmetic. Mostly: a few points are the format, replies that had the right number but wrote it as `\boxed{}` or as `4, 422` and learned to write `Answer: 4422`. Qwen fine-tuned it already (SFT, then preference tuning): it is M13's **SFT baseline**. Qwen2.5-0.5B-Instruct was tried and writes `\boxed{}` instead of `Answer:` most of the time, so GRPO would mostly teach it the format.
 
 ## Steps
 
@@ -85,7 +85,7 @@ Every answer is known exactly, so the reward is **verifiable**: right or wrong, 
    4. **After:** the same tests, with the adapter loaded back from disk.
    5. Before vs after, with your M11 bootstrap: `outputs/m13/run.json`, `report.md`, and a line in `runs.jsonl`.
 
-   About 15 minutes and about 15 GB. A rerun reuses the saved "before" replies (your exercises score them afresh each time). Stretch: `--beta 0` (no KL) and `--group 2` (groups of 2); they save to `outputs/m13/beta0/` and `group2/` and are not graded.
+   About 15 minutes and about 15 GB. A rerun reuses the saved "before" replies (your exercises score them afresh each time). Stretch: `--beta 0` (no KL) and `--group 2` (groups of 2, 32 problems a step, so still 64 answers); they save to `outputs/m13/beta0/` and `group2/` and are not graded.
 
 5. **Pass the checkpoint:** run `make check M=13`. M13 turns green when every exercise passes, your answers are right, and your latest `train.py` run, with your current code:
    - trained 50 steps, started with KL 0 (the model was its own reference), and the adapter loads back the same
@@ -108,14 +108,14 @@ Every answer is known exactly, so the reward is **verifiable**: right or wrong, 
 
 Training: 612 seconds, 309 of them writing answers; 3200 answers written, 2048 in groups that differed. Reward 0.41 at step 1, 0.72 over the last 10 steps; mean KL 0.013. 2.2M adapter numbers (0.14% of the model). Peak 14.6 GB; the whole run 14 minutes.
 
-The same settings with three different sampling seeds gave +9.4, +10.2 and +11.6 points, every interval above 0.
+In test runs during the build (the same settings, an earlier version of one problem template, three sampling seeds) the gain was +9.4, +10.2 and +11.6 points, every interval above 0. Expect your own run to land in that neighbourhood, not on 11.2 exactly.
 
 Four things to read in it:
 
 - **It worked, on problems it never saw.** +11 points of greedy accuracy, with format and MMLU no worse. No answer was ever written out for it: only "right" or "wrong".
 - **It mostly sharpened.** pass@1 rose 26 points, pass@8 only 7: the model could already reach the right answer for 87% of problems if it tried 8 times. GRPO made it reach it reliably. RL on a small model mostly refines what is there (lesson section 8).
 - **Answers got longer.** 101 → 147 tokens. Nobody asked for that: writing out each step simply led to more right answers, so it was rewarded. Before, on the chair-and-lamp problem above, the model wrote `21*16+22*7=442` and answered 258; after, it worked each product out on its own line and answered 210.
-- **Without the KL the gain was smaller.** `--beta 0`: +5.2 points (+1.6 to +8.8). Here the pull back toward the starting model helped; on a different task it can cost. Groups of 2 (32 problems a step) gave +9.6: smaller groups, more problems, about the same.
+- **Without the KL the gain was smaller.** In the test runs during the build, `--beta 0` gave +5.2 points (+1.6 to +8.8). Here the pull back toward the starting model helped; on a different task it can cost. Groups of 2 (32 problems a step, the same 64 answers) gave +9.6: smaller groups, more problems, about the same. Your `--beta 0` and `--group 2` runs will differ by a few points: compare them with your own plain run.
 
 ## Glossary
 

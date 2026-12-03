@@ -48,12 +48,12 @@ narration = "Training: fifty steps of eight problems, eight answers each. That's
 [[scene]]
 id = "s09"
 visual = "results"
-narration = "On five hundred test problems the model never trained on, accuracy rose from seventy-three point six percent to eighty-four point eight: plus eleven point two points, with an interval from seven point six to fourteen point six. Format went from ninety-eight point two to one hundred percent, and M M L U from sixty-two point one to sixty-one point four: no change beyond the noise. Answers grew from one hundred and one tokens to one hundred and forty-seven. Three seeds gave nine point four, ten point two and eleven point six."
+narration = "On five hundred test problems the model never trained on, accuracy rose from seventy-three point six percent to eighty-four point eight: plus eleven point two points, with an interval from seven point six to fourteen point six. Format went from ninety-eight point two to one hundred percent, and M M L U from sixty-two point one to sixty-one point four: no change beyond the noise. Answers grew from one hundred and one tokens to one hundred and forty-seven. In test runs during the build, three seeds gave nine point four, ten point two and eleven point six."
 
 [[scene]]
 id = "s10"
 visual = "sharpening_and_hacking"
-narration = "A new skill, or a sharper old one? Pass at one, a single sampled try, rose from fifty-one point four to seventy-seven point two percent. Pass at eight, only from eighty-seven to ninety-four. The model could already reach most answers in eight tries: G R P O made it reliable. Mostly sharpening. Beware reward hacking: a careless reward, is the last number right, pays for: maybe four hundred, maybe four twelve, maybe four twenty, or four twelve. And without the K L penalty, the gain was only five point two points."
+narration = "A new skill, or a sharper old one? Pass at one, a single sampled try, rose from fifty-one point four to seventy-seven point two percent. Pass at eight, only from eighty-seven to ninety-four. The model could already reach most answers in eight tries: G R P O made it reliable. Mostly sharpening. Beware reward hacking: a careless reward, is the last number right, pays for: maybe four hundred, maybe four twelve, maybe four twenty, or four twelve. And in a build test run without the K L penalty, the gain was only five point two points."
 
 [[scene]]
 id = "s11"

@@ -394,3 +394,32 @@ def test_problems_never_leak_into_training():
     train, test = problems.make_splits()
     assert len(test) == 500 and len(train) == 4000
     assert not {p["question"] for p in train} & {p["question"] for p in test}
+
+
+# --- final review fixes: claims a learner can check against their own run ---
+
+
+def test_gain_is_not_claimed_to_be_all_arithmetic():
+    readme, lesson = (M / "README.md").read_text(), _markdown()
+    for name, text in (("README", readme), ("lesson", lesson)):
+        assert "gain is arithmetic, not format" not in text, name
+        assert "whatever it gains here is arithmetic" not in text, name
+    assert "a few points are the format" in readme
+
+
+def test_build_time_numbers_are_labelled_as_such():
+    readme = (M / "README.md").read_text()
+    assert "The same settings with three different sampling seeds" not in readme
+    assert "test runs during the build" in readme
+
+
+def test_reward_hacking_text_matches_section_1():
+    lesson = _markdown()
+    why = tomllib.loads((M / "solutions" / "answers.toml").read_text())["q5"]["why"]
+    assert "one committed `Answer:`" not in lesson
+    assert "insists on one 'Answer:' line" not in why
+
+
+def test_trl_snippet_uses_the_courses_loss():
+    code = _src(next(c for c in _cells() if "GRPOConfig" in _src(c)))
+    assert 'loss_type="grpo"' in code and "mask_truncated_completions=True" in code

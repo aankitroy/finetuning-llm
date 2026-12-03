@@ -273,3 +273,13 @@ def test_a_failing_step_prints_a_plain_message(train, monkeypatch, capsys):
     monkeypatch.setattr(train.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=1))
     with pytest.raises(train.StageFailed, match="train step stopped"):
         train.run_child("train", _args())
+
+
+# --- final review fixes ---
+
+
+def test_group_size_keeps_the_answers_per_step(train):
+    """--group 2 should change how answers are grouped, not how much is trained: 64 a step."""
+    assert train.problems_per_step(train.GROUP, tiny=False) == train.PROMPTS_PER_STEP
+    assert train.problems_per_step(2, tiny=False) * 2 == train.PROMPTS_PER_STEP * train.GROUP
+    assert train.problems_per_step(4, tiny=True) == train.TINY["per_step"]
