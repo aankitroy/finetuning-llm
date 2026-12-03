@@ -4,7 +4,10 @@ Run `uv run python modules/m13_grpo/train.py` first, then `make check M=13`.
 The exercise tests run in seconds and need nothing else.
 """
 
+import hashlib
+import json
 import math
+import os
 
 import numpy as np
 import problems
@@ -12,6 +15,9 @@ import pytest
 import reference_losses as ref
 import torch
 from conftest import MODULE_DIR
+
+from common.checkpoint import check_answer
+from common.progress import report_metric
 
 
 @pytest.fixture(scope="module")
@@ -157,5 +163,117 @@ def test_pass_at_k(ex, n, c, k, want):
     assert got == pytest.approx(want), f"pass_at_k({n}, {c}, {k}) should be {want}, got {got}"
 
 
-def test_module_dir():
-    assert MODULE_DIR.name == "m13_grpo"
+# --- your train.py run ---
+
+MAX_PEAK_GB = 16
+MMLU_N = 285
+N_TEST = 500
+STEPS = 50
+NO_COST = ["format_rate", "mmlu"]
+
+
+def _run(outputs):
+    f = outputs / "run.json"
+    assert f.exists(), "No run yet. Run: uv run python modules/m13_grpo/train.py"
+    return json.loads(f.read_text())
+
+
+def _sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_the_run_is_yours_and_current(outputs):
+    r = _run(outputs)
+    for key in ("accuracy", "accuracy_gain", "mean_reward", "mean_kl", "peak_mem_gb",
+                "tokens_per_sec", "trainable_pct"):  # fmt: skip
+        report_metric(key, r[key])
+    if os.environ.get("FTCOURSE_SOLUTIONS"):
+        return
+    assert not r["tiny"], "That was a --tiny run. Run train.py without --tiny."
+    assert not r["used_solutions"], "That run used the reference solutions; use your own code."
+    assert r["exercises_sha256"] == _sha(MODULE_DIR / "exercises.py"), (
+        "exercises.py has changed since your last train.py run. Run it again (it reuses the "
+        "saved 'before' replies, so it's quicker)."
+    )
+    problems_file = outputs / "problems.json"
+    assert problems_file.exists() and r["problems_sha256"] == _sha(problems_file), (
+        "outputs/m13/problems.json has changed since this run. Run train.py again."
+    )
+
+
+def test_grpo_trained_and_reloads(outputs):
+    r = _run(outputs)
+    assert r["trainable"] > 0 and r["steps"] > 0, "No adapter was trained"
+    if not r["tiny"]:
+        assert r["steps"] == STEPS, f"{STEPS} steps, not {r['steps']}: run train.py as it is"
+    assert r["first_kl"] < 1e-4, (
+        f"At the first step the KL to the reference was {r['first_kl']}, not 0. Before training "
+        "the model is its own reference. Check kl_estimate (exercise 4) and grpo_loss (5)."
+    )
+    assert r["reload_ok"], (
+        f"The saved adapter, loaded back, gives different numbers (max difference "
+        f"{r['reload_max_diff']}). Run train.py again."
+    )
+
+
+def test_grpo_improved_held_out_accuracy(outputs):
+    r = _run(outputs)
+    if r["tiny"]:
+        pytest.skip("a --tiny run checks the pipeline, not the numbers")
+    d = r["diffs"]["accuracy"]
+    assert d["low"] > 0, (
+        f"Accuracy on the {r['n_test']} test problems changed by {100 * d['diff']:+.1f} points "
+        f"({100 * d['low']:+.1f} to {100 * d['high']:+.1f}): not clearly better. Check reward "
+        "and group_advantages (exercises 2 and 3): do right answers get positive advantages?"
+    )
+
+
+def test_grpo_cost_nothing_visible(outputs):
+    r = _run(outputs)
+    for key in NO_COST:
+        d = r["diffs"][key]
+        assert d["high"] >= 0, (
+            f"GRPO made {key} worse beyond noise: {d['diff']:+.3f} ({d['low']:+.3f} to "
+            f"{d['high']:+.3f}). Run without --beta, which keeps the model near where it started."
+        )
+    if not r["tiny"]:
+        assert r["n_test"] == N_TEST, f"All {N_TEST} test problems, not {r['n_test']}"
+        assert r["mmlu_n"] == MMLU_N, f"All {MMLU_N} MMLU questions, not {r['mmlu_n']}"
+        assert r["peak_mem_gb"] <= MAX_PEAK_GB, (
+            f"A step peaked at {r['peak_mem_gb']:.1f} GB; the budget is {MAX_PEAK_GB} GB. Close "
+            "the lesson notebook and other big apps, then run train.py again."
+        )
+
+
+def test_every_number_has_an_interval(outputs):
+    r = _run(outputs)
+    for model, metrics in r["models"].items():
+        for name, m in metrics.items():
+            assert m["low"] <= m["value"] <= m["high"], (
+                f"{model} {name}: {m['value']} is outside its interval. Check your M11 bootstrap_ci"
+            )
+    for name, d in r["diffs"].items():
+        assert d["low"] - 1e-9 <= d["diff"] <= d["high"] + 1e-9, (
+            f"{name}: the difference is outside its interval. Check your M11 paired_difference"
+        )
+
+
+@pytest.mark.optional_checkpoint
+def test_stretch_runs(outputs):
+    found = sorted(outputs.glob("*/run.json"))
+    if not found:
+        pytest.skip("Optional: uv run python modules/m13_grpo/train.py --beta 0 (or --group 2)")
+    for f in found:
+        r = json.loads(f.read_text())
+        assert "accuracy" in r["diffs"], f"{f} is incomplete; run that stretch again"
+
+
+# --- understanding ---
+
+ANSWER_IDS = sorted(json.loads((MODULE_DIR / "tests" / "answer_hashes.json").read_text()))
+
+
+@pytest.mark.parametrize("qid", ANSWER_IDS)
+def test_understanding(qid):
+    ok, message = check_answer(MODULE_DIR, "m13", qid)
+    assert ok, message

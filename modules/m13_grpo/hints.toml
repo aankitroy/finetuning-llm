@@ -1,0 +1,67 @@
+# Hints for `make hint M=13 EX=<id>`. `make solution` shows the reference answer.
+
+[[exercise]]
+id = "1"
+test = "test_extract_answer"
+name = "extract_answer"
+hint = "ANSWER.findall gives every number that follows 'Answer:', as text. Which one is the model's final answer? Commas have to go before int() can read it. Section 1."
+
+[[exercise]]
+id = "2"
+test = "test_reward"
+name = "reward"
+hint = "Two things must both be true for a 1.0. One of them isn't about the number at all: what does it mean if a reply never stopped? Section 1."
+
+[[exercise]]
+id = "3"
+test = "test_group_advantages"
+name = "group_advantages"
+hint = "Walk through rewards in steps of group_size. Each group gets its own mean and its own standard deviation (divide by the group's length, not length - 1). The eps keeps an all-equal group from dividing by 0. Section 3."
+
+[[exercise]]
+id = "4"
+test = "test_kl_estimate"
+name = "kl_estimate"
+hint = "Name the difference d = ref_logp - logp first; the estimate is then one short expression in d, applied to every token at once. Section 5."
+
+[[exercise]]
+id = "5"
+test = "test_grpo_loss_matches_reference"
+name = "grpo_loss"
+hint = "Give the advantages a second axis so they multiply every token of their answer. Average over each answer's masked tokens first (sum of x * mask over the token axis, divided by the mask's sum), then over the answers. The clip fraction counts only the tokens where clipping changed the loss's choice. Section 5."
+
+[[exercise]]
+id = "6"
+test = "test_pass_at_k"
+name = "pass_at_k"
+hint = "Count the ways to pick k answers that are all wrong, and divide by all the ways to pick k. One minus that is the chance at least one is right. If there aren't k wrong answers to pick, you can't miss. Section 8."
+
+[[exercise]]
+id = "q1"
+test = "test_understanding[q1]"
+hint = "What is the mean of a group with one answer in it? What does that make reward minus mean? Section 3."
+
+[[exercise]]
+id = "q2"
+test = "test_understanding[q2]"
+hint = "Work out the mean of the four rewards, then the standard deviation (divide by 4), then (1 - mean) / std. Section 3."
+
+[[exercise]]
+id = "q3"
+test = "test_understanding[q3]"
+hint = "Look at what beta multiplies in grpo_loss, and when that term is 0. Section 5."
+
+[[exercise]]
+id = "q4"
+test = "test_understanding[q4]"
+hint = "If old_logp equals logp, what is exp(logp - old_logp)? Is that inside [1 - 0.2, 1 + 0.2]? Section 5."
+
+[[exercise]]
+id = "q5"
+test = "test_understanding[q5]"
+hint = "Read each reply as the quick reward would: only its last number. Which one gets a 1 without doing the sum? Section 7."
+
+[[exercise]]
+id = "q6"
+test = "test_understanding[q6]"
+hint = "pass@8 is what the model can reach if it tries 8 times; greedy accuracy is what its single best guess gets. Which one moved? Section 8."

@@ -1,0 +1,47 @@
+# M13 understanding checks. Put your answer between the quotes, then run: make check M=13
+# There are six questions. Numbers like "0.25", choices as a single letter like "b".
+# Predict first, then check yourself in lesson.ipynb. Stuck? make hint M=13 EX=q1
+
+[q1]
+question = """You run GRPO with a group of 1: one answer per problem, rewarded 1 if right and 0 if wrong. What does the model learn?
+  a) The same as with a group of 8, only more slowly, because each step sees fewer answers
+  b) Nothing: an answer compared only with itself is never above or below its group, so every advantage is 0
+  c) To repeat its right answers and avoid its wrong ones, because the reward alone says which is which
+  d) To write shorter answers"""
+answer = ""
+
+[q2]
+question = """One problem's group of 4 answers gets the rewards 1, 0, 0, 0. With your group_advantages (population standard deviation, eps too small to matter), what is the advantage of the right answer? Two decimals."""
+answer = ""
+
+[q3]
+question = """What does beta (the weight on the KL estimate) do in your grpo_loss?
+  a) It sets how many answers are written for each problem, so a larger beta means bigger groups and more reliable advantages
+  b) It decides which answers get a reward: with a larger beta, more of the almost-right answers are counted as right
+  c) It is the learning rate for the reference model, which is trained a little at every step so it keeps up with the policy
+  d) It charges the model for moving away from where it started, so a larger beta keeps it closer"""
+answer = ""
+
+[q4]
+question = """train.py writes the answers and then takes exactly one optimizer step on them, so old_logp is the same as logp when the loss is computed. What does the clipping in grpo_loss do in this run?
+  a) Nothing: the ratio is exactly 1, inside the clip range, so nothing is clipped
+  b) It keeps every step small by cutting the gradient at 1 + clip_eps, which is why GRPO doesn't need a learning rate
+  c) It clips the advantages to between -0.2 and +0.2 so that no single group can dominate a step
+  d) It drops the answers that are too long"""
+answer = ""
+
+[q5]
+question = """Someone writes a quicker reward: 1 if the last number anywhere in the reply equals the answer, no "Answer:" line needed. Which reply would that reward score as right, though it shows no correct working?
+  a) "23 * 17 = 391, 391 + 48 = 439, 439 - 27 = 412. Answer: 412", when 412 is the right answer
+  b) "I'm not sure how to solve this one."
+  c) "Maybe 400, maybe 412, maybe 420, or 412", when 412 is the right answer
+  d) "Answer: 413", when 412 is the right answer"""
+answer = ""
+
+[q6]
+question = """Before training, the model's greedy accuracy is 74% but its pass@8 (at least one of 8 sampled answers right) is 96%. After GRPO, greedy accuracy is 85% and pass@8 is still about 96%. What does that suggest GRPO mostly did?
+  a) It taught the model new arithmetic it could not do at all before, which is why greedy accuracy went up
+  b) It made the model give, more reliably, answers it could already reach sometimes
+  c) It made the test problems easier by training on them, which shows up as higher greedy accuracy
+  d) Nothing: the change is noise"""
+answer = ""

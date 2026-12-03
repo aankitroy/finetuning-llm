@@ -2,20 +2,35 @@ id = "m13"
 title = "RL with verifiable rewards (GRPO)"
 part = "E · Alignment"
 order = 13
-summary = "Improve reasoning on checkable tasks with GRPO."
+summary = "Train a model on word problems with GRPO: your reward checks each answer, your loss does the rest."
 est_minutes = 300
 
 [next]
-start = "Read modules/m13_grpo/README.md, then open lesson.ipynb"
+start = "Watch the video on the dashboard, then read modules/m13_grpo/README.md and open lesson.ipynb"
 finish = "make check M=13"
-why = "Held-out accuracy improves over the SFT baseline"
+why = "Your GRPO loss matches the library's, and accuracy on 500 problems the model never trained on rose beyond noise, with format and MMLU no worse"
 
 [artifacts]
 any = ["outputs/m13/*"]
 
 [[metrics]]
-key = "final_loss"
-label = "Final val loss"
+key = "accuracy"
+label = "Held-out accuracy"
+better = "higher"
+
+[[metrics]]
+key = "accuracy_gain"
+label = "Accuracy gain over the start"
+better = "higher"
+
+[[metrics]]
+key = "mean_reward"
+label = "Training reward (last 10 steps)"
+better = "higher"
+
+[[metrics]]
+key = "mean_kl"
+label = "Mean KL to the start"
 better = "lower"
 
 [[metrics]]
@@ -33,7 +48,42 @@ key = "trainable_pct"
 label = "Trainable parameters (%)"
 better = "lower"
 
-[[metrics]]
-key = "accuracy"
-label = "Held-out accuracy"
-better = "higher"
+[[steps]]
+kind = "video"
+title = "Watch the video"
+detail = "A 5-minute narrated animation of the whole idea: rewards checked by code, a group of answers per problem, advantages, the GRPO loss and its KL, reward hacking, and what the report shows. Watch it first, with the sound on (captions too)."
+
+[[steps]]
+kind = "lesson"
+title = "Run the lesson"
+detail = "Open the notebook and run every cell, top to bottom. It has the model answer one problem eight times, works the advantages out by hand, takes one GRPO step so you can watch the numbers move, fools a careless reward, and compares pass@1 with pass@8. When a cell says Predict, write your guess down before running it. Save the notebook (Cmd-S) so your progress shows here."
+command = "uv run jupyter lab modules/m13_grpo/lesson.ipynb"
+file = "lesson.ipynb"
+
+[[steps]]
+kind = "exercises"
+title = "Write the exercises"
+detail = "Open exercises.py and replace each `raise NotImplementedError` with your code, following the numbered steps. Your GRPO loss is checked against the course's PyTorch version of the paper's formula. Run make check M=13 as often as you like."
+command = "make check M=13"
+file = "exercises.py"
+
+[[steps]]
+kind = "answers"
+title = "Answer the understanding checks"
+detail = "Open answers.toml and put your answer between the quotes for each question. Predict first, then check yourself in the notebook."
+command = "make check M=13"
+file = "answers.toml"
+
+[[steps]]
+kind = "train"
+title = "Train with GRPO"
+detail = "Qwen2.5-1.5B-Instruct answers 500 test problems, then trains for 50 steps (8 problems x 8 answers each) with your reward, advantages and loss, then answers them again. Before and after are compared with intervals and MMLU. Needs your M11 exercises. About 15 minutes and 14 GB."
+command = "uv run python modules/m13_grpo/train.py"
+file = "outputs/m13/run.json"
+metric = "accuracy"
+
+[[steps]]
+kind = "checkpoint"
+title = "Pass the checkpoint"
+detail = "Checks your exercises, your answers and your run together: accuracy on the test problems rose beyond noise, and the Answer: format and MMLU got no worse."
+command = "make check M=13"

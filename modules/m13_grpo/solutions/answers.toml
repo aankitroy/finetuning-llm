@@ -1,0 +1,32 @@
+# M13 reference answers. Use `make solution M=13 EX=q1` instead of reading this file,
+# so the dashboard shows what you did unaided.
+
+[q1]
+kind = "choice"
+answer = "b"
+why = "GRPO's only signal is how an answer did compared with the other answers to the same problem. With a group of one, the answer is its own group mean, so (reward - mean) is 0 for every answer and nothing is pushed up or down. The reward alone isn't used: that's what lets GRPO work without a value model. Section 3."
+
+[q2]
+kind = "number"
+answer = "1.73"
+why = "The group mean is 0.25. The population standard deviation is sqrt((0.75^2 + 3 * 0.25^2) / 4) = sqrt(0.1875) = 0.433. The right answer's advantage is (1 - 0.25) / 0.433 = 1.73; each wrong one gets (0 - 0.25) / 0.433 = -0.58. One right answer in four is pushed up hard. Section 3."
+
+[q3]
+kind = "choice"
+answer = "d"
+why = "The KL estimate is 0 where the model agrees with the reference (the starting model) and grows as it moves away; beta is what that costs in the loss. A larger beta keeps the model closer to where it started; beta = 0 lets it go wherever the reward leads. The --beta 0 stretch run shows the difference. Section 5."
+
+[q4]
+kind = "choice"
+answer = "a"
+why = "With one update per batch, old_logp is logp, so the ratio is exactly 1, always inside [0.8, 1.2]: nothing is clipped, and the loss is just -advantage per token plus the KL term. Clipping matters when the same answers are used for several updates (PPO's way); train.py logs the clip fraction so you can see it is 0. Section 5."
+
+[q5]
+kind = "choice"
+answer = "c"
+why = "Listing several guesses ending with the right one scores 1 under 'last number' without working anything out. A model trained with that reward learns exactly that kind of trick: reward hacking. Your reward insists on one 'Answer:' line and takes the last one, and the test problems measure the greedy answer, not a lucky guess. Section 7."
+
+[q6]
+kind = "choice"
+answer = "b"
+why = "pass@8 says the model could already reach the right answer in 96% of problems if it tried 8 times. GRPO raised how often the single most likely answer is right without raising pass@8: it sharpened what was there rather than teaching something new. This is a common finding for RL on small models. The test problems are never trained on. Section 8."
