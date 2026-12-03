@@ -1,0 +1,61 @@
+# The M13 video: narration (spoken by Kokoro, shown as captions) and which drawing goes with it.
+# After editing a narration, run: make narration M=13
+# Written for the voice: "G R P O", "P P O", "R L H F", "R L", "K L", "M M L U" and "S F T"
+# spelled out, "train dot py", numbers in words.
+
+title = "M13 · RL with verifiable rewards (GRPO)"
+
+[[scene]]
+id = "s01"
+visual = "problem"
+narration = "In M10, your model learned from written answers: one right answer per prompt. In M12, from fixed pairs: this reply, not that one. Both were written before training. In M13, the model learns from its own tries. It writes answers while it learns, code checks each one, and the tries that did better are made more likely. That needs a task with one right answer. A word problem has exactly one right number: a verifiable reward."
+
+[[scene]]
+id = "s02"
+visual = "task"
+narration = "The problems are made by code, from five templates, like this one. Lena buys twenty-one chairs at sixteen dollars each and twenty-two lamps at seven dollars each, and pays with seven hundred. How much change? Four thousand to train on, five hundred to test on, never the same question. The last line must be Answer, colon, and the number. Qwen two point five, one point five B Instruct already writes that ninety-eight percent of the time, and gets seventy-three point six percent right. It is M13's S F T baseline."
+
+[[scene]]
+id = "s03"
+visual = "reward"
+narration = "The reward is one number per reply. One, if the reply stopped by itself and the number on its last Answer line is right. Zero otherwise: nothing judged. A reply cut off at the token limit never finished, so it earns zero. A right number in a boxed answer earns zero too: it isn't the format. That's why the smaller zero point five B model wasn't used. It writes boxed answers most of the time, so G R P O would mostly teach it the format."
+
+[[scene]]
+id = "s04"
+visual = "group"
+narration = "G R P O asks the model the same problem eight times, at temperature one point zero. Each next token is picked at random from what's likely, so every try comes out different. These eight tries are a group. Some work each step out and get it right. Some rush, and get it wrong. Code scores each one: one, or zero."
+
+[[scene]]
+id = "s05"
+visual = "advantages"
+narration = "Learning needs better or worse than usual, not just right or wrong. An answer's advantage is its reward minus the group's mean, divided by the group's standard deviation plus a tiny epsilon. In a group of four with rewards one, zero, zero, zero, the lone right answer gets plus one point seven three, and each wrong one, minus zero point five eight. A group that all agree, all right or all wrong, gets zeros. It teaches nothing, so it is skipped."
+
+[[scene]]
+id = "s06"
+visual = "ppo_vs_grpo"
+narration = "Classic R L H F uses P P O. To know whether an answer was better than usual, P P O trains a value model: a second network, as big as the model, that guesses the reward to expect. G R P O drops it, and uses the group's own average instead: more answers written, one network fewer. It still needs a reference: the starting model, to stay near. Here, that's the same model with its LoRA adapter switched off. No second copy in memory."
+
+[[scene]]
+id = "s07"
+visual = "loss"
+narration = "For each token, the loss has three parts. The ratio: how much more likely the model now finds the token than when it wrote it. The clip holds it between zero point eight and one point two, so one batch can't push too far. And a K L penalty for moving away from the reference: e to the d, minus d, minus one, times beta, zero point zero four. With one update per batch, the ratio is exactly one and nothing clips: each token is pushed up by its advantage, or down."
+
+[[scene]]
+id = "s08"
+visual = "training"
+narration = "Training: fifty steps of eight problems, eight answers each. That's three thousand two hundred answers, but only two thousand and forty-eight were in groups whose rewards differed. The rest taught nothing. The training reward rose from zero point four one at step one to zero point seven two over the last ten steps. Training took six hundred and twelve seconds, and three hundred and nine of them went on writing answers. That's why R L is expensive. Peak memory: fourteen point six gigabytes."
+
+[[scene]]
+id = "s09"
+visual = "results"
+narration = "On five hundred test problems the model never trained on, accuracy rose from seventy-three point six percent to eighty-four point eight: plus eleven point two points, with an interval from seven point six to fourteen point six. Format went from ninety-eight point two to one hundred percent, and M M L U from sixty-two point one to sixty-one point four: no change beyond the noise. Answers grew from one hundred and one tokens to one hundred and forty-seven. Three seeds gave nine point four, ten point two and eleven point six."
+
+[[scene]]
+id = "s10"
+visual = "sharpening_and_hacking"
+narration = "A new skill, or a sharper old one? Pass at one, a single sampled try, rose from fifty-one point four to seventy-seven point two percent. Pass at eight, only from eighty-seven to ninety-four. The model could already reach most answers in eight tries: G R P O made it reliable. Mostly sharpening. Beware reward hacking: a careless reward, is the last number right, pays for: maybe four hundred, maybe four twelve, maybe four twenty, or four twelve. And without the K L penalty, the gain was only five point two points."
+
+[[scene]]
+id = "s11"
+visual = "your_turn"
+narration = "Your turn. Six exercises: extract answer, reward, group advantages, K L estimate, G R P O loss, and pass at k. Six questions. Then run train dot py, about fifteen minutes, and make check, M equals thirteen. To pass: accuracy on the five hundred test problems up beyond noise, with format and M M L U no worse."
