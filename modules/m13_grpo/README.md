@@ -85,7 +85,7 @@ Every answer is known exactly, so the reward is **verifiable**: right or wrong, 
    4. **After:** the same tests, with the adapter loaded back from disk.
    5. Before vs after, with your M11 bootstrap: `outputs/m13/run.json`, `report.md`, and a line in `runs.jsonl`.
 
-   About 15 minutes. A rerun reuses the saved "before" replies (your exercises score them afresh each time). Stretch: `--beta 0` (no KL) and `--group 2` (groups of 2); they save to `outputs/m13/beta0/` and `group2/` and are not graded.
+   About 15 minutes and about 15 GB. A rerun reuses the saved "before" replies (your exercises score them afresh each time). Stretch: `--beta 0` (no KL) and `--group 2` (groups of 2); they save to `outputs/m13/beta0/` and `group2/` and are not graded.
 
 5. **Pass the checkpoint:** run `make check M=13`. M13 turns green when every exercise passes, your answers are right, and your latest `train.py` run, with your current code:
    - trained 50 steps, started with KL 0 (the model was its own reference), and the adapter loads back the same

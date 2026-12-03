@@ -77,7 +77,7 @@ file = "answers.toml"
 [[steps]]
 kind = "train"
 title = "Train with GRPO"
-detail = "Qwen2.5-1.5B-Instruct answers 500 test problems, then trains for 50 steps (8 problems x 8 answers each) with your reward, advantages and loss, then answers them again. Before and after are compared with intervals and MMLU. Needs your M11 exercises. About 15 minutes and 14 GB."
+detail = "Qwen2.5-1.5B-Instruct answers 500 test problems, then trains for 50 steps (8 problems x 8 answers each) with your reward, advantages and loss, then answers them again. Before and after are compared with intervals and MMLU. Needs your M11 exercises. About 15 minutes and about 15 GB."
 command = "uv run python modules/m13_grpo/train.py"
 file = "outputs/m13/run.json"
 metric = "accuracy"
