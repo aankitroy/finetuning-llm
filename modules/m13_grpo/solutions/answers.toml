@@ -29,4 +29,4 @@ why = "Listing several guesses ending with the right one scores 1 under 'last nu
 [q6]
 kind = "choice"
 answer = "b"
-why = "pass@8 says the model could already reach the right answer in 96% of problems if it tried 8 times. GRPO raised how often the single most likely answer is right without raising pass@8: it sharpened what was there rather than teaching something new. This is a common finding for RL on small models. The test problems are never trained on. Section 8."
+why = "pass@8 says the model could already reach the right answer for 87% of problems if it tried 8 times. GRPO raised pass@1 by 26 points but pass@8 by only 7: mostly it made the answers it could already reach come out reliably, sharpening what was there more than teaching something new. This is a common finding for RL on small models. The test problems are never trained on. Section 8."

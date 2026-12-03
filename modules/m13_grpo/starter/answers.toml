@@ -39,7 +39,7 @@ question = """Someone writes a quicker reward: 1 if the last number anywhere in 
 answer = ""
 
 [q6]
-question = """Before training, the model's greedy accuracy is 74% but its pass@8 (at least one of 8 sampled answers right) is 96%. After GRPO, greedy accuracy is 85% and pass@8 is still about 96%. What does that suggest GRPO mostly did?
+question = """Before training, one sampled answer is right 51% of the time (pass@1), but at least one of 8 sampled answers is right for 87% of the problems (pass@8). After GRPO, pass@1 is 77% and pass@8 is 94%. What does that suggest GRPO mostly did?
   a) It taught the model new arithmetic it could not do at all before, which is why greedy accuracy went up
   b) It made the model give, more reliably, answers it could already reach sometimes
   c) It made the test problems easier by training on them, which shows up as higher greedy accuracy

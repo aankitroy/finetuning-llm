@@ -75,6 +75,13 @@ switching the LoRA scale to 0 to get the reference (M12's "the model is its own 
 fixed it. A first try at scoring 16 long answers per batch peaked at 39 GB: logits over a 152k
 vocabulary are the memory, so the loss runs on 4 answers at a time with summed gradients.
 
+### Robustness (Task 1, 2026-12-03)
+Default settings, 3 sampling seeds, 500 test problems, paired bootstrap: +9.4 (+5.8 to +13.0),
++10.2 (+6.8 to +13.8), +11.6 (+8.2 to +15.0) points. MMLU 62.1% → 61.4% (−0.7, −2.1 to +0.7).
+pass@1 48% → 78%, pass@8 87% → 94% (first 100 test problems, 8 samples): mostly sharpening.
+`--beta 0`: +5.2 (+1.6 to +8.8), smaller than with the KL. Groups of 2 (32 problems × 2): +9.6.
+Peaks 13.6–13.9 GB. Constants unchanged.
+
 ## The design
 ### What the learner writes (`exercises.py`, six)
 1. `extract_answer(text) -> int | None`: the number after the last `Answer:` (commas allowed).

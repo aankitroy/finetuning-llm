@@ -157,9 +157,9 @@ Each module lists **Goal**, **You'll build**, **Checkpoint** (the auto-graded ch
 
 #### M13 · RL with verifiable rewards (GRPO)
 - **Goal:** improve reasoning on tasks where correctness can be checked.
-- **You'll build:** GRPO on a small model (≤ 1.5B) for arithmetic or simple logic puzzles, with a programmatic reward function.
-- **Concepts:** policy optimization, group-relative advantages, reward hacking, KL penalties, why RL is expensive.
-- **Checkpoint:** accuracy on the held-out problem set improves measurably over the SFT baseline.
+- **You'll build:** GRPO on Qwen2.5-1.5B-Instruct for generated arithmetic word problems, with a reward checked by code, your own advantages, KL estimate, loss and pass@k.
+- **Concepts:** policy optimization, group-relative advantages, reward hacking, KL penalties, pass@k and sharpening, why RL is expensive.
+- **Checkpoint:** accuracy on 500 held-out problems improves over the starting (SFT) model beyond noise (the paired 95% interval lies above 0), with the answer format and MMLU no worse.
 
 ### Part F — Shipping
 

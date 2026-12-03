@@ -1,0 +1,817 @@
+{
+ "model": "Qwen/Qwen2.5-1.5B-Instruct",
+ "n_test": 500,
+ "mmlu_n": 285,
+ "pass_n": 100,
+ "pass_k": 8,
+ "beta": 0.04,
+ "group": 8,
+ "lr": 1e-05,
+ "steps": 50,
+ "per_step": 8,
+ "temp": 1.0,
+ "max_new": 300,
+ "clip_eps": 0.2,
+ "trainable": 2179072,
+ "trainable_pct": 0.1412,
+ "train_seconds": 611.9,
+ "gen_seconds": 309.4,
+ "tokens_per_sec": 758.9,
+ "first_kl": 0.0,
+ "mean_kl": 0.012545,
+ "first_reward": 0.4062,
+ "mean_reward": 0.7234,
+ "train_log": [
+  {
+   "step": 1,
+   "reward": 0.4062,
+   "length": 100.6,
+   "loss": -0.0,
+   "kl": 0.0,
+   "clip_fraction": 0.0,
+   "answers_used": 48,
+   "tokens": 8308,
+   "gen_seconds": 5.73,
+   "seconds": 11.55
+  },
+  {
+   "step": 2,
+   "reward": 0.5156,
+   "length": 109.0,
+   "loss": 2e-05,
+   "kl": 0.000564,
+   "clip_fraction": 0.0,
+   "answers_used": 40,
+   "tokens": 8220,
+   "gen_seconds": 6.13,
+   "seconds": 11.11
+  },
+  {
+   "step": 3,
+   "reward": 0.5938,
+   "length": 106.6,
+   "loss": 2e-05,
+   "kl": 0.000547,
+   "clip_fraction": 0.0,
+   "answers_used": 48,
+   "tokens": 8939,
+   "gen_seconds": 6.07,
+   "seconds": 11.8
+  },
+  {
+   "step": 4,
+   "reward": 0.3281,
+   "length": 102.5,
+   "loss": 3e-05,
+   "kl": 0.000634,
+   "clip_fraction": 0.0,
+   "answers_used": 32,
+   "tokens": 6393,
+   "gen_seconds": 5.27,
+   "seconds": 9.13
+  },
+  {
+   "step": 5,
+   "reward": 0.5938,
+   "length": 119.5,
+   "loss": 0.0001,
+   "kl": 0.00262,
+   "clip_fraction": 0.0,
+   "answers_used": 40,
+   "tokens": 8504,
+   "gen_seconds": 6.25,
+   "seconds": 11.74
+  },
+  {
+   "step": 6,
+   "reward": 0.4531,
+   "length": 129.7,
+   "loss": 0.00046,
+   "kl": 0.011529,
+   "clip_fraction": 0.0,
+   "answers_used": 56,
+   "tokens": 11607,
+   "gen_seconds": 6.46,
+   "seconds": 14.47
+  },
+  {
+   "step": 7,
+   "reward": 0.5,
+   "length": 135.8,
+   "loss": 0.00114,
+   "kl": 0.028522,
+   "clip_fraction": 0.0,
+   "answers_used": 48,
+   "tokens": 10480,
+   "gen_seconds": 6.05,
+   "seconds": 12.57
+  },
+  {
+   "step": 8,
+   "reward": 0.4844,
+   "length": 138.3,
+   "loss": 0.00024,
+   "kl": 0.006077,
+   "clip_fraction": 0.0,
+   "answers_used": 40,
+   "tokens": 8520,
+   "gen_seconds": 6.36,
+   "seconds": 11.71
+  },
+  {
+   "step": 9,
+   "reward": 0.6875,
+   "length": 132.4,
+   "loss": 0.00013,
+   "kl": 0.003135,
+   "clip_fraction": 0.0,
+   "answers_used": 56,
+   "tokens": 12356,
+   "gen_seconds": 6.38,
+   "seconds": 14.21
+  },
+  {
+   "step": 10,
+   "reward": 0.5312,
+   "length": 140.8,
+   "loss": 0.00017,
+   "kl": 0.004372,
+   "clip_fraction": 0.0,
+   "answers_used": 56,
+   "tokens": 12070,
+   "gen_seconds": 6.45,
+   "seconds": 13.72
+  },
+  {
+   "step": 11,
+   "reward": 0.4688,
+   "length": 147.5,
+   "loss": 0.00037,
+   "kl": 0.009355,
+   "clip_fraction": 0.0,
+   "answers_used": 40,
+   "tokens": 8920,
+   "gen_seconds": 6.51,
+   "seconds": 11.83
+  },
+  {
+   "step": 12,
+   "reward": 0.6875,
+   "length": 134.4,
+   "loss": 0.00026,
+   "kl": 0.006568,
+   "clip_fraction": 0.0,
+   "answers_used": 56,
+   "tokens": 11738,
+   "gen_seconds": 6.28,
+   "seconds": 13.7
+  },
+  {
+   "step": 13,
+   "reward": 0.5938,
+   "length": 148.3,
+   "loss": 0.00024,
+   "kl": 0.00608,
+   "clip_fraction": 0.0,
+   "answers_used": 64,
+   "tokens": 14857,
+   "gen_seconds": 6.58,
+   "seconds": 15.93
+  },
+  {
+   "step": 14,
+   "reward": 0.8281,
+   "length": 127.0,
+   "loss": 0.00022,
+   "kl": 0.005412,
+   "clip_fraction": 0.0,
+   "answers_used": 56,
+   "tokens": 11780,
+   "gen_seconds": 5.54,
+   "seconds": 12.55
+  },
+  {
+   "step": 15,
+   "reward": 0.4531,
+   "length": 153.1,
+   "loss": 0.00027,
+   "kl": 0.006735,
+   "clip_fraction": 0.0,
+   "answers_used": 40,
+   "tokens": 9139,
+   "gen_seconds": 6.61,
+   "seconds": 12.65
+  },
+  {
+   "step": 16,
+   "reward": 0.3906,
+   "length": 155.6,
+   "loss": 0.00034,
+   "kl": 0.008423,
+   "clip_fraction": 0.0,
+   "answers_used": 40,
+   "tokens": 9516,
+   "gen_seconds": 6.62,
+   "seconds": 12.61
+  },
+  {
+   "step": 17,
+   "reward": 0.75,
+   "length": 151.1,
+   "loss": 0.00031,
+   "kl": 0.007636,
+   "clip_fraction": 0.0,
+   "answers_used": 56,
+   "tokens": 13249,
+   "gen_seconds": 6.55,
+   "seconds": 15.96
+  },
+  {
+   "step": 18,
+   "reward": 0.625,
+   "length": 166.2,
+   "loss": 0.0004,
+   "kl": 0.010069,
+   "clip_fraction": 0.0,
+   "answers_used": 48,
+   "tokens": 11977,
+   "gen_seconds": 6.73,
+   "seconds": 14.43
+  },
+  {
+   "step": 19,
+   "reward": 0.3438,
+   "length": 156.0,
+   "loss": 0.00035,
+   "kl": 0.008798,
+   "clip_fraction": 0.0,
+   "answers_used": 48,
+   "tokens": 11764,
+   "gen_seconds": 6.28,
+   "seconds": 13.4
+  },
+  {
+   "step": 20,
+   "reward": 0.5469,
+   "length": 153.7,
+   "loss": 0.00039,
+   "kl": 0.009711,
+   "clip_fraction": 0.0,
+   "answers_used": 56,
+   "tokens": 13892,
+   "gen_seconds": 6.6,
+   "seconds": 14.98
+  },
+  {
+   "step": 21,
+   "reward": 0.6562,
+   "length": 146.2,
+   "loss": 0.0005,
+   "kl": 0.012485,
+   "clip_fraction": 0.0,
+   "answers_used": 64,
+   "tokens": 14825,
+   "gen_seconds": 6.41,
+   "seconds": 15.9
+  },
+  {
+   "step": 22,
+   "reward": 0.5469,
+   "length": 164.9,
+   "loss": 0.00036,
+   "kl": 0.009115,
+   "clip_fraction": 0.0,
+   "answers_used": 40,
+   "tokens": 9838,
+   "gen_seconds": 6.66,
+   "seconds": 12.7
+  },
+  {
+   "step": 23,
+   "reward": 0.5781,
+   "length": 167.5,
+   "loss": 0.00042,
+   "kl": 0.010563,
+   "clip_fraction": 0.0,
+   "answers_used": 56,
+   "tokens": 14030,
+   "gen_seconds": 6.7,
+   "seconds": 15.73
+  },
+  {
+   "step": 24,
+   "reward": 0.875,
+   "length": 145.3,
+   "loss": 0.00052,
+   "kl": 0.012983,
+   "clip_fraction": 0.0,
+   "answers_used": 32,
+   "tokens": 7028,
+   "gen_seconds": 6.19,
+   "seconds": 10.47
+  },
+  {
+   "step": 25,
+   "reward": 0.375,
+   "length": 164.7,
+   "loss": 0.00039,
+   "kl": 0.009764,
+   "clip_fraction": 0.0,
+   "answers_used": 40,
+   "tokens": 10463,
+   "gen_seconds": 6.62,
+   "seconds": 13.82
+  },
+  {
+   "step": 26,
+   "reward": 0.6094,
+   "length": 157.1,
+   "loss": 0.00043,
+   "kl": 0.01065,
+   "clip_fraction": 0.0,
+   "answers_used": 40,
+   "tokens": 9200,
+   "gen_seconds": 6.57,
+   "seconds": 13.05
+  },
+  {
+   "step": 27,
+   "reward": 0.7969,
+   "length": 144.3,
+   "loss": 0.00058,
+   "kl": 0.014493,
+   "clip_fraction": 0.0,
+   "answers_used": 40,
+   "tokens": 9445,
+   "gen_seconds": 6.09,
+   "seconds": 12.24
+  },
+  {
+   "step": 28,
+   "reward": 0.4531,
+   "length": 153.1,
+   "loss": 0.00079,
+   "kl": 0.019821,
+   "clip_fraction": 0.0,
+   "answers_used": 64,
+   "tokens": 15231,
+   "gen_seconds": 6.28,
+   "seconds": 16.05
+  },
+  {
+   "step": 29,
+   "reward": 0.6719,
+   "length": 151.1,
+   "loss": 0.00056,
+   "kl": 0.013923,
+   "clip_fraction": 0.0,
+   "answers_used": 56,
+   "tokens": 13772,
+   "gen_seconds": 6.5,
+   "seconds": 15.71
+  },
+  {
+   "step": 30,
+   "reward": 0.7656,
+   "length": 145.4,
+   "loss": 0.00051,
+   "kl": 0.012767,
+   "clip_fraction": 0.0,
+   "answers_used": 24,
+   "tokens": 5433,
+   "gen_seconds": 6.33,
+   "seconds": 10.47
+  },
+  {
+   "step": 31,
+   "reward": 0.7656,
+   "length": 154.6,
+   "loss": 0.00046,
+   "kl": 0.011519,
+   "clip_fraction": 0.0,
+   "answers_used": 48,
+   "tokens": 11296,
+   "gen_seconds": 6.66,
+   "seconds": 15.91
+  },
+  {
+   "step": 32,
+   "reward": 0.4375,
+   "length": 146.7,
+   "loss": 0.00057,
+   "kl": 0.014335,
+   "clip_fraction": 0.0,
+   "answers_used": 32,
+   "tokens": 7300,
+   "gen_seconds": 6.07,
+   "seconds": 11.01
+  },
+  {
+   "step": 33,
+   "reward": 0.8125,
+   "length": 151.4,
+   "loss": 0.0005,
+   "kl": 0.012439,
+   "clip_fraction": 0.0,
+   "answers_used": 32,
+   "tokens": 7624,
+   "gen_seconds": 6.36,
+   "seconds": 11.7
+  },
+  {
+   "step": 34,
+   "reward": 0.8594,
+   "length": 145.1,
+   "loss": 0.0004,
+   "kl": 0.009967,
+   "clip_fraction": 0.0,
+   "answers_used": 24,
+   "tokens": 6033,
+   "gen_seconds": 6.11,
+   "seconds": 10.34
+  },
+  {
+   "step": 35,
+   "reward": 0.8594,
+   "length": 146.3,
+   "loss": 0.00049,
+   "kl": 0.012292,
+   "clip_fraction": 0.0,
+   "answers_used": 48,
+   "tokens": 11048,
+   "gen_seconds": 6.35,
+   "seconds": 14.07
+  },
+  {
+   "step": 36,
+   "reward": 0.5938,
+   "length": 143.5,
+   "loss": 0.00053,
+   "kl": 0.013158,
+   "clip_fraction": 0.0,
+   "answers_used": 48,
+   "tokens": 11317,
+   "gen_seconds": 6.49,
+   "seconds": 13.93
+  },
+  {
+   "step": 37,
+   "reward": 0.7812,
+   "length": 142.1,
+   "loss": 0.00082,
+   "kl": 0.020495,
+   "clip_fraction": 0.0,
+   "answers_used": 32,
+   "tokens": 7757,
+   "gen_seconds": 6.23,
+   "seconds": 11.33
+  },
+  {
+   "step": 38,
+   "reward": 0.7188,
+   "length": 135.1,
+   "loss": 0.00066,
+   "kl": 0.0165,
+   "clip_fraction": 0.0,
+   "answers_used": 40,
+   "tokens": 8987,
+   "gen_seconds": 6.37,
+   "seconds": 12.44
+  },
+  {
+   "step": 39,
+   "reward": 0.7188,
+   "length": 139.9,
+   "loss": 0.00055,
+   "kl": 0.013679,
+   "clip_fraction": 0.0,
+   "answers_used": 32,
+   "tokens": 7553,
+   "gen_seconds": 6.44,
+   "seconds": 11.09
+  },
+  {
+   "step": 40,
+   "reward": 0.6406,
+   "length": 128.5,
+   "loss": 0.00108,
+   "kl": 0.026894,
+   "clip_fraction": 0.0,
+   "answers_used": 8,
+   "tokens": 2029,
+   "gen_seconds": 5.73,
+   "seconds": 7.06
+  },
+  {
+   "step": 41,
+   "reward": 0.6094,
+   "length": 142.0,
+   "loss": 0.00063,
+   "kl": 0.015802,
+   "clip_fraction": 0.0,
+   "answers_used": 48,
+   "tokens": 11156,
+   "gen_seconds": 6.47,
+   "seconds": 13.75
+  },
+  {
+   "step": 42,
+   "reward": 0.7656,
+   "length": 130.7,
+   "loss": 0.00048,
+   "kl": 0.011989,
+   "clip_fraction": 0.0,
+   "answers_used": 48,
+   "tokens": 10540,
+   "gen_seconds": 5.38,
+   "seconds": 11.55
+  },
+  {
+   "step": 43,
+   "reward": 0.6719,
+   "length": 134.8,
+   "loss": 0.00081,
+   "kl": 0.020299,
+   "clip_fraction": 0.0,
+   "answers_used": 32,
+   "tokens": 6973,
+   "gen_seconds": 5.76,
+   "seconds": 9.93
+  },
+  {
+   "step": 44,
+   "reward": 0.6719,
+   "length": 127.6,
+   "loss": 0.00071,
+   "kl": 0.017718,
+   "clip_fraction": 0.0,
+   "answers_used": 40,
+   "tokens": 8320,
+   "gen_seconds": 6.02,
+   "seconds": 11.78
+  },
+  {
+   "step": 45,
+   "reward": 0.9531,
+   "length": 124.2,
+   "loss": 0.00102,
+   "kl": 0.025519,
+   "clip_fraction": 0.0,
+   "answers_used": 16,
+   "tokens": 3346,
+   "gen_seconds": 5.0,
+   "seconds": 7.15
+  },
+  {
+   "step": 46,
+   "reward": 0.5625,
+   "length": 139.7,
+   "loss": 0.00116,
+   "kl": 0.028969,
+   "clip_fraction": 0.0,
+   "answers_used": 16,
+   "tokens": 4019,
+   "gen_seconds": 6.1,
+   "seconds": 8.83
+  },
+  {
+   "step": 47,
+   "reward": 0.4844,
+   "length": 122.1,
+   "loss": 0.00071,
+   "kl": 0.017864,
+   "clip_fraction": 0.0,
+   "answers_used": 16,
+   "tokens": 3710,
+   "gen_seconds": 6.07,
+   "seconds": 8.67
+  },
+  {
+   "step": 48,
+   "reward": 0.9531,
+   "length": 109.0,
+   "loss": 0.00146,
+   "kl": 0.036579,
+   "clip_fraction": 0.0,
+   "answers_used": 16,
+   "tokens": 2998,
+   "gen_seconds": 4.91,
+   "seconds": 6.79
+  },
+  {
+   "step": 49,
+   "reward": 0.7969,
+   "length": 132.5,
+   "loss": 0.0007,
+   "kl": 0.01757,
+   "clip_fraction": 0.0,
+   "answers_used": 16,
+   "tokens": 3385,
+   "gen_seconds": 5.11,
+   "seconds": 7.25
+  },
+  {
+   "step": 50,
+   "reward": 0.7656,
+   "length": 132.8,
+   "loss": 0.00081,
+   "kl": 0.0203,
+   "clip_fraction": 0.0,
+   "answers_used": 32,
+   "tokens": 7485,
+   "gen_seconds": 5.94,
+   "seconds": 10.96
+  }
+ ],
+ "models": {
+  "before": {
+   "accuracy": {
+    "value": 0.736,
+    "low": 0.698,
+    "high": 0.776
+   },
+   "format_rate": {
+    "value": 0.982,
+    "low": 0.97,
+    "high": 0.994
+   },
+   "stop_rate": {
+    "value": 1.0,
+    "low": 1.0,
+    "high": 1.0
+   },
+   "length": {
+    "value": 101.128,
+    "low": 97.6598,
+    "high": 104.8306
+   },
+   "pass_at_1": {
+    "value": 0.5138,
+    "low": 0.4587,
+    "high": 0.5663
+   },
+   "pass_at_k": {
+    "value": 0.87,
+    "low": 0.8,
+    "high": 0.93
+   },
+   "mmlu": {
+    "value": 0.6211,
+    "low": 0.5684,
+    "high": 0.6842
+   }
+  },
+  "after": {
+   "accuracy": {
+    "value": 0.848,
+    "low": 0.818,
+    "high": 0.88
+   },
+   "format_rate": {
+    "value": 1.0,
+    "low": 1.0,
+    "high": 1.0
+   },
+   "stop_rate": {
+    "value": 1.0,
+    "low": 1.0,
+    "high": 1.0
+   },
+   "length": {
+    "value": 146.826,
+    "low": 142.7936,
+    "high": 151.031
+   },
+   "pass_at_1": {
+    "value": 0.7725,
+    "low": 0.71,
+    "high": 0.8325
+   },
+   "pass_at_k": {
+    "value": 0.94,
+    "low": 0.89,
+    "high": 0.98
+   },
+   "mmlu": {
+    "value": 0.614,
+    "low": 0.5579,
+    "high": 0.6737
+   }
+  }
+ },
+ "diffs": {
+  "accuracy": {
+   "diff": 0.112,
+   "low": 0.076,
+   "high": 0.146,
+   "excludes_zero": true
+  },
+  "format_rate": {
+   "diff": 0.018,
+   "low": 0.006,
+   "high": 0.03,
+   "excludes_zero": true
+  },
+  "stop_rate": {
+   "diff": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "excludes_zero": false
+  },
+  "length": {
+   "diff": 45.698,
+   "low": 39.7779,
+   "high": 51.9121,
+   "excludes_zero": true
+  },
+  "pass_at_1": {
+   "diff": 0.2587,
+   "low": 0.2199,
+   "high": 0.2987,
+   "excludes_zero": true
+  },
+  "pass_at_k": {
+   "diff": 0.07,
+   "low": 0.02,
+   "high": 0.12,
+   "excludes_zero": true
+  },
+  "mmlu": {
+   "diff": -0.007,
+   "low": -0.0211,
+   "high": 0.007,
+   "excludes_zero": false
+  }
+ },
+ "pass": {
+  "improved": true,
+  "worse": [],
+  "passed": true
+ },
+ "accuracy": 0.848,
+ "accuracy_gain": 0.112,
+ "peak_mem_gb": 14.59,
+ "seconds": 863.0,
+ "examples": [
+  {
+   "question": "Lena buys 21 chairs at $16 each and 22 lamps at $7 each, and pays with $700. How many dollars of change does Lena get?",
+   "answer": 210,
+   "before": "21*16+22*7=442\n700-442=258\n\nAnswer: 258",
+   "after": "First, calculate the total cost of the chairs: 21 chairs * $16/chair = $336\nNext, calculate the total cost of the lamps: 22 lamps * $7/lamp = $154\nNow, add the costs of the chairs and lamps to find the total cost: $336 + $154 = $490\nFinally, subtract the total cost from the amount Lena paid to find the change: $700 - $490 = $210\n\nAnswer: 210"
+  },
+  {
+   "question": "A garden is 44 metres by 17 metres. Omar plants 6 flowers per square metre and then removes 66 flowers. How many flowers are left?",
+   "answer": 4422,
+   "before": "44 * 17 = 748 square metres\n748 * 6 = 4, 488 flowers\n4, 488 - 66 = 4, 422 flowers\n\nAnswer: 4, 422",
+   "after": "First, calculate the total area of the garden:\n\\[ \\text{Area} = \\text{length} \\times \\text{width} = 44 \\, \\text{m} \\times 17 \\, \\text{m} = 748 \\, \\text{m}^2 \\]\n\nNext, calculate the total number of flowers planted:\n\\[ \\text{Total flowers planted} = \\text{Area} \\times \\text{flowers per square metre} = 748 \\, \\text{m}^2 \\times 6 \\, \\text{flowers/m}^2 = 4488 \\, \\text{flowers} \\]\n\nThen, subtract the number of flowers removed:\n\\[ \\text{Flowers left} = \\text{Total flowers planted} - \\text{flowers removed} = 4488 \\, \\text{flowers} - 66 \\, \\text{flowers} = 4422 \\, \\text{flowers} \\]\n\nAnswer: 4422"
+  },
+  {
+   "question": "Priya has 480 pens and 15 more arrive. Priya puts the 15 new ones aside, then shares the other 480 equally among 19 friends, keeping the remainder. How many pens does Priya keep in total, including the ones put aside?",
+   "answer": 20,
+   "before": "First, calculate the total number of pens Priya has after the new ones arrive: 480 + 15 = 495 pens. Then, divide this number by 19 to find out how many each friend gets and how many are left over: 495 ÷ 19 = 26 remainder 1. Priya keeps the remainder, which is 1 pen. Therefore, the total number of pens Priya keeps is 1. Answer: 1.",
+   "after": "Priya initially has 480 pens. When 15 more arrive, she has a total of 480 + 15 = 495 pens. She puts aside 15 pens, leaving her with 495 - 15 = 480 pens to share among 19 friends. Each friend gets 480 / 19 = 25 pens, with a remainder of 480 - (19 * 25) = 480 - 475 = 5 pens. Including the 15 pens she put aside, Priya keeps a total of 5 + 15 = 20 pens. Answer: 20"
+  }
+ ],
+ "spike": {
+  "note": "Same settings, sampling seeds 0-2, plus two stretch settings; paired 95% intervals on 500 test problems (points).",
+  "seeds": [
+   {
+    "seed": 0,
+    "before": 73.6,
+    "after": 83.0,
+    "gain": 9.4,
+    "low": 5.8,
+    "high": 13.0
+   },
+   {
+    "seed": 1,
+    "before": 73.6,
+    "after": 83.8,
+    "gain": 10.2,
+    "low": 6.8,
+    "high": 13.8
+   },
+   {
+    "seed": 2,
+    "before": 73.6,
+    "after": 85.2,
+    "gain": 11.6,
+    "low": 8.2,
+    "high": 15.0
+   }
+  ],
+  "beta0": {
+   "after": 78.8,
+   "gain": 5.2,
+   "low": 1.6,
+   "high": 8.8
+  },
+  "group2": {
+   "note": "32 problems x 2 answers per step",
+   "after": 83.2,
+   "gain": 9.6,
+   "low": 6.2,
+   "high": 13.2
+  }
+ }
+}
