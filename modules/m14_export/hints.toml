@@ -28,7 +28,7 @@ hint = "Build a dict id -> (token, type) from the vocab, then let each added tok
 id = "5"
 test = "test_quantize_q8_0_matches_llama_cpp_bytes"
 name = "quantize_q8_0"
-hint = "Per block of 32: d = max(|x|) / 127; q = x * (1 / d), rounded with halves away from zero (sign * floor(|v| + 0.5)), as int8. Then 2 bytes of float16 d and 32 bytes of q. Keep everything float32, and a block of zeros gets d = 0 and q = 0. Section 5."
+hint = "Per block of 32: d = max(|x|) / 127; q = x * (1 / d), rounded with halves away from zero (2.5 gives 3, but np.round gives 2), as int8. Then 2 bytes of float16 d and 32 bytes of q. Keep everything float32, and a block of zeros gets d = 0 and q = 0. Section 5."
 
 [[exercise]]
 id = "6"

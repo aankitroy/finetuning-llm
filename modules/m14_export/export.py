@@ -1,4 +1,4 @@
-"""Turn your rewrite assistant into one file llama.cpp can run, in three sizes. About 10 minutes.
+"""Turn your rewrite assistant into one file llama.cpp can run, in three sizes. About 4 minutes.
 
     uv run python modules/m14_export/export.py         # after M12; needs `brew install llama.cpp`
     uv run python modules/m14_export/export.py --tiny  # a tiny random model, seconds

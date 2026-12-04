@@ -4,7 +4,7 @@
 
 [q1]
 question = """You merge your adapters into the model's weights and export one file. Compared with keeping the base model and the adapter files separate, what do you give up?
-  a) Quality: merged weights are rounded, so a merged model always scores a little lower
+  a) Quality: the merged weights are rounded once more to bfloat16, so a merged model always scores a few points lower on every test than the base model with its adapter loaded separately
   b) The adapter as a separate piece: you can no longer switch it off or swap it for another without a second whole copy of the model
   c) Speed: a merged model does the extra LoRA multiplication on every token
   d) The right to share it: merged models can't be redistributed under Apache-2.0"""
@@ -12,7 +12,7 @@ answer = ""
 
 [q2]
 question = """Your merge_lora adds scale * (A @ B).T to a linear layer's weight but scale * (A @ B), with no .T, to the token embedding. Why?
-  a) The embedding is trained with a different scale, and leaving out .T makes up for it
+  a) The embedding is trained with a different scale from the attention layers, and leaving out the .T is what makes up for that difference in scale when the two are added
   b) .T is only needed for layers with a bias, and the embedding has none
   c) A linear layer stores its weight as (outputs x inputs) while its LoRA works as (inputs x outputs); the embedding's weight and its LoRA are both (tokens x dims) already
   d) mlx-lm stores the embedding's A and B the other way round by mistake"""
@@ -25,7 +25,7 @@ answer = ""
 [q4]
 question = """Why must <|im_end|> be a control token in the GGUF file's vocabulary, not a normal one?
   a) So llama.cpp treats it as the special end of a turn: it stops there and doesn't print it, and ordinary text can't produce it
-  b) So it is quantized more carefully than other tokens
+  b) So that llama-quantize knows to keep its row of the embedding at full precision when it quantizes the rest of the model, since a rounded end-of-turn token would stop generation at random
   c) Because control tokens are the only ones the model can predict
   d) It doesn't matter: the type is only a label for people reading the file"""
 answer = ""
