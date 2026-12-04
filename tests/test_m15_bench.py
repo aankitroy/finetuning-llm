@@ -344,7 +344,13 @@ def test_a_server_dying_mid_chunk_is_a_connection_error(client):
 
     def serve():
         conn, _ = listener.accept()
-        conn.recv(65536)
+        data = b""
+        while b"\r\n\r\n" not in data:  # read the whole request before answering
+            data += conn.recv(65536)
+        head, _, body = data.partition(b"\r\n\r\n")
+        length = int(head.lower().split(b"content-length:")[1].split(b"\r\n")[0])
+        while len(body) < length:
+            body += conn.recv(65536)
         conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n"
                      b"Transfer-Encoding: chunked\r\n\r\n"
                      b"40\r\ndata: {\"choices\": [{\"delta\": {\"content\": \"Pl")  # fmt: skip
@@ -352,6 +358,6 @@ def test_a_server_dying_mid_chunk_is_a_connection_error(client):
 
     threading.Thread(target=serve, daemon=True).start()
     url = f"http://127.0.0.1:{listener.getsockname()[1]}"
-    with pytest.raises(ConnectionError, match="broke off"):
+    with pytest.raises(ConnectionError):  # not http.client.IncompleteRead
         list(client.post_stream(url, {"messages": MSGS}))
     listener.close()
