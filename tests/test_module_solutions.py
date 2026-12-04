@@ -55,6 +55,7 @@ MODULES = [
     ),
     ("m13_grpo", [["train.py", "--tiny", "--beta", "0"], ["train.py", "--tiny"]]),
     ("m14_export", [["export.py", "--tiny"]]),
+    ("m15_serve", [["bench.py", "--tiny"]]),
 ]
 
 

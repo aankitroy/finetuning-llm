@@ -8,6 +8,7 @@ test_module_solutions.py.
 import importlib.util
 import sys
 import urllib.error
+from types import SimpleNamespace
 
 import pytest
 
@@ -112,3 +113,131 @@ def test_server_takes_a_slot_count():
     cmd = gguf_file.Server("x.gguf", log="x.log", context=8192, parallel=8).command()
     assert cmd[cmd.index("-np") + 1] == "8" and cmd[cmd.index("-c") + 1] == "8192"
     assert "-np" not in gguf_file.Server("x.gguf", log="x.log").command(), "M14 unchanged"
+
+
+# --- bench.py ---
+
+
+@pytest.fixture(scope="module")
+def bench():
+    return _load(M / "bench.py", "m15_bench_under_test")
+
+
+@pytest.fixture(scope="module")
+def starter():
+    return _load(M / "starter" / "exercises.py", "m15_starter")
+
+
+@pytest.fixture
+def outputs(tmp_path, monkeypatch):
+    monkeypatch.setenv("FTCOURSE_OUTPUTS", str(tmp_path))
+    monkeypatch.setenv("FTCOURSE_SOLUTIONS", "1")
+    return tmp_path
+
+
+def _m14_run(outputs, tiny=False, sha="0" * 64, file=b"gguf"):
+    import json
+
+    d = outputs / "m14"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "rewrite-q4_k_m.gguf").write_bytes(file)
+    run = {"tiny": tiny, "quantize": {"files": {"q4_k_m": {"sha256": sha}}}}
+    (d / "run.json").write_text(json.dumps(run))
+
+
+# Review Focus 1: M14 missing, tiny, or changed since its run
+
+
+def test_m14_not_run_is_named(bench, outputs):
+    with pytest.raises(bench.MissingStep, match="export.py"):
+        bench.check_prerequisites(tiny=False)
+
+
+def test_m14_tiny_run_is_named(bench, outputs):
+    _m14_run(outputs, tiny=True)
+    with pytest.raises(bench.MissingStep, match="--tiny"):
+        bench.check_prerequisites(tiny=False)
+
+
+def test_m14_file_changed_since_its_run_is_named(bench, outputs):
+    _m14_run(outputs, sha="not the file's sha")
+    with pytest.raises(bench.MissingStep, match="changed"):
+        bench.check_prerequisites(tiny=False)
+
+
+def test_unwritten_exercise_is_caught_before_any_server(bench, starter):
+    with pytest.raises(NotImplementedError, match="Exercise 1"):
+        bench.preflight(starter)
+
+
+def test_written_exercises_pass_preflight(bench, sol):
+    bench.preflight(sol)
+
+
+# the stages, against the fake server
+
+
+@pytest.fixture(scope="module")
+def data(bench):
+    return bench.load_data(tiny=True)
+
+
+def test_smoke_against_the_fake(bench, sol, fake, data):
+    with fake.FakeServer(slot_tokens=bench.TINY["slot_tokens"]) as srv:
+        s = bench.smoke(sol, srv.url, data, tiny=True)
+    assert all(s["flags"].values()), s["flags"]
+    assert len(s["requests"]) == 12
+
+
+def test_a_validator_that_accepts_everything_is_caught(bench, sol, fake, data):
+    lazy = SimpleNamespace(**{k: getattr(sol, k) for k in dir(sol) if not k.startswith("_")})
+    lazy.validate_reply = lambda response, max_tokens: []
+    with fake.FakeServer(slot_tokens=bench.TINY["slot_tokens"]) as srv:
+        s = bench.smoke(lazy, srv.url, data, tiny=True)
+    assert not s["flags"]["catches_cut_off"]
+
+
+def test_measurements_against_the_fake(bench, sol, fake, data):
+    with fake.FakeServer(slot_tokens=bench.TINY["slot_tokens"]) as srv:
+        st = bench.streaming(sol, srv.url, data)
+        tp = bench.throughput(sol, srv.url, data)
+        ca = bench.caching(sol, srv.url, data)
+        cx = bench.context(sol, srv.url, data, tiny=True)
+    assert st["same"] == st["n"] == len(data["sentences"])
+    assert set(tp["users"]) == {"1", "4", "8"}
+    for row in tp["users"].values():
+        assert row["p50_ms"] <= row["p95_ms"]
+    assert ca["on"]["prompt_n"] < ca["off"]["prompt_n"]
+    assert cx["raw_status"] == 400 and cx["trimmed_ok"] and cx["kept_exchanges"] < cx["exchanges"]
+
+
+# Review Focus 5: a failure mid-run leaves no server running and no run.json
+
+
+def test_no_server_left_after_a_failure(bench, sol, outputs, monkeypatch, tmp_path):
+    import subprocess
+
+    gguf_file = sys.modules["gguf_file"]
+    real_popen = subprocess.Popen
+    monkeypatch.setattr(gguf_file.subprocess, "Popen",
+                        lambda cmd, **kw: real_popen(["sleep", "60"], **kw))  # fmt: skip
+    monkeypatch.setattr(gguf_file.Server, "_get", lambda self, route: {"status": "ok"})
+    started = []
+
+    def make_server(tiny):
+        srv = gguf_file.Server(tmp_path / "x.gguf", log=tmp_path / "s.log", parallel=8)
+        started.append(srv)
+        return srv
+
+    monkeypatch.setattr(bench, "make_server", make_server)
+    monkeypatch.setattr(bench, "check_prerequisites", lambda tiny: None)
+    monkeypatch.setattr(bench, "load_exercises", lambda: (sol, None, None))
+
+    def boom(*a, **k):
+        raise RuntimeError("a stage failed")
+
+    monkeypatch.setattr(bench, "smoke", boom)
+    with pytest.raises(RuntimeError, match="a stage failed"):
+        bench.run(SimpleNamespace(tiny=False))
+    assert started and started[0].proc.poll() is not None, "the server must be stopped"
+    assert not (outputs / "m15" / "run.json").exists()
