@@ -383,7 +383,7 @@
       K.el(sb, "rect", { x: x + 4, y: 188, width: 26, height: 20, rx: 3, fill: K.color.amber });
       K.text(sb, x + 70, 236, "32 × 4 bits", { "font-size": 14, "text-anchor": "middle", fill: K.color.muted });
     }
-    K.text(sb, 104, 290, "each block its own scale, stored in 6 bits; one float16 scale for those", { "font-size": 18, fill: K.color.muted });
+    K.text(sb, 104, 290, "each block its own scale and minimum, in 6 bits; two float16 numbers for those", { "font-size": 18, fill: K.color.muted });
     const mix = K.el(g, "g", {});
     mono(mix, K, 80, 358, [["Q4_K_M", K.color.amber, true], [" = mostly Q4_K (4.5 bits) + Q6_K (6.56 bits) for the embedding, half of attn_v and ffn_down", K.color.ink]], 17);
     const sizes = [

@@ -244,7 +244,7 @@ def test_every_file_answers_and_knows_as_much(outputs):
         fmt = r["models"][kind]["format_rate"]["value"]
         assert fmt >= 0.95, (
             f"The {kind} file answered in the Plain: format {100 * fmt:.0f}% of the time; it "
-            "should be at least 95%. If F16 is low too, check the vocabulary (exercise 4)."
+            f"should be at least 95%. {r.get('format_hints', {}).get(kind, '')}"
         )
     for key in NO_COST:
         d = r["diffs"]["q8_0"][key]

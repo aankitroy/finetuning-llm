@@ -131,17 +131,21 @@ class Server:
                str(self.port), "-c", str(self.context), "-ngl", "99"]  # fmt: skip
         with open(self.log, "w") as f:
             self.proc = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT)
-        deadline = time.monotonic() + self.timeout
-        while time.monotonic() < deadline:
-            if self.proc.poll() is not None:
-                self._fail(f"llama-server stopped while loading {self.path.name}")
-            try:
-                if self._get("/health").get("status") == "ok":
-                    return self
-            except OSError:
-                pass  # not listening yet, or still loading (it answers 503 until ready)
-            time.sleep(0.5)
-        self._fail(f"llama-server didn't get ready within {self.timeout:.0f}s")
+        try:
+            deadline = time.monotonic() + self.timeout
+            while time.monotonic() < deadline:
+                if self.proc.poll() is not None:
+                    self._fail(f"llama-server stopped while loading {self.path.name}")
+                try:
+                    if self._get("/health").get("status") == "ok":
+                        return self
+                except OSError:
+                    pass  # not listening yet, or still loading (it answers 503 until ready)
+                time.sleep(0.5)
+            self._fail(f"llama-server didn't get ready within {self.timeout:.0f}s")
+        except BaseException:  # anything at all while waiting, Ctrl-C too: never leave it running
+            self.stop()
+            raise
 
     def __exit__(self, *exc):
         self.stop()

@@ -6,16 +6,18 @@ and the tools built on it (Ollama, LM Studio, llama-server).
 
 ## Base model and licence
 
-- Base model: $base, by the Qwen team at Alibaba Cloud.
+- Base model: $base.
 - Licence: Apache-2.0, the base model's. It allows use, change and redistribution, also
   commercially, as long as the licence and its notices travel with the model and changes are
-  stated. This card is that statement.
+  stated. This card states the changes; when you share the files, include the licence text
+  (https://www.apache.org/licenses/LICENSE-2.0) alongside them.
 
 ## What was trained
 
 1. M9: a dataset of jargon sentences and plain rewrites, made and filtered for this course.
-2. M10: supervised fine-tuning with a LoRA adapter (rank 8, attention and the token embedding).
-3. M12: preference tuning (DPO) with a second LoRA adapter, on pairs of the model's own rewrites.
+2. M10: supervised fine-tuning with a LoRA adapter ($m10_lora).
+3. M12: preference tuning (DPO) with a second LoRA adapter ($m12_lora),
+   on pairs of the model's own rewrites.
 
 Both adapters are merged into the weights: one file, no adapter needed at run time.
 

@@ -201,14 +201,36 @@ def check_prerequisites(tiny: bool) -> None:
             gguf_file.llama_tools()
         except gguf_file.MissingTool as e:
             raise MissingStep(str(e)) from e
+    check_disk(tiny)
+
+
+def check_disk(tiny: bool) -> None:
+    """Room for the three files, less what they already take (a rerun replaces them)."""
+    if tiny:
+        return  # a tiny run writes kilobytes
     out = outputs_dir()
     out.mkdir(parents=True, exist_ok=True)
+    there = sum((out / f).stat().st_size for f in FILES.values() if (out / f).exists()) / 2**30
+    need = max(0.0, MIN_FREE_GB - there)
     free = shutil.disk_usage(out).free / 2**30
-    if free < MIN_FREE_GB:
+    if free < need:
         raise MissingStep(
             f"The three GGUF files need about 6 GB, and only {free:.1f} GB free is "
-            f"left on this disk; free {MIN_FREE_GB} GB, then run this again."
+            f"left on this disk; free {need:.0f} GB, then run this again."
         )
+
+
+def format_hint(models: dict, kind: str) -> str:
+    """Why a file might answer out of format: the adapters themselves, or the export."""
+    mlx = models.get("mlx", {}).get("format_rate", {}).get("value", 1.0)
+    if mlx < FORMAT_MIN:
+        return (f"The MLX model, before export, is also in the format only {100 * mlx:.0f}% of "
+                "the time, so the export isn't the cause: your M10 or M12 adapter is. Train "
+                "M10 again (or M12, if M10's checkpoint passes), then run export.py "
+                "again.")  # fmt: skip
+    return (f"The MLX model, before export, is in the format {100 * mlx:.0f}% of the time, so "
+            f"something changed in the {kind} file. If F16 is low too, check the vocabulary "
+            "(exercise 4) and the names and settings (exercises 2 and 3).")  # fmt: skip
 
 
 # --- step 1: merge, and write the F16 file ---
@@ -641,6 +663,14 @@ def compare(ex, ex5, ex11, raws: dict, request: dict, sizes: dict) -> dict:
 # --- the model card ---
 
 
+def lora_description(folder: str) -> str:
+    """ "rank 8, on q_proj, k_proj, v_proj, o_proj and embed_tokens", from adapter_config.json."""
+    lora = json.loads((Path(folder) / "adapter_config.json").read_text())["lora_parameters"]
+    keys = [k.split(".")[-1] for k in lora["keys"]]
+    on = ", ".join(keys[:-1]) + " and " + keys[-1] if len(keys) > 1 else keys[0]
+    return f"rank {lora['rank']}, on {on}"
+
+
 def write_card(r: dict) -> Path:
     from string import Template
 
@@ -657,7 +687,10 @@ def write_card(r: dict) -> Path:
             f"({100 * m['mmlu']['low']:.1f}–{100 * m['mmlu']['high']:.1f}) |"
         )
     text = Template((MODULE_DIR / "data" / "model_card_template.md").read_text()).substitute(
-        name=NAME, base=r["model"] if not r["tiny"] else "a tiny random model (test run)",
+        name=NAME,
+        base=(f"{r['model']}, by the Qwen team at Alibaba Cloud" if not r["tiny"]
+              else "a tiny random model (a test run, not Qwen's)"),
+        m10_lora=lora_description(r["adapters"][0]), m12_lora=lora_description(r["adapters"][1]),
         table="\n".join(rows), n_sentences=r["n_sentences"], n_mmlu=r["mmlu_n"],
         date=time.strftime("%Y-%m-%d"),
     )  # fmt: skip
@@ -717,6 +750,7 @@ def run(args) -> dict:
         "exercises_sha256": exercises_sha256(),
         "adapter_sha256": [_sha256(d / "adapters.safetensors") for d in adapter_dirs(args.tiny)],
     }  # fmt: skip
+    r["format_hints"] = {k: format_hint(models, k) for k in FILES if k in models}
     r["pass"] = pass_conditions(r)
     r["model_card"] = str(write_card(r))
     return r

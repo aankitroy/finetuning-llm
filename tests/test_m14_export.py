@@ -107,11 +107,35 @@ def test_missing_adapter_names_the_module(export, outputs):
         export.check_prerequisites(tiny=False)
 
 
-def test_too_little_disk_is_named(export, outputs, monkeypatch):
+def _low_disk(monkeypatch, free_gb):
     usage = namedtuple("usage", "total used free")
-    monkeypatch.setattr(shutil, "disk_usage", lambda p: usage(100 * 2**30, 99 * 2**30, 2**30))
+    monkeypatch.setattr(shutil, "disk_usage",
+                        lambda p: usage(100 * 2**30, 99 * 2**30, int(free_gb * 2**30)))  # fmt: skip
+
+
+def test_too_little_disk_is_named(export, outputs, monkeypatch):
+    _low_disk(monkeypatch, 1)
     with pytest.raises(export.MissingStep, match="GB free"):
-        export.check_prerequisites(tiny=True)
+        export.check_disk(tiny=False)
+
+
+def test_a_rerun_that_reuses_the_files_needs_no_new_disk(export, outputs, monkeypatch):
+    _low_disk(monkeypatch, 1)
+    export.check_disk(tiny=True)  # a tiny run writes kilobytes
+    out = outputs / "m14"
+    out.mkdir(parents=True, exist_ok=True)
+    for name in export.FILES.values():  # the three files are already there, at full size
+        with open(out / name, "wb") as f:
+            f.truncate(3 * 2**30)
+    export.check_disk(tiny=False)
+
+
+def test_a_format_failure_names_the_adapter_when_mlx_is_low_too(export):
+    models = {"mlx": {"format_rate": {"value": 0.92}}, "f16": {"format_rate": {"value": 0.92}}}
+    assert "M10" in export.format_hint(models, "f16") and "exercise 4" not in export.format_hint(
+        models, "f16")  # fmt: skip
+    models["mlx"]["format_rate"]["value"] = 1.0
+    assert "exercise 4" in export.format_hint(models, "f16")
 
 
 # --- Review Focus 2: the F16 file is rebuilt when an adapter or an exercise changes ---
@@ -198,5 +222,25 @@ def test_tiny_run_end_to_end(export, outputs):
             assert m["low"] <= m["value"] <= m["high"], f"{key}: {m}"
     card = (out / "MODEL_CARD.md").read_text()
     assert "Apache-2.0" in card and "tiny random model" in card, "a tiny run says so"
+    assert "Qwen team" not in card, "a tiny model isn't Qwen's"
+    assert "rank 4" in card, "the card reads the adapters' rank from their config"
+    assert "LICENSE-2.0" in card, "the card says where the licence text is"
     assert (out / "report.md").exists()
     assert len((out / "runs.jsonl").read_text().splitlines()) == 1
+
+
+def test_server_is_stopped_if_waiting_for_it_fails(gfile, tmp_path, monkeypatch):
+    import subprocess as sp
+
+    real_popen = sp.Popen
+    monkeypatch.setattr(gfile.subprocess, "Popen",
+                        lambda cmd, **kw: real_popen(["sleep", "60"], **kw))  # fmt: skip
+
+    def broken(route):
+        raise KeyboardInterrupt  # Ctrl-C while the model loads
+
+    server = gfile.Server(tmp_path / "x.gguf", log=tmp_path / "server.log", timeout=30)
+    monkeypatch.setattr(server, "_get", broken)
+    with pytest.raises(KeyboardInterrupt), server:
+        pass
+    assert server.proc.poll() is not None, "the server process must be gone"

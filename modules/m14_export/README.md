@@ -103,14 +103,14 @@ Qwen2.5-1.5B ─┐
 | buzzword-free | 90% | 90% | 90% | 88% |
 | MMLU | 62.5% | 63.2% (57.5–68.8) | 63.5% (57.9–69.1) | 59.7% (54.0–65.6) |
 
-Paired against F16 on the same questions: Q8_0's MMLU +0.4 points (+0.0 to +1.1), Q4_K_M's −3.5 points (−7.0 to −0.4). Q4_K_M keeps 94% of F16's MMLU. The merge was at most 0.002 from mlx-lm's; all five texts tokenized the same; the Q8_0 bytes matched. The whole run took 2.5 minutes after the merge (20 seconds); peak 9.9 GB.
+Paired against F16 on the same questions: Q8_0's MMLU +0.4 points (+0.0 to +1.1), Q4_K_M's −3.5 points (−7.0 to −0.4). Q4_K_M keeps 94% of F16's MMLU. The merge was at most 0.002 from mlx-lm's; all five texts tokenized the same; the Q8_0 bytes matched. The merge and the F16 file took 20 seconds; quantizing and testing the three files, 2.5 minutes. Peak 9.9 GB.
 
 Four things to read in it:
 
 - **Q8_0 is free here.** Half the size, faster, and nothing measurable lost. This is why Q8_0 is the safe default when it fits.
 - **Q4_K_M costs a little general knowledge, not the task.** A third of the size and almost twice as fast as F16, still always in the format, chrF no worse. But MMLU dropped 3.5 points, and the interval leaves out 0: a real, small loss. Whether it matters depends on what the model is for: check the thing you care about, as M11 taught.
 - **Bits per weight is more than the format's name.** Q8_0 is 8.5 bits per weight by design (a scale per 32 weights), and the file's 8.53 includes the vocabulary. Q4_K_M's 5.11 is above 4.5 because the M (medium) mix keeps some tensors at 6 bits (Q6_K), where 4 bits would cost the most: the embedding, and half the layers' `attn_v` and `ffn_down`.
-- **The GGUF files are the MLX model.** F16 and MLX differ by less than their intervals: the merge, the names, the vocabulary and the settings carried everything over. The tiny differences are float16 vs bfloat16 arithmetic.
+- **The GGUF files are the MLX model.** F16 and MLX differ by less than their intervals: the merge, the names, the vocabulary and the settings carried everything over. The small differences come from float16 vs bfloat16 arithmetic, and from reading the answer letter a little differently: from llama-server's 40 likeliest tokens, as `A` or ` A`, where MLX reads ` A` only, as M11 does.
 
 Speeds are from this Mac with other apps open, one request at a time; yours will differ.
 
@@ -122,7 +122,7 @@ Shown, not run (M15 serves the model):
 ```bash
 llama-cli -m outputs/m14/rewrite-q4_k_m.gguf -sys "$(uv run python -c 'import sys; sys.path.insert(0, "modules/m10_sft"); import reply_format; print(reply_format.SYSTEM)')"
 ollama create rewrite -f Modelfile        # a Modelfile whose first line is: FROM ./rewrite-q4_k_m.gguf
-huggingface-cli upload <you>/rewrite-assistant outputs/m14/rewrite-q4_k_m.gguf outputs/m14/MODEL_CARD.md
+hf upload <you>/rewrite-assistant outputs/m14/rewrite-q4_k_m.gguf outputs/m14/MODEL_CARD.md
 ```
 The usual way to make a GGUF file from a Hugging Face model is llama.cpp's own `convert_hf_to_gguf.py`; it does what your exercises do, for hundreds of model types.
 
