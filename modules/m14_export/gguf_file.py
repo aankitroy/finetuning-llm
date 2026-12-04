@@ -118,8 +118,10 @@ class Server:
         srv.chat([{"role": "user", "content": "Hi"}], max_tokens=20)
     """
 
-    def __init__(self, path: Path, log: Path, timeout: float = 300, context: int = 4096):
+    def __init__(self, path: Path, log: Path, timeout: float = 300, context: int = 4096,
+                 parallel: int | None = None):  # fmt: skip
         self.path, self.log, self.timeout, self.context = Path(path), Path(log), timeout, context
+        self.parallel = parallel  # slots: requests served at once, sharing the context (M15)
         self.port = _free_port()
         self.proc = None
 
@@ -127,10 +129,8 @@ class Server:
         import time
 
         self.log.parent.mkdir(parents=True, exist_ok=True)
-        cmd = ["llama-server", "-m", str(self.path), "--host", "127.0.0.1", "--port",
-               str(self.port), "-c", str(self.context), "-ngl", "99"]  # fmt: skip
         with open(self.log, "w") as f:
-            self.proc = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT)
+            self.proc = subprocess.Popen(self.command(), stdout=f, stderr=subprocess.STDOUT)
         try:
             deadline = time.monotonic() + self.timeout
             while time.monotonic() < deadline:
@@ -146,6 +146,17 @@ class Server:
         except BaseException:  # anything at all while waiting, Ctrl-C too: never leave it running
             self.stop()
             raise
+
+    def command(self) -> list[str]:
+        cmd = ["llama-server", "-m", str(self.path), "--host", "127.0.0.1", "--port",
+               str(self.port), "-c", str(self.context), "-ngl", "99"]  # fmt: skip
+        if self.parallel:
+            cmd += ["-np", str(self.parallel)]
+        return cmd
+
+    @property
+    def url(self) -> str:
+        return f"http://127.0.0.1:{self.port}"
 
     def __exit__(self, *exc):
         self.stop()
