@@ -1,0 +1,32 @@
+# M15 reference answers. Use `make solution M=15 EX=q1` instead of reading this file,
+# so the dashboard shows what you did unaided.
+
+[q1]
+kind = "choice"
+answer = "b"
+why = "Streaming changes when you see the reply, not how long it takes to write: the model still writes one token at a time, and the server sends each as it's ready. In the reference run the first word came after about 23 ms, the whole reply after about 115 ms. For a person reading along, that feels much faster. Section 2."
+
+[q2]
+kind = "number"
+answer = "3.3"
+why = "754 / 227 = 3.3. Eight slots share each step of the model: one pass over the weights writes the next token for all eight replies, so the server gets much more done per second. Section 4."
+
+[q3]
+kind = "choice"
+answer = "a"
+why = "Continuous batching runs the slots together: one pass of the model writes the next token of every active reply. A pass with eight replies in it takes longer than a pass with one, so each reply, which still needs its own number of passes, takes longer; the server as a whole gets far more done. That is the throughput vs latency trade. Section 4."
+
+[q4]
+kind = "choice"
+answer = "d"
+why = "The cache keeps the server's work for a prompt it has already read and reuses it for the longest matching start of the next prompt. Change something near the start and nothing after it matches, so everything after it is read again. Put what stays the same first (the system prompt, the examples) and what changes last. Section 5."
+
+[q5]
+kind = "choice"
+answer = "c"
+why = "Retry what can go away by itself: a server still loading (503), a connection refused for a moment, a timeout. A 400 is a bad request and will be just as bad the second time; fix the request instead (trim it with fit_history). A cut-off reply isn't an error at all: ask for more max_tokens. And retries need a limit and growing waits, or a broken server gets hammered forever. Section 7."
+
+[q6]
+kind = "choice"
+answer = "b"
+why = "Facts that change, and that must be right, belong in the prompt, looked up fresh for each question: that is retrieval-augmented generation (RAG). Fine-tuning teaches a behaviour, a format or a style, like your Plain:/Removed: rewrites, which prompting couldn't get (0% in the format even with 15 examples). Prompting is the cheapest first try. Section 8."

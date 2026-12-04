@@ -1,4 +1,4 @@
-"""Serve your rewrite assistant and test it the way you'd test any model service. About 3 minutes.
+"""Serve your rewrite assistant and test it the way you'd test any model service. About a minute.
 
     uv run python modules/m15_serve/bench.py          # after M14 (needs `brew install llama.cpp`)
     uv run python modules/m15_serve/bench.py --tiny   # a fake server, seconds

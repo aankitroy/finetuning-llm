@@ -2,18 +2,78 @@ id = "m15"
 title = "Serve & integrate"
 part = "F · Shipping"
 order = 15
-summary = "Serve your model behind an OpenAI-compatible local API."
-est_minutes = 150
+summary = "Serve your model behind an OpenAI-compatible API, write the client side, and measure what serving costs and buys."
+est_minutes = 210
 
 [next]
-start = "Read modules/m15_serve/README.md, then open lesson.ipynb"
+start = "Watch the video on the dashboard, then read modules/m15_serve/README.md and open lesson.ipynb"
 finish = "make check M=15"
-why = "An end-to-end smoke test hits your local API and validates replies"
+why = "An end-to-end smoke test hits your local API and your checks agree with the course's; streaming, concurrency, caching and long conversations all work, and your model stays in the format"
 
 [artifacts]
 any = ["outputs/m15/*"]
 
 [[metrics]]
-key = "latency_ms"
-label = "Median latency (ms)"
+key = "latency_p50_ms"
+label = "Median latency, one user (ms)"
 better = "lower"
+
+[[metrics]]
+key = "ttft_p50_ms"
+label = "Time to the first word (ms)"
+better = "lower"
+
+[[metrics]]
+key = "throughput_8_tok_s"
+label = "Throughput, 8 users at once (tokens/sec)"
+better = "higher"
+
+[[metrics]]
+key = "cache_speedup"
+label = "Prompt-cache speedup on a long prompt (x)"
+better = "higher"
+
+[[metrics]]
+key = "format_rate"
+label = "Replies in the format, served"
+better = "higher"
+
+[[steps]]
+kind = "video"
+title = "Watch the video"
+detail = "A 5-minute narrated animation of the whole idea: a request and a streamed reply, throughput vs latency, prompt caching, a conversation too long for the context, retries and checks, and whether fine-tuning was worth it. Watch it first, with the sound on (captions too)."
+
+[[steps]]
+kind = "lesson"
+title = "Run the lesson"
+detail = "Open the notebook and run every cell, top to bottom. It starts llama-server with your M14 file, sends a request by hand, reads a streamed reply, times one and eight users at once, watches the prompt cache work, overflows the context, and reads the fine-tuning vs prompting numbers. When a cell says Predict, write your guess down before running it. Save the notebook (Cmd-S) so your progress shows here."
+command = "uv run jupyter lab modules/m15_serve/lesson.ipynb"
+file = "lesson.ipynb"
+
+[[steps]]
+kind = "exercises"
+title = "Write the exercises"
+detail = "Open exercises.py and replace each `raise NotImplementedError` with your code, following the numbered steps. They are the client side every served model needs. Run make check M=15 as often as you like."
+command = "make check M=15"
+file = "exercises.py"
+
+[[steps]]
+kind = "answers"
+title = "Answer the understanding checks"
+detail = "Open answers.toml and put your answer between the quotes for each question. Predict first, then check yourself in the notebook."
+command = "make check M=15"
+file = "answers.toml"
+
+[[steps]]
+kind = "train"
+title = "Serve and test your model"
+detail = "Starts llama-server with your M14 file and, with your code: a 12-request smoke test, streaming, 1 vs 4 vs 8 users at once, prompt caching, a conversation too long for the context, and your model against Qwen2.5-1.5B-Instruct told the format and given examples; then chat.py. Needs your M14 run, and your M5 and M11 exercises. About a minute (plus a 3 GB download if Qwen2.5-1.5B-Instruct isn't on your Mac yet), about 9 GB. Then try chat.py yourself."
+command = "uv run python modules/m15_serve/bench.py"
+file = "outputs/m15/run.json"
+metric = "throughput_8_tok_s"
+
+[[steps]]
+kind = "checkpoint"
+title = "Pass the checkpoint"
+detail = "Checks your exercises, your answers and your run together: every smoke-test reply fine by your checks and the course's, streaming the same as not, more users more throughput, the cache saving work, long conversations trimmed, and your model in the format."
+command = "make check M=15"

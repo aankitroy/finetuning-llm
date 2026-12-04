@@ -172,9 +172,9 @@ Each module lists **Goal**, **You'll build**, **Checkpoint** (the auto-graded ch
 
 #### M15 · Serve & integrate
 - **Goal:** use your model like a real product.
-- **You'll build:** serve the model through Ollama or `mlx_lm.server` behind an OpenAI-compatible API, plus a small chat UI or CLI that calls it.
-- **Concepts:** throughput vs latency, context length limits, prompt caching, when to fine-tune vs when to use RAG or prompting.
-- **Checkpoint:** an end-to-end smoke test hits the local API and validates its responses.
+- **You'll build:** serve your M14 GGUF with `llama-server` behind an OpenAI-compatible API (Ollama shown as an option); write the client side yourself (requests, streamed replies, trimming history to the context, latency percentiles, reply checks, retries) and a terminal chat (`chat.py`) on it; measure 1 vs 8 users, prompt caching, and your fine-tuned model against Qwen2.5-1.5B-Instruct told the format and given examples.
+- **Concepts:** throughput vs latency, continuous batching, time to first token, context length limits, prompt caching, retries, when to fine-tune vs when to use RAG or prompting.
+- **Checkpoint:** an end-to-end smoke test hits the local API and validates its responses with your checks and the course's (which must agree, including on a reply cut off at its token limit); streamed text matches non-streamed, 8 users at once give at least 1.5× the throughput of 1, the cache saves at least 90% of a long prompt's work, a too-long conversation is trimmed and answered, and your model stays in the format at least 95% of the time.
 
 ### Capstone
 

@@ -1,0 +1,47 @@
+# M15 understanding checks. Put your answer between the quotes, then run: make check M=15
+# There are six questions. Numbers like "3.3", choices as a single letter like "b".
+# Predict first, then check yourself in lesson.ipynb. Stuck? make hint M=15 EX=q1
+
+[q1]
+question = """You turn on streaming in chat.py. What changes for the person typing?
+  a) The whole reply arrives sooner, because the server sends smaller messages that travel faster over the network
+  b) The first words appear after a few tens of milliseconds instead of when the reply is done; the whole reply takes about as long
+  c) The model writes better rewrites, because it can look at each piece before writing the next one
+  d) The reply uses fewer tokens, because the server stops sending once the person has read enough of it"""
+answer = ""
+
+[q2]
+question = """In the reference run, one user at a time got 227 tokens per second; eight users at once got 754 tokens per second in all. How many times the throughput is that? One decimal."""
+answer = ""
+
+[q3]
+question = """With eight users at once, the server writes 3.3 times as many tokens per second, yet each person waits longer for their reply (p50 115 ms → 260 ms). Why?
+  a) Each step of the model now writes a token for eight replies, so a step takes longer, and every reply needs as many steps as before
+  b) The server answers the eight users one after the other, so the eighth waits for the other seven to finish completely
+  c) Eight users send longer sentences on average, so their replies are longer and take more tokens to write
+  d) The prompt cache is switched off when more than one user is connected, so every prompt is read from the start"""
+answer = ""
+
+[q4]
+question = """Prompt caching made a request with a 816-token system prompt read only about 25 prompt tokens. When can the cache not help?
+  a) When the reply is longer than the prompt, because the cache only stores the tokens the model writes and has to throw away the rest
+  b) When temperature is above 0, because sampled replies can't be cached and the server switches caching off for the whole request
+  c) When two users send the same system prompt at the same time, because only one of them can use a slot's cache
+  d) When something early in the prompt changes from one request to the next, like a date at the very start: only the start that matches is reused"""
+answer = ""
+
+[q5]
+question = """chat.py sends a request and something goes wrong. Which of these should your with_retries try again?
+  a) A 400 that says the conversation exceeds the context size, because the server may have more room a moment later
+  b) A reply that came back cut off at max_tokens, because a second try usually finishes the sentence properly
+  c) A 503 "Loading model" from a server that has only just started, or a refused connection while it starts
+  d) Every error, as many times as it takes, because the user would rather wait than see an error message"""
+answer = ""
+
+[q6]
+question = """A shop wants its assistant to answer questions about this week's prices, from a catalogue that changes every week. Which approach fits best?
+  a) Fine-tune the model on the catalogue every week, so the prices are in its weights by the time customers ask about them
+  b) Retrieval: look up the catalogue entries that match the question and put them in the prompt, so the model answers from them
+  c) A longer max_tokens, so the model has room to think through the prices it remembers from its training data
+  d) More examples in the system prompt, each showing a question about prices and the right answer for this week"""
+answer = ""

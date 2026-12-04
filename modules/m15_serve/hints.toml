@@ -1,0 +1,67 @@
+# Hints for `make hint M=15 EX=<id>`. `make solution` shows the reference answer.
+
+[[exercise]]
+id = "1"
+test = "test_chat_request"
+name = "chat_request"
+hint = "It's one dict with four keys, named the way the OpenAI API names them. Section 1 builds the same request by hand."
+
+[[exercise]]
+id = "2"
+test = "test_read_stream_gives_the_pieces"
+name = "read_stream"
+hint = "Only lines that start with 'data: ' carry anything. After that prefix: either the end marker, or JSON. Some chunks have no text (the first only names the role); one may carry an error. Section 2."
+
+[[exercise]]
+id = "3"
+test = "test_fit_history_drops_the_oldest_exchanges_whole"
+name = "fit_history"
+hint = "Split the list into three parts: the system message (if any), the exchanges in the middle, the newest message. Only the middle shrinks, from the front, two messages at a time. Section 6."
+
+[[exercise]]
+id = "4"
+test = "test_percentile"
+name = "percentile"
+hint = "Sort a copy. The rank is q percent of the count, rounded up, but never below 1; ranks count from 1, list positions from 0. Section 3."
+
+[[exercise]]
+id = "5"
+test = "test_validate_reply_reports_a_problem"
+name = "validate_reply"
+hint = "Collect problems in a list and return it; an empty list means fine. Which finish_reason means the model stopped by itself, and which means max_tokens stopped it? parse_plain tells you about the format. Section 7."
+
+[[exercise]]
+id = "6"
+test = "test_with_retries_backs_off_then_succeeds"
+name = "with_retries"
+hint = "A loop over the attempts, with try/except around call(). An HTTPError is worth another try only when its code is 503; ConnectionError and TimeoutError always are. The wait doubles each time; the last failure is raised. Section 7."
+
+[[exercise]]
+id = "q1"
+test = "test_understanding[q1]"
+hint = "Does streaming make the model write faster, or only let you see the words sooner? Section 2."
+
+[[exercise]]
+id = "q2"
+test = "test_understanding[q2]"
+hint = "Divide the tokens per second with eight users by the tokens per second with one. Section 4."
+
+[[exercise]]
+id = "q3"
+test = "test_understanding[q3]"
+hint = "Think about what one step of the model does when eight replies are being written together, and how many steps each reply still needs. Section 4."
+
+[[exercise]]
+id = "q4"
+test = "test_understanding[q4]"
+hint = "The cache reuses the start of a prompt it has seen. What happens to everything after the first token that differs? Section 5."
+
+[[exercise]]
+id = "q5"
+test = "test_understanding[q5]"
+hint = "Which of these could be different a second later without changing the request? Section 7."
+
+[[exercise]]
+id = "q6"
+test = "test_understanding[q6]"
+hint = "Is this about how the model writes, or about facts that change every week? Section 8."
