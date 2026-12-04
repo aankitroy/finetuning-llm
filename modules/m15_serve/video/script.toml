@@ -1,0 +1,61 @@
+# The M15 video: narration (spoken by Kokoro, shown as captions) and which drawing goes with it.
+# After editing a narration, run: make narration M=15
+# Written for the voice: "G G U F", "H T T P", "J S O N", "A P I", "R A G", "C P P", "p fifty",
+# "p ninety five" spelled out, "bench dot py", "chat dot py", numbers in words.
+
+title = "M15 · Serve & integrate"
+
+[[scene]]
+id = "s01"
+visual = "file_to_service"
+narration = "In M14 your rewrite assistant became one file. A file on its own does nothing. A model server loads it, keeps it in memory, and answers requests over H T T P. Apps that send those requests are its clients. That's how every chat app works. In M15 you run llama server on your own file, and you write the client side: the part every app that uses a model needs."
+
+[[scene]]
+id = "s02"
+visual = "request"
+narration = "Almost every server accepts the same request, made popular by OpenAI. A J S O N object: the conversation, as messages with roles, the most tokens it may write, and the temperature. Zero means always the likeliest token. The reply comes back as J S O N too: the text, a finish reason, stop if the model ended it, length if max tokens cut it off, and how many tokens it used."
+
+[[scene]]
+id = "s03"
+visual = "streaming"
+narration = "The model writes one token at a time. With streaming on, the server sends each one as soon as it's written, as lines that start with data, colon. The first word appeared after twenty three milliseconds; the whole reply took about a hundred and fifteen. Streaming doesn't make the model faster. It lets the reader start sooner. And streamed text matched the reply sent all at once, fifty times out of fifty."
+
+[[scene]]
+id = "s04"
+visual = "latency"
+narration = "One request tells you little: times vary. Services report percentiles. Sort the times. P fifty is the middle one: half the requests were faster. P ninety five: only one in twenty was slower. An average hides the slow requests that people remember. Your percentile exercise is these few lines, and bench dot py reports both for every test."
+
+[[scene]]
+id = "s05"
+visual = "throughput"
+narration = "Llama server has eight slots: eight requests at once. Each pass of the model writes the next token for every active reply. That's continuous batching. With one user, two hundred and twenty seven tokens per second. With eight, seven hundred and fifty four in all: three point three times the work. But each person waited longer: p fifty went from a hundred and fifteen milliseconds to two hundred and sixty. Throughput up, latency up."
+
+[[scene]]
+id = "s06"
+visual = "caching"
+narration = "Before writing, the server reads the whole prompt. A system prompt with fifteen examples is eight hundred and sixteen tokens. With prompt caching, the server keeps its work on a prompt's start and reads only what's new. Without the cache, every request read all eight hundred and sixteen, ninety four milliseconds. With it, twenty five tokens, twenty three milliseconds. Put what stays the same first, and what changes last."
+
+[[scene]]
+id = "s07"
+visual = "context"
+narration = "Each slot holds one thousand and twenty four tokens, prompt and reply together. A chat that keeps every exchange grows until it doesn't fit. Twenty exchanges were one thousand two hundred and nine tokens, and the server refused them, with a clear error. Your fit history keeps the system message and the newest question, and drops the oldest exchanges whole, until it fits. Fifteen were kept, and the reply was fine."
+
+[[scene]]
+id = "s08"
+visual = "failures"
+narration = "Things go wrong in ordinary ways. A server that's still loading, a refused connection, a timeout: these may pass, so wait and try again, half a second, then one, then two. A four hundred is a bad request: trying again changes nothing. And a reply that stopped at its token limit is cut off. Your validate reply must catch that. The smoke test checks every reply with your checker and the course's, and they must agree."
+
+[[scene]]
+id = "s09"
+visual = "finetune_vs_prompt"
+narration = "Was fine tuning worth it? Bench dot py asks Qwen two point five, one point five B Instruct to do the same job, with your M14 code exporting it. Told the format, it used it six percent of the time. Given fifteen examples, never, at ten times the prompt. Your model: every time, and its rewrites scored higher: chrF sixty one point six, against fifty six point nine with examples."
+
+[[scene]]
+id = "s10"
+visual = "three_tools"
+narration = "Three tools, three jobs. Prompting is the cheapest first try: no training, but tokens on every request, and a small model may not follow. Fine tuning teaches a behaviour: a format, a style, a skill. Retrieval, R A G, looks up the relevant text and puts it in the prompt: for facts that change, or must be right. They combine: a fine tuned model, given retrieved facts."
+
+[[scene]]
+id = "s11"
+visual = "your_turn"
+narration = "Your turn. Six exercises: the request, reading a stream, fitting the history, percentiles, checking a reply, and retrying. Six questions. Then bench dot py: about a minute. Then chat with your model, with chat dot py. The checkpoint wants a smoke test your checker and the course's agree on, streaming that matches, more users more throughput, a cache that saves work, and your model in the format."
