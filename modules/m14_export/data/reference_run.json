@@ -1,0 +1,209 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B",
+  "n_sentences": 50,
+  "mmlu_n": 285,
+  "merge_max_diff": 0.001953125,
+  "merge_ok": true,
+  "n_merged": 113,
+  "n_tensors": 338,
+  "tokenize": {
+    "texts": 5,
+    "mismatches": [],
+    "ok": true
+  },
+  "quantize": {
+    "f16_sha256": "0d551ab8a78b331990ac4b7e47666a52b83c4f29e61ff3d686d1f7a3e5f9f957",
+    "files": {
+      "q8_0": {
+        "bytes": 1646572288,
+        "sha256": "8e4881f6d960d1df46376b45ff030e8f545827b35278eb8b2d7b91e81e3b1e00",
+        "seconds": 3.9
+      },
+      "q4_k_m": {
+        "bytes": 986047744,
+        "sha256": "1f3915ac7e3996e2adbac99ef4dc99e63e5b0810a3616a249fb227fdf0226e1b",
+        "seconds": 10.3
+      }
+    }
+  },
+  "q8_bytes": {
+    "tensors": {
+      "token_embd.weight": true,
+      "blk.0.attn_q.weight": true,
+      "blk.27.ffn_down.weight": true
+    },
+    "match": true
+  },
+  "q8_bytes_match": true,
+  "models": {
+    "mlx": {
+      "format_rate": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0
+      },
+      "chrf": {
+        "value": 61.1782,
+        "low": 57.3615,
+        "high": 64.7554
+      },
+      "buzzword_free": {
+        "value": 0.9,
+        "low": 0.82,
+        "high": 0.9605
+      },
+      "mmlu": {
+        "value": 0.6246,
+        "low": 0.5684,
+        "high": 0.6842
+      },
+      "tokens_per_sec": null
+    },
+    "f16": {
+      "format_rate": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0
+      },
+      "chrf": {
+        "value": 60.5447,
+        "low": 56.7751,
+        "high": 63.9497
+      },
+      "buzzword_free": {
+        "value": 0.9,
+        "low": 0.82,
+        "high": 0.9605
+      },
+      "mmlu": {
+        "value": 0.6316,
+        "low": 0.5754,
+        "high": 0.6877
+      },
+      "tokens_per_sec": 55.8,
+      "size_gb": 3.094,
+      "bits_per_weight": 16.03
+    },
+    "q8_0": {
+      "format_rate": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0
+      },
+      "chrf": {
+        "value": 60.5985,
+        "low": 56.9191,
+        "high": 64.0445
+      },
+      "buzzword_free": {
+        "value": 0.9,
+        "low": 0.82,
+        "high": 0.9605
+      },
+      "mmlu": {
+        "value": 0.6351,
+        "low": 0.5789,
+        "high": 0.6912
+      },
+      "tokens_per_sec": 77.7,
+      "size_gb": 1.647,
+      "bits_per_weight": 8.53
+    },
+    "q4_k_m": {
+      "format_rate": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0
+      },
+      "chrf": {
+        "value": 61.5842,
+        "low": 57.9149,
+        "high": 64.8757
+      },
+      "buzzword_free": {
+        "value": 0.88,
+        "low": 0.78,
+        "high": 0.96
+      },
+      "mmlu": {
+        "value": 0.5965,
+        "low": 0.5404,
+        "high": 0.6561
+      },
+      "tokens_per_sec": 102.8,
+      "size_gb": 0.986,
+      "bits_per_weight": 5.11
+    }
+  },
+  "diffs": {
+    "q8_0": {
+      "format_rate": {
+        "diff": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "excludes_zero": false
+      },
+      "chrf": {
+        "diff": 0.0538,
+        "low": -0.7661,
+        "high": 1.0871,
+        "excludes_zero": false
+      },
+      "buzzword_free": {
+        "diff": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "excludes_zero": false
+      },
+      "mmlu": {
+        "diff": 0.0035,
+        "low": 0.0,
+        "high": 0.0105,
+        "excludes_zero": false
+      }
+    },
+    "q4_k_m": {
+      "format_rate": {
+        "diff": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "excludes_zero": false
+      },
+      "chrf": {
+        "diff": 1.0395,
+        "low": -1.338,
+        "high": 3.4049,
+        "excludes_zero": false
+      },
+      "buzzword_free": {
+        "diff": -0.02,
+        "low": -0.06,
+        "high": 0.0,
+        "excludes_zero": false
+      },
+      "mmlu": {
+        "diff": -0.0351,
+        "low": -0.0702,
+        "high": -0.0035,
+        "excludes_zero": true
+      }
+    }
+  },
+  "mmlu_q4_ratio": 0.9444,
+  "size_q4_gb": 0.986,
+  "tokens_per_sec_q4": 102.8,
+  "peak_mem_gb": 9.89,
+  "seconds": 150.8,
+  "tiny": false,
+  "pass": {
+    "merge": true,
+    "tokenize": true,
+    "q8_bytes": true,
+    "format": true,
+    "q8_no_worse": true,
+    "q4_keeps_mmlu": true,
+    "not_tiny": true,
+    "passed": true
+  },
+  "note": "The course's reference run (2026-12-04, the reference solutions, adapters from a build-time M10/M12 run). Your own numbers will differ a little."
+}

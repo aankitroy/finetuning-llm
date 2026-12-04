@@ -165,9 +165,9 @@ Each module lists **Goal**, **You'll build**, **Checkpoint** (the auto-graded ch
 
 #### M14 · Merge, quantize & export
 - **Goal:** turn adapters into deployable artifacts.
-- **You'll build:** merge LoRA into the base weights (`mlx_lm.fuse` / `merge_and_unload`), convert to GGUF, quantize (Q4_K_M, Q8_0), and compare quality and size.
-- **Concepts:** merged vs separate adapters, GGUF, quantization formats, model cards, licensing for redistribution.
-- **Checkpoint:** the GGUF model runs in llama.cpp and passes the M11 regression suite with little degradation.
+- **You'll build:** merge your M10 and M12 adapters into Qwen2.5-1.5B by hand, write the GGUF file yourself (llama.cpp's tensor names, the model's settings, the vocabulary), Q8_0 quantization byte for byte with llama.cpp's, Q4_K_M with `llama-quantize`, and a model card; compare quality and size in `llama-server`.
+- **Concepts:** merged vs separate adapters, GGUF, quantization formats (Q8_0, K-quants), bits per weight, model cards, licensing for redistribution.
+- **Checkpoint:** your merge matches mlx-lm's, llama.cpp tokenizes like Hugging Face and your Q8_0 bytes match `llama-quantize`'s; every GGUF answers in the format at least 95% of the time, Q8_0 is no worse than F16 beyond noise, and Q4_K_M keeps at least 90% of F16's MMLU (M11's regression score).
 - **Stretch:** model merging (linear, TIES, SLERP) of two adapters.
 
 #### M15 · Serve & integrate

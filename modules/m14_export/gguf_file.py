@@ -114,8 +114,8 @@ def _free_port() -> int:
 class Server:
     """One llama-server running one GGUF file, for as long as the `with` block lasts.
 
-        with Server("rewrite-q8_0.gguf", log=Path("server.log")) as srv:
-            srv.chat([{"role": "user", "content": "Hi"}], max_tokens=20)
+    with Server("rewrite-q8_0.gguf", log=Path("server.log")) as srv:
+        srv.chat([{"role": "user", "content": "Hi"}], max_tokens=20)
     """
 
     def __init__(self, path: Path, log: Path, timeout: float = 300, context: int = 4096):

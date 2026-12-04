@@ -1,0 +1,32 @@
+# M14 reference answers. Use `make solution M=14 EX=q1` instead of reading this file,
+# so the dashboard shows what you did unaided.
+
+[q1]
+kind = "choice"
+answer = "b"
+why = "Merged, the change is inside the weights: the file runs anywhere with no adapter support, and it costs nothing at run time. What you give up is the adapter as a separate piece: you can't switch it off, swap in another one, or share one base model between several adapters without keeping a whole copy of the model for each. Quality doesn't change: merging is just doing the addition W + scale * (A @ B) once, ahead of time. Section 1."
+
+[q2]
+kind = "choice"
+answer = "c"
+why = "A linear layer stores its weight as (outputs x inputs), but its LoRA is applied as x @ A @ B, so A @ B is (inputs x outputs) and has to be turned around. The embedding is a lookup: row i of the weight is token i's vector, and its LoRA adds row i of A @ B, which is already (tokens x dims). Same shape as the weight, so no .T. Section 1."
+
+[q3]
+kind = "number"
+answer = "8.5"
+why = "A block of 32 weights takes 32 int8 numbers (32 bytes) plus one float16 scale (2 bytes): 34 bytes, 272 bits, for 32 weights: 8.5 bits each. The extra half bit is the price of a scale per block. Section 5."
+
+[q4]
+kind = "choice"
+answer = "a"
+why = "A control token is one the tokenizer must never build from ordinary text and the program treats specially: <|im_end|> ends the assistant's turn, so llama.cpp stops there and doesn't print it. Marked normal, it would be just another piece of text, the model's end-of-turn would be shown to the user, and generation wouldn't stop. Section 4."
+
+[q5]
+kind = "number"
+answer = "4.5"
+why = "8 billion weights x 4.5 bits = 36 billion bits; divided by 8 bits per byte, 4.5 billion bytes: 4.5 GB. The size of a quantized model is just weights x bits per weight / 8 (plus a little for the vocabulary and settings). Section 6."
+
+[q6]
+kind = "choice"
+answer = "d"
+why = "Apache-2.0 lets you use, change and share the model, also commercially. In return the licence and its notices go with it and changes are stated: which is what the model card does. It doesn't make the fine-tuned model yours alone, and it doesn't require sharing your training data. Section 8."

@@ -1,0 +1,43 @@
+# M14 understanding checks. Put your answer between the quotes, then run: make check M=14
+# There are six questions. Numbers like "8.5", choices as a single letter like "b".
+# Predict first, then check yourself in lesson.ipynb. Stuck? make hint M=14 EX=q1
+
+[q1]
+question = """You merge your adapters into the model's weights and export one file. Compared with keeping the base model and the adapter files separate, what do you give up?
+  a) Quality: merged weights are rounded, so a merged model always scores a little lower
+  b) The adapter as a separate piece: you can no longer switch it off or swap it for another without a second whole copy of the model
+  c) Speed: a merged model does the extra LoRA multiplication on every token
+  d) The right to share it: merged models can't be redistributed under Apache-2.0"""
+answer = ""
+
+[q2]
+question = """Your merge_lora adds scale * (A @ B).T to a linear layer's weight but scale * (A @ B), with no .T, to the token embedding. Why?
+  a) The embedding is trained with a different scale, and leaving out .T makes up for it
+  b) .T is only needed for layers with a bias, and the embedding has none
+  c) A linear layer stores its weight as (outputs x inputs) while its LoRA works as (inputs x outputs); the embedding's weight and its LoRA are both (tokens x dims) already
+  d) mlx-lm stores the embedding's A and B the other way round by mistake"""
+answer = ""
+
+[q3]
+question = """Q8_0 stores each block of 32 weights as 32 int8 numbers and one float16 scale. How many bits does each weight cost, on average?"""
+answer = ""
+
+[q4]
+question = """Why must <|im_end|> be a control token in the GGUF file's vocabulary, not a normal one?
+  a) So llama.cpp treats it as the special end of a turn: it stops there and doesn't print it, and ordinary text can't produce it
+  b) So it is quantized more carefully than other tokens
+  c) Because control tokens are the only ones the model can predict
+  d) It doesn't matter: the type is only a label for people reading the file"""
+answer = ""
+
+[q5]
+question = """A model with 8 billion weights is quantized to an average of 4.5 bits per weight. About how many GB is the file? (1 GB = 1,000,000,000 bytes; one decimal.)"""
+answer = ""
+
+[q6]
+question = """Your model is Qwen2.5-1.5B (Apache-2.0) fine-tuned with your adapters. What does Apache-2.0 ask of you if you share the exported file?
+  a) Nothing: once fine-tuned, the model is a new work and the base licence no longer applies
+  b) Share your training data under the same licence
+  c) Only use it for research, never commercially
+  d) Include the licence and its notices, and say what you changed (a model card does this)"""
+answer = ""

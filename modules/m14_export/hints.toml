@@ -1,0 +1,67 @@
+# Hints for `make hint M=14 EX=<id>`. `make solution` shows the reference answer.
+
+[[exercise]]
+id = "1"
+test = "test_merge_lora_matches_mlx_lm"
+name = "merge_lora"
+hint = "A @ B has the shape (A's rows x B's columns). Compare that with the weight's shape: for a linear layer they're the wrong way round, for the embedding they already match. Work in float32 and give back the weight's dtype. Section 1."
+
+[[exercise]]
+id = "2"
+test = "test_gguf_tensor_name"
+name = "gguf_tensor_name"
+hint = "Check OTHERS first. Then LAYER.fullmatch gives three groups: the layer number, the part (look it up in PARTS) and weight or bias. No match, or a part PARTS doesn't have: None. Section 3."
+
+[[exercise]]
+id = "3"
+test = "test_gguf_settings"
+name = "gguf_settings"
+hint = "Eight keys, each one config.json value under a new name: the docstring pairs them up. Copy the numbers as they are. Section 3."
+
+[[exercise]]
+id = "4"
+test = "test_build_vocab"
+name = "build_vocab"
+hint = "Build a dict id -> (token, type) from the vocab, then let each added token overwrite its id. A token is CONTROL if it's marked special or LOOKS_SPECIAL matches it. Then walk range(n_vocab) and fill the gaps with [PAD<id>]. A merge that is a list needs ' '.join. Section 4."
+
+[[exercise]]
+id = "5"
+test = "test_quantize_q8_0_matches_llama_cpp_bytes"
+name = "quantize_q8_0"
+hint = "Per block of 32: d = max(|x|) / 127; q = x * (1 / d), rounded with halves away from zero (sign * floor(|v| + 0.5)), as int8. Then 2 bytes of float16 d and 32 bytes of q. Keep everything float32, and a block of zeros gets d = 0 and q = 0. Section 5."
+
+[[exercise]]
+id = "6"
+test = "test_bits_per_weight"
+name = "bits_per_weight"
+hint = "A byte is 8 bits. Total bits, divided by the number of weights. Section 6."
+
+[[exercise]]
+id = "q1"
+test = "test_understanding[q1]"
+hint = "After merging, is there still an A and a B anywhere to switch off? And is the merged model's answer any different from the base plus the adapter? Section 1."
+
+[[exercise]]
+id = "q2"
+test = "test_understanding[q2]"
+hint = "Write down the shapes: the weight, A, B, and A @ B, for a linear layer and for the embedding. Section 1."
+
+[[exercise]]
+id = "q3"
+test = "test_understanding[q3]"
+hint = "Count the bits in one block (32 numbers of 8 bits, plus one 16-bit scale), then divide by 32. Section 5."
+
+[[exercise]]
+id = "q4"
+test = "test_understanding[q4]"
+hint = "What should happen when the model writes <|im_end|>? And what if a user types those characters? Section 4."
+
+[[exercise]]
+id = "q5"
+test = "test_understanding[q5]"
+hint = "Weights x bits per weight gives bits; divide by 8 for bytes, then by 1,000,000,000 for GB. Section 6."
+
+[[exercise]]
+id = "q6"
+test = "test_understanding[q6]"
+hint = "Read the model card section of the lesson: what does Apache-2.0 allow, and what does it ask in return? Section 8."

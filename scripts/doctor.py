@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import platform
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -36,6 +37,17 @@ def mlx_available() -> bool | None:
     return True
 
 
+def llama_cpp_available() -> bool | None:
+    """llama.cpp's programs, from Homebrew. None (optional) until M14 needs them."""
+    return True if shutil.which("llama-quantize") and shutil.which("llama-server") else None
+
+
+def llama_cpp_line(found: bool | None) -> str:
+    if found:
+        return "  ✔ llama.cpp"
+    return "  ○ llama.cpp (needed from M14: brew install llama.cpp)"
+
+
 def main() -> int:
     v = sys.version_info
     info = {
@@ -46,6 +58,7 @@ def main() -> int:
         "total_mem_gb": total_mem_gb(),
         "mps_available": mps_available(),
         "mlx_available": mlx_available(),
+        "llama_cpp_available": llama_cpp_available(),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(info, indent=2) + "\n")
@@ -65,6 +78,7 @@ def main() -> int:
         f"  {mark(info['mlx_available'])} MLX"
         + (" (installed in M7)" if info["mlx_available"] is None else "")
     )
+    print(llama_cpp_line(info["llama_cpp_available"]))
     print(f"Saved {OUT.relative_to(ROOT)}\n")
     return 0 if info["python_ok"] else 1
 

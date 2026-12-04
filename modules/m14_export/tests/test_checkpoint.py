@@ -4,9 +4,16 @@ Run `uv run python modules/m14_export/export.py` first, then `make check M=14`.
 The exercise tests run in seconds and need neither llama.cpp nor a model.
 """
 
+import hashlib
+import json
+import os
+
 import numpy as np
 import pytest
-from conftest import FIXTURES
+from conftest import FIXTURES, MODULE_DIR
+
+from common.checkpoint import check_answer
+from common.progress import report_metric
 
 QWEN_CONFIG = {  # Qwen2.5-1.5B's config.json, as downloaded
     "architectures": ["Qwen2ForCausalLM"], "attention_dropout": 0.0, "bos_token_id": 151643,
@@ -168,3 +175,122 @@ def test_quantize_q8_0_needs_whole_blocks(ex):
                                                       (2, 1, 16.0)])  # fmt: skip
 def test_bits_per_weight(ex, n_bytes, n_weights, want):
     assert ex.bits_per_weight(n_bytes, n_weights) == pytest.approx(want)
+
+
+# --- your export.py run ---
+
+MAX_PEAK_GB = 16
+MMLU_N = 285
+N_SENTENCES = 50
+FILES = ["f16", "q8_0", "q4_k_m"]
+NO_COST = ["format_rate", "mmlu"]
+
+
+def _run(outputs):
+    f = outputs / "run.json"
+    assert f.exists(), "No run yet. Run: uv run python modules/m14_export/export.py"
+    return json.loads(f.read_text())
+
+
+def _sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_the_run_is_yours_and_current(outputs):
+    r = _run(outputs)
+    for key in ("size_q4_gb", "mmlu_q4_ratio", "q8_bytes_match", "tokens_per_sec_q4",
+                "peak_mem_gb"):  # fmt: skip
+        if r.get(key) is not None:
+            report_metric(key, float(r[key]))
+    if os.environ.get("FTCOURSE_SOLUTIONS"):
+        return
+    assert not r["tiny"], "That was a --tiny run. Run export.py without --tiny."
+    assert not r["used_solutions"], "That run used the reference solutions; use your own code."
+    assert r["exercises_sha256"] == _sha(MODULE_DIR / "exercises.py"), (
+        "exercises.py has changed since your last export.py run. Run it again."
+    )
+    root = outputs.parent
+    for f, sha in zip(("m10", "m12"), r["adapter_sha256"], strict=True):
+        assert _sha(root / f / "adapter" / "adapters.safetensors") == sha, (
+            f"Your {f.upper()} adapter has changed since this export. Run export.py again."
+        )
+
+
+def test_your_merge_and_file_match_the_tools(outputs):
+    r = _run(outputs)
+    assert r["merge_ok"], (
+        f"Your merged weights differ from mlx-lm's by up to {r['merge_max_diff']:.4f} (more than "
+        "0.01). Check merge_lora (exercise 1): the .T for linear layers, none for the embedding."
+    )
+    if r["tiny"]:
+        pytest.skip("a --tiny run checks the pipeline; llama.cpp can't read the tiny model")
+    assert r["tokenize"]["ok"], (
+        "llama.cpp split some text into different tokens than Hugging Face does. Check "
+        "build_vocab (exercise 4): token order, types and merges. Mismatches are in run.json."
+    )
+    assert r["q8_bytes_match"], (
+        "Your quantize_q8_0 gave different bytes from llama-quantize's for "
+        f"{[n for n, ok in r['q8_bytes']['tensors'].items() if not ok]}. Check exercise 5: "
+        "float32 throughout, x * (1 / d), and halves rounded away from zero."
+    )
+
+
+def test_every_file_answers_and_knows_as_much(outputs):
+    r = _run(outputs)
+    if r["tiny"]:
+        pytest.skip("a --tiny run checks the pipeline, not the numbers")
+    assert r["n_sentences"] == N_SENTENCES and r["mmlu_n"] == MMLU_N, "Run export.py as it is"
+    for kind in FILES:
+        fmt = r["models"][kind]["format_rate"]["value"]
+        assert fmt >= 0.95, (
+            f"The {kind} file answered in the Plain: format {100 * fmt:.0f}% of the time; it "
+            "should be at least 95%. If F16 is low too, check the vocabulary (exercise 4)."
+        )
+    for key in NO_COST:
+        d = r["diffs"]["q8_0"][key]
+        assert d["high"] >= 0, f"Q8_0 is worse than F16 on {key} beyond noise: {d}"
+    assert r["mmlu_q4_ratio"] >= 0.90, (
+        f"Q4_K_M kept {100 * r['mmlu_q4_ratio']:.0f}% of F16's MMLU; it should keep 90%."
+    )
+    assert r["peak_mem_gb"] <= MAX_PEAK_GB, (
+        f"A step peaked at {r['peak_mem_gb']:.1f} GB; the budget is {MAX_PEAK_GB} GB. Close the "
+        "lesson notebook and other big apps, then run export.py again."
+    )
+
+
+def test_every_number_has_an_interval(outputs):
+    r = _run(outputs)
+    for model, metrics in r["models"].items():
+        for name, m in metrics.items():
+            if isinstance(m, dict):
+                assert m["low"] <= m["value"] <= m["high"], (
+                    f"{model} {name}: {m['value']} is outside its interval. Check your M11 "
+                    "bootstrap_ci"
+                )
+    for kind, diffs in r["diffs"].items():
+        for name, d in diffs.items():
+            assert d["low"] - 1e-9 <= d["diff"] <= d["high"] + 1e-9, (
+                f"{kind} {name}: the difference is outside its interval. Check your M11 "
+                "paired_difference"
+            )
+
+
+def test_model_card(outputs):
+    r = _run(outputs)
+    card = outputs / "MODEL_CARD.md"
+    assert card.exists(), "No model card yet: export.py writes outputs/m14/MODEL_CARD.md"
+    text = card.read_text()
+    assert "Apache-2.0" in text, "The model card must name the base model's licence"
+    if not r["tiny"]:
+        assert "Qwen/Qwen2.5-1.5B" in text, "The model card must name the base model"
+
+
+# --- understanding ---
+
+ANSWER_IDS = sorted(json.loads((MODULE_DIR / "tests" / "answer_hashes.json").read_text()))
+
+
+@pytest.mark.parametrize("qid", ANSWER_IDS)
+def test_understanding(qid):
+    ok, message = check_answer(MODULE_DIR, "m14", qid)
+    assert ok, message
