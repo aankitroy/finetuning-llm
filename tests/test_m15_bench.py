@@ -320,3 +320,38 @@ def test_server_start_is_enter():
     assert gguf_file.Server.start is not None
     s = gguf_file.Server("x.gguf", log="x.log")
     s.stop()  # stopping a server that never started is fine
+
+
+# --- final review fixes ---
+
+
+def test_slots_keep_their_own_context():
+    """-np 8 must mean 8 slots of 1024 tokens, whatever llama-server's default for a unified
+    cache becomes; otherwise the too-long request isn't refused and the learner is blamed."""
+    gguf_file = _load(REPO_ROOT / "modules" / "m14_export" / "gguf_file.py", "m14_gguf_file3")
+    cmd = gguf_file.Server("x.gguf", log="x.log", context=8192, parallel=8).command()
+    assert "--no-kv-unified" in cmd
+    assert "--no-kv-unified" not in gguf_file.Server("x.gguf", log="x.log").command()
+
+
+def test_a_server_dying_mid_chunk_is_a_connection_error(client):
+    import socket
+    import threading
+
+    listener = socket.socket()
+    listener.bind(("127.0.0.1", 0))
+    listener.listen(1)
+
+    def serve():
+        conn, _ = listener.accept()
+        conn.recv(65536)
+        conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n"
+                     b"Transfer-Encoding: chunked\r\n\r\n"
+                     b"40\r\ndata: {\"choices\": [{\"delta\": {\"content\": \"Pl")  # fmt: skip
+        conn.close()  # dies in the middle of a chunk
+
+    threading.Thread(target=serve, daemon=True).start()
+    url = f"http://127.0.0.1:{listener.getsockname()[1]}"
+    with pytest.raises(ConnectionError, match="broke off"):
+        list(client.post_stream(url, {"messages": MSGS}))
+    listener.close()

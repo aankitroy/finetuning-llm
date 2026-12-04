@@ -14,7 +14,7 @@ why = "754 / 227 = 3.3. Eight slots share each step of the model: one pass over 
 [q3]
 kind = "choice"
 answer = "a"
-why = "Continuous batching runs the slots together: one pass of the model writes the next token of every active reply. A pass with eight replies in it takes longer than a pass with one, so each reply, which still needs its own number of passes, takes longer; the server as a whole gets far more done. That is the throughput vs latency trade. Section 4."
+why = "Continuous batching runs the slots together: one pass of the model writes the next token of every active reply, and requests join and leave the batch at every step instead of waiting for a whole batch to finish. A pass with eight replies in it takes longer than a pass with one, so each reply, which still needs its own number of passes, takes longer; the server as a whole gets far more done. That is the throughput vs latency trade. Section 4."
 
 [q4]
 kind = "choice"

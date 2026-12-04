@@ -28,7 +28,7 @@ narration = "One request tells you little: times vary. Services report percentil
 [[scene]]
 id = "s05"
 visual = "throughput"
-narration = "Llama server has eight slots: eight requests at once. Each pass of the model writes the next token for every active reply. That's continuous batching. With one user, two hundred and twenty seven tokens per second. With eight, seven hundred and fifty four in all: three point three times the work. But each person waited longer: p fifty went from a hundred and fifteen milliseconds to two hundred and sixty. Throughput up, latency up."
+narration = "Llama server has eight slots: eight requests at once. Each pass of the model writes the next token for every active reply, and requests join and leave at every step. That's continuous batching. With one user, two hundred and twenty seven tokens per second. With eight, seven hundred and fifty four in all: three point three times the work. But each person waited longer: p fifty went from a hundred and fifteen milliseconds to two hundred and sixty. Throughput up, latency up."
 
 [[scene]]
 id = "s06"

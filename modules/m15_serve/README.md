@@ -127,10 +127,11 @@ Speeds are from this Mac with other apps open; yours will differ.
 
 ## Ollama (optional)
 
-Ollama runs GGUF files too, behind the same API. A `Modelfile` next to your file:
+Ollama runs GGUF files too, behind the same API. With the Ollama app (or `ollama serve`) running, put a file named `Modelfile` in the course folder:
 ```
 FROM ./outputs/m14/rewrite-q4_k_m.gguf
 PARAMETER temperature 0
+PARAMETER num_ctx 4096
 PARAMETER stop <|im_end|>
 ```
 ```bash
@@ -143,6 +144,7 @@ Ollama reads the chat template from your file. Its first reply is slower: it loa
 The `openai` Python package talks to any of these servers (not installed by the course):
 ```python
 from openai import OpenAI
+
 client = OpenAI(base_url="http://127.0.0.1:8080/v1", api_key="none")
 reply = client.chat.completions.create(model="rewrite", messages=messages, max_tokens=96)
 ```
@@ -160,7 +162,7 @@ reply = client.chat.completions.create(model="rewrite", messages=messages, max_t
 | **percentile (p50, p95)** | The time half (or 95%) of requests were faster than. | 3 |
 | **throughput** | How much work the server gets done per second, all users together. | 4 |
 | **slot** | One request the server can work on at once, with its share of the context. | 4 |
-| **continuous batching** | Running every slot's next token in one pass of the model. | 4 |
+| **continuous batching** | Running every slot's next token in one pass of the model; requests join and leave the batch at every step. | 4 |
 | **prompt caching** | Reusing the server's work for the start of a prompt it has seen. | 5 |
 | **context length** | How many tokens a request (prompt plus reply) may have. | 6 |
 | **retry with backoff** | Trying again after a wait that grows each time. | 7 |

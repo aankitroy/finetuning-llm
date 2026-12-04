@@ -8,6 +8,7 @@ ConnectionError (no server there), TimeoutError (no answer in time) and urllib.e
 
 from __future__ import annotations
 
+import http.client
 import json
 import socket
 import urllib.error
@@ -44,8 +45,11 @@ def get_json(base_url: str, path: str, timeout: float = 10) -> dict:
 def post_stream(base_url: str, body: dict, timeout: float = 120) -> Iterator[str]:
     """A streamed chat completion: the reply's lines of text, one at a time, as they arrive."""
     with _open(base_url + "/v1/chat/completions", body, timeout) as r:
-        for raw in r:
-            yield raw.decode("utf-8").rstrip("\r\n")
+        try:
+            for raw in r:
+                yield raw.decode("utf-8").rstrip("\r\n")
+        except http.client.HTTPException as e:  # the server died in the middle of sending
+            raise ConnectionError(f"the server broke off the reply ({e!r})") from e
 
 
 def error_body(e: urllib.error.HTTPError) -> dict:

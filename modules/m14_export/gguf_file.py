@@ -150,8 +150,8 @@ class Server:
     def command(self) -> list[str]:
         cmd = ["llama-server", "-m", str(self.path), "--host", "127.0.0.1", "--port",
                str(self.port), "-c", str(self.context), "-ngl", "99"]  # fmt: skip
-        if self.parallel:
-            cmd += ["-np", str(self.parallel)]
+        if self.parallel:  # each slot its own share of the context, whatever the default
+            cmd += ["-np", str(self.parallel), "--no-kv-unified"]
         return cmd
 
     @property

@@ -355,3 +355,25 @@ def test_no_new_dependency():
                  for a in n.names} | {n.module.split(".")[0] for n in ast.walk(tree)
                  if isinstance(n, ast.ImportFrom) and n.module}  # fmt: skip
         assert "openai" not in names and "requests" not in names and "httpx" not in names, path
+
+
+# --- final review fixes ---
+
+
+def test_rerunning_the_first_cell_stops_the_old_server():
+    first = next(_src(c) for c in _cells() if "srv.start()" in _src(c))
+    assert first.index('if "srv" in globals()') < first.index("srv.start()")
+
+
+def test_continuous_batching_is_defined_by_joining_and_leaving():
+    readme, lesson = (M / "README.md").read_text(), _markdown()
+    script = (M / "video" / "script.toml").read_text()
+    for name, text in (("README", readme), ("lesson", lesson), ("video", script)):
+        assert "join" in text and "leave" in text, f"{name}: say requests join and leave the batch"
+
+
+def test_ollama_steps_are_in_the_right_order_and_place():
+    readme, lesson = (M / "README.md").read_text(), _markdown()
+    assert "num_ctx 4096" in readme
+    assert "in the course folder" in readme
+    assert "then `ollama serve`" not in lesson
