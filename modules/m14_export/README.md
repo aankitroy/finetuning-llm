@@ -14,7 +14,7 @@ brew install llama.cpp
 
 **Download:** none. Qwen2.5-1.5B is already on your Mac (M10 used it).
 
-**Memory and disk:** `export.py` peaked at about 10 GB in the reference run (merging); `llama-server` uses about 3.3 GB more while it tests the F16 file, but never at the same time as the merge. The lesson peaks at about 6 GB. The three files take about 5.7 GB of disk in `outputs/m14/`. Close the lesson notebook before you run `export.py`.
+**Memory and disk:** `export.py` peaked at about 10 GB in the reference run (merging); `llama-server` uses about 3.3 GB more while it tests the F16 file, but never at the same time as the merge. The lesson peaks at about 4 GB. The three files take about 5.7 GB of disk in `outputs/m14/`. Close the lesson notebook before you run `export.py`.
 
 **Mac only for the runs:** MLX runs only on Apple-silicon Macs. Exercises 2 to 6 run anywhere; 1 needs MLX.
 
