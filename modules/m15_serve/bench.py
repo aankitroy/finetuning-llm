@@ -60,6 +60,11 @@ N_EXAMPLES = 15  # examples in the few-shot prompt (from M5's train set, never t
 N_CACHE = 6  # requests measured with the cache off, and on
 EXCHANGES = 20  # the long conversation: about 1100 tokens, more than a slot holds
 SHORT = 5  # max_tokens for the smoke test's cut-off request
+INSTRUCT = "Qwen/Qwen2.5-1.5B-Instruct"  # the comparison: Qwen's own instruction-tuned model
+INSTRUCT_FILE = "instruct-q4_k_m.gguf"
+FORMAT_MIN = 0.95
+SPEEDUP_MIN = 1.5  # tokens/s with 8 users at once, against 1
+CACHE_SHARE_MAX = 0.10  # prompt tokens read with the cache, against without
 TINY = {"sentences": 6, "slot_tokens": 300, "examples": 3}
 
 
@@ -403,6 +408,118 @@ def servers_left() -> list[int]:
     return [int(x) for x in out.split()]
 
 
+# --- 6. fine-tuning vs prompting ---
+
+
+def instruct_key() -> str:
+    folder = M14_DIR / ("solutions" if os.environ.get("FTCOURSE_SOLUTIONS") else "")
+    return hashlib.sha256(f"{INSTRUCT}:{_sha256(folder / 'exercises.py')}".encode()).hexdigest()[
+        :16
+    ]
+
+
+def instruct_stage() -> None:
+    """Qwen2.5-1.5B-Instruct as a Q4_K_M GGUF, written with your M14 exercises (its own process)."""
+    import mlx.core as mx
+    from huggingface_hub import snapshot_download
+    from mlx.utils import tree_flatten
+    from mlx_lm import load
+
+    m7 = load_m07_train()
+    export = _load(M14_DIR / "export.py", "m14_export")
+    ex14 = load_exercise(M14_DIR)
+    mx.set_cache_limit(2 * 1024**3)
+    print(f"instruct: loading {INSTRUCT} (downloads about 3 GB the first time)", flush=True)
+    model, _ = load(INSTRUCT)
+    weights = dict(tree_flatten(model.parameters()))
+    del model
+    src = Path(snapshot_download(INSTRUCT, allow_patterns=["*.json", "merges.txt", "vocab.json"]))
+    config = json.loads((src / "config.json").read_text())
+    vocab = ex14.build_vocab(json.loads((src / "tokenizer.json").read_text()),
+                             int(weights["model.embed_tokens.weight"].shape[0]))  # fmt: skip
+    template = json.loads((src / "tokenizer_config.json").read_text())["chat_template"]
+    f16 = outputs_dir() / "instruct-f16.gguf"
+    print("instruct: writing the GGUF file with your M14 exercises", flush=True)
+    gguf_file.write_gguf(f16, export.to_gguf_tensors(ex14, weights), ex14.gguf_settings(config),
+                         vocab, template, "qwen2.5-1.5b-instruct")  # fmt: skip
+    del weights
+    print("instruct: llama-quantize to Q4_K_M", flush=True)
+    out = outputs_dir() / INSTRUCT_FILE
+    done = subprocess.run(["llama-quantize", str(f16), str(out), "Q4_K_M"],
+                          capture_output=True, text=True)  # fmt: skip
+    f16.unlink()
+    if done.returncode != 0:
+        raise SystemExit("llama-quantize failed:\n" + "\n".join(done.stderr.splitlines()[-10:]))
+    (outputs_dir() / "instruct.json").write_text(json.dumps({
+        "key": instruct_key(), "bytes": out.stat().st_size,
+        "peak_gb": round(m7.process_peak_gb(), 2)}) + "\n")  # fmt: skip
+
+
+def instruct_file() -> dict:
+    """The comparison file, made again only when your M14 exercises change."""
+    saved = outputs_dir() / "instruct.json"
+    if saved.exists() and (outputs_dir() / INSTRUCT_FILE).exists():
+        info = json.loads(saved.read_text())
+        if info.get("key") == instruct_key():
+            print("6. reusing the Qwen2.5-1.5B-Instruct file made last time", flush=True)
+            return info
+    code = subprocess.run([sys.executable, __file__, "--stage", "instruct"]).returncode
+    if code != 0:
+        raise MissingStep("Making the Qwen2.5-1.5B-Instruct file stopped (see above). Run "
+                          "bench.py again.")  # fmt: skip
+    return json.loads(saved.read_text())
+
+
+def answers(ex, url: str, data: dict, system: str) -> dict:
+    """Each test sentence once, greedy: the replies, and the prompt's length."""
+    rows = []
+    for s in data["sentences"]:
+        t, r = ask(ex, url, messages(s, system))
+        rows.append({"text": content(r), "stopped": r["choices"][0]["finish_reason"] == "stop",
+                     "ms": 1000 * t, "prompt_tokens": r["usage"]["prompt_tokens"]})  # fmt: skip
+    return {"rows": rows}
+
+
+def score(ex, ex5, ex11, raws: dict, data: dict) -> dict:
+    """Format, chrF and buzzword-free per model, with your M5 and M11 code."""
+    m11 = _load(M11_DIR / "report.py", "m11_report")
+    per, models = {}, {}
+    for name, raw in raws.items():
+        p = {"format_rate": [], "chrf": [], "buzzword_free": []}
+        for row, plain in zip(raw["rows"], data["plain"], strict=True):
+            parsed = reply_format.parse_plain(row["text"])
+            rewrite = parsed if parsed is not None else row["text"]
+            p["format_rate"].append(float(parsed is not None and row["stopped"]))
+            p["chrf"].append(float(ex5.chrf(rewrite, plain)))
+            p["buzzword_free"].append(float(ex5.count_buzzwords(rewrite, data["buzzwords"]) == 0))
+        per[name] = p
+        models[name] = {k: m11.interval(ex11, v) for k, v in p.items()}
+        models[name]["prompt_tokens"] = round(
+            sum(x["prompt_tokens"] for x in raw["rows"]) / len(raw["rows"]), 1)  # fmt: skip
+        models[name]["p50_ms"] = round(ex.percentile([x["ms"] for x in raw["rows"]], 50), 1)
+    diffs = {}
+    for k in ("format_rate", "chrf", "buzzword_free"):
+        d = ex11.paired_difference(per["finetuned"][k], per["few_shot"][k])
+        diffs[k] = {key: round(float(v), 4) if key != "excludes_zero" else bool(v)
+                    for key, v in d.items()}  # fmt: skip
+    return {"models": models, "finetuned_minus_few_shot": diffs}
+
+
+# --- 7. chat.py ---
+
+
+def chat_check(url: str) -> dict:
+    """Run chat.py against the server, two sentences on its input: did both replies come back?"""
+    lines = ["We need to leverage our synergies going forward.",
+             "Let's circle back offline to touch base on the deliverables.", "/quit"]  # fmt: skip
+    done = subprocess.run([sys.executable, str(MODULE_DIR / "chat.py"), "--url", url],
+                          input="\n".join(lines) + "\n", capture_output=True, text=True,
+                          timeout=180, env={**os.environ, "PYTHONPATH": str(ROOT)})  # fmt: skip
+    replies = done.stdout.count("ms to the first word")
+    return {"replies": replies, "ok": done.returncode == 0 and replies == 2,
+            "output": done.stdout[-1500:]}  # fmt: skip
+
+
 # --- the whole run ---
 
 
@@ -413,7 +530,7 @@ def run(args) -> dict:
     check_prerequisites(args.tiny)
     outputs_dir().mkdir(parents=True, exist_ok=True)
     data = load_data(args.tiny)
-    r = {}
+    r, raws = {}, {}
     with make_server(args.tiny) as srv:
         url = srv.url
         print("1. smoke test: 12 requests", flush=True)
@@ -426,12 +543,37 @@ def run(args) -> dict:
         r["caching"] = caching(ex, url, data)
         print(f"5. context: a {EXCHANGES}-exchange conversation", flush=True)
         r["context"] = context(ex, url, data, args.tiny)
+        print("6. your fine-tuned model on M5's test sentences", flush=True)
+        raws["finetuned"] = answers(ex, url, data, reply_format.SYSTEM)
+        if args.tiny:  # no real Instruct model: the fake stands in, to run the scoring code
+            raws["instruct"] = answers(ex, url, data, reply_format.SYSTEM)
+            raws["few_shot"] = answers(ex, url, data, data["few_shot"])
+        print("7. chat.py, two sentences", flush=True)
+        r["chat"] = chat_check(url)
+        r["chat_ok"] = r["chat"]["ok"]
+    if not args.tiny:
+        r["instruct"] = instruct_file()
+        log = outputs_dir() / "llama-server.log"
+        server = gguf_file.Server(outputs_dir() / INSTRUCT_FILE, log=log, context=CONTEXT)
+        with server:
+            print("6. Qwen2.5-1.5B-Instruct, told the format, then given examples", flush=True)
+            raws["instruct"] = answers(ex, server.url, data, reply_format.SYSTEM)
+            raws["few_shot"] = answers(ex, server.url, data, data["few_shot"])
+    r["compare"] = score(ex, ex5, ex11, raws, data)
     r["servers_left"] = servers_left()
+    peaks = [load_m07_train().process_peak_gb(), r.get("instruct", {}).get("peak_gb", 0.0)]
     r.update({
         "tiny": args.tiny,
         "model_file": None if args.tiny else str(m14_dir() / MODEL_FILE),
         "model_sha256": None if args.tiny else _sha256(m14_dir() / MODEL_FILE),
         "slots": SLOTS, "context_tokens": CONTEXT, "max_tokens": MAX_TOKENS,
+        "n_sentences": len(data["sentences"]), "n_examples": data["few_shot"].count("User: "),
+        "latency_p50_ms": r["throughput"]["users"]["1"]["p50_ms"],
+        "ttft_p50_ms": r["streaming"]["ttft_p50_ms"],
+        "throughput_8_tok_s": r["throughput"]["users"]["8"]["tokens_per_sec"],
+        "cache_speedup": r["caching"]["speedup"],
+        "format_rate": r["compare"]["models"]["finetuned"]["format_rate"]["value"],
+        "peak_mem_gb": round(max(peaks), 2),
         "seconds": round(time.perf_counter() - start, 1),
         "used_solutions": bool(os.environ.get("FTCOURSE_SOLUTIONS")),
         "exercises_sha256": exercises_sha256(),
@@ -444,18 +586,77 @@ def pass_conditions(r: dict) -> dict:
     p = {
         **r["smoke"]["flags"],
         "streamed_same": r["streaming"]["same"] == r["streaming"]["n"],
-        "throughput_8x_1": r["throughput"]["speedup_8"] >= 1.5,
-        "cache_saves": r["caching"]["share"] <= 0.10,
+        "throughput_8x_1": r["throughput"]["speedup_8"] >= SPEEDUP_MIN,
+        "cache_saves": r["caching"]["share"] <= CACHE_SHARE_MAX,
+        "format": r["format_rate"] >= FORMAT_MIN,
+        "chat_ok": r["chat_ok"],
         "no_server_left": not r["servers_left"],
         "not_tiny": not r["tiny"],
     }
     return {**p, "passed": all(p.values())}
 
 
+LABELS = {"finetuned": "your fine-tuned model", "instruct": "Instruct, told the format",
+          "few_shot": "Instruct + examples"}  # fmt: skip
+
+
+def markdown(r: dict) -> str:
+    tp, ca, cx, st = r["throughput"]["users"], r["caching"], r["context"], r["streaming"]
+    lines = [
+        "# M15 report: your rewrite assistant, served", "",
+        f"llama-server, {r['slots']} slots sharing {r['context_tokens']} tokens; greedy, "
+        f"at most {r['max_tokens']} tokens a reply.", "",
+        "## Throughput vs latency", "",
+        "| users at once | tokens/s (all users) | requests/s | latency p50 | p95 "
+        "| same as one user |",
+        "|---|---|---|---|---|---|",
+    ]  # fmt: skip
+    for users, row in tp.items():
+        lines.append(f"| {users} | {row['tokens_per_sec']:.0f} | {row['requests_per_sec']:.1f} | "
+                     f"{row['p50_ms']:.0f} ms | {row['p95_ms']:.0f} ms | "
+                     f"{row['same_as_one_user']} of {row['n']} |")  # fmt: skip
+    lines += [
+        "", f"Streaming: the first word after {st['ttft_p50_ms']:.0f} ms (p50); streamed text "
+        f"the same as not streamed for {st['same']} of {st['n']} sentences.", "",
+        f"Prompt caching, a {ca['prompt_tokens']}-token prompt: without the cache each request "
+        f"read {ca['off']['prompt_n']:.0f} prompt tokens ({ca['off']['prompt_ms']:.0f} ms); with "
+        f"it {ca['on']['prompt_n']:.0f} ({ca['on']['prompt_ms']:.0f} ms), "
+        f"{100 * ca['share']:.1f}% of the work.", "",
+        f"Context: a {cx['exchanges']}-exchange conversation of {cx['raw_tokens']} tokens was "
+        f"refused (HTTP {cx['raw_status']}) by a {cx['slot_tokens']}-token slot; your fit_history "
+        f"kept the newest {cx['kept_exchanges']} exchanges ({cx['trimmed_tokens']} tokens) and the "
+        "reply was fine.", "",
+        f"## Fine-tuning vs prompting ({r['n_sentences']} of M5's test sentences)", "",
+        "| | in the format | chrF | buzzword-free | prompt tokens | latency p50 |",
+        "|---|---|---|---|---|---|",
+    ]  # fmt: skip
+    for name, m in r["compare"]["models"].items():
+        f, c, b = m["format_rate"], m["chrf"], m["buzzword_free"]
+        fmt = f"{100 * f['value']:.0f}% ({100 * f['low']:.0f}–{100 * f['high']:.0f})"
+        chrf = f"{c['value']:.1f} ({c['low']:.1f}–{c['high']:.1f})"
+        lines.append(f"| {LABELS[name]} | {fmt} | {chrf} | {100 * b['value']:.0f}% | "
+                     f"{m['prompt_tokens']:.0f} | {m['p50_ms']:.0f} ms |")  # fmt: skip
+    d = r["compare"]["finetuned_minus_few_shot"]["chrf"]
+    p = r["pass"]
+    failed = [k for k, v in p.items() if k != "passed" and not v]
+    lines += [
+        "", f"Fine-tuned minus Instruct with examples, chrF: {d['diff']:+.1f} "
+        f"({d['low']:+.1f} to {d['high']:+.1f}).", "",
+        f"Smoke test: {len(r['smoke']['requests'])} requests; chat.py returned "
+        f"{r['chat']['replies']} of 2 replies.", "",
+        "Passed." if p["passed"] else "Not passed: " + ", ".join(failed) + ".",
+    ]  # fmt: skip
+    return "\n".join(lines) + "\n"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--tiny", action="store_true", help="a fake server, seconds")
+    ap.add_argument("--stage", help=argparse.SUPPRESS)  # internal: the instruct file, own process
     args = ap.parse_args()
+    if args.stage == "instruct":
+        instruct_stage()
+        return 0
     m7 = load_m07_train()
     try:
         s = run(args)
@@ -470,7 +671,14 @@ def main() -> int:
         return 1
     out = outputs_dir()
     (out / "run.json").write_text(json.dumps(s, indent=2) + "\n")
-    print(json.dumps(s["pass"], indent=2))
+    (out / "report.md").write_text(markdown(s))
+    with (out / "runs.jsonl").open("a") as f:
+        keep = ("latency_p50_ms", "ttft_p50_ms", "throughput_8_tok_s", "cache_speedup",
+                "format_rate", "seconds", "tiny")  # fmt: skip
+        f.write(json.dumps({k: s[k] for k in keep} | {"pass": s["pass"]["passed"]}) + "\n")
+    print()
+    print(markdown(s))
+    print(f"Saved {out / 'run.json'} in {s['seconds']:.0f}s. Next: make check M=15")
     return 0
 
 

@@ -241,3 +241,75 @@ def test_no_server_left_after_a_failure(bench, sol, outputs, monkeypatch, tmp_pa
         bench.run(SimpleNamespace(tiny=False))
     assert started and started[0].proc.poll() is not None, "the server must be stopped"
     assert not (outputs / "m15" / "run.json").exists()
+
+
+# --- chat.py ---
+
+
+def _chat(url, lines, outputs, *extra):
+    import os
+    import subprocess
+
+    env = {**os.environ, "FTCOURSE_OUTPUTS": str(outputs), "FTCOURSE_SOLUTIONS": "1",
+           "PYTHONPATH": str(REPO_ROOT)}  # fmt: skip
+    return subprocess.run([sys.executable, str(M / "chat.py"), "--url", url, *extra],
+                          input="\n".join(lines) + "\n", capture_output=True, text=True,
+                          env=env, timeout=60)  # fmt: skip
+
+
+def test_chat_replies_and_quits(fake, outputs):
+    with fake.FakeServer() as srv:
+        done = _chat(srv.url, ["We leverage synergies.", "Circle back later.", "/quit"], outputs)
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.count("Plain:") == 2 and done.stdout.count("ms to the first word") == 2
+
+
+# Review Focus 2: a reply that breaks off mid-stream
+
+
+def test_chat_survives_a_broken_stream(fake, outputs):
+    with fake.FakeServer(stream_error_after=2, stream_errors=1) as srv:
+        done = _chat(srv.url, ["first", "second", "/quit"], outputs)
+    assert done.returncode == 0 and "Traceback" not in done.stderr + done.stdout
+    assert "broke" in done.stdout, "one plain line saying what happened"
+    assert done.stdout.count("ms to the first word") == 1, "the next message is answered"
+
+
+# Review Focus 4: no server there, or one still loading
+
+
+def test_chat_with_no_server_says_so(fake, outputs):
+    with fake.FakeServer() as srv:
+        url = srv.url
+    done = _chat(url, ["hello", "/quit"], outputs)
+    assert "Traceback" not in done.stderr + done.stdout
+    assert "no server" in done.stdout and url in done.stdout
+
+
+def test_chat_waits_for_a_loading_server(fake, outputs):
+    with fake.FakeServer(fail_first=2) as srv:
+        done = _chat(srv.url, ["hello", "/quit"], outputs)
+    assert done.stdout.count("ms to the first word") == 1, done.stdout + done.stderr
+
+
+# --- the tiny run, all the way ---
+
+
+def test_tiny_bench_end_to_end(outputs):
+    import json
+    import os
+    import subprocess
+
+    env = {**os.environ, "PYTHONPATH": str(REPO_ROOT)}
+    done = subprocess.run([sys.executable, str(M / "bench.py"), "--tiny"], env=env,
+                          capture_output=True, text=True, timeout=300)  # fmt: skip
+    assert done.returncode == 0, done.stdout[-2000:] + done.stderr[-2000:]
+    r = json.loads((outputs / "m15" / "run.json").read_text())
+    assert r["tiny"] and not r["pass"]["passed"] and r["pass"]["chat_ok"]
+    assert set(r["compare"]["models"]) == {"finetuned", "instruct", "few_shot"}
+    for model in r["compare"]["models"].values():
+        for key in ("format_rate", "chrf", "buzzword_free"):
+            m = model[key]
+            assert m["low"] <= m["value"] <= m["high"], f"{key}: {m}"
+    assert (outputs / "m15" / "report.md").exists()
+    assert len((outputs / "m15" / "runs.jsonl").read_text().splitlines()) == 1

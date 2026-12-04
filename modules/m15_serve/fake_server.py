@@ -31,9 +31,10 @@ def words(text: str) -> list[str]:
 
 class FakeServer:
     def __init__(self, reply: str = REPLY, slot_tokens: int = 1024, fail_first: int = 0,
-                 stream_error_after: int | None = None):  # fmt: skip
+                 stream_error_after: int | None = None, stream_errors: int = 10**9):  # fmt: skip
         self.reply, self.slot_tokens = reply, slot_tokens
         self.fail_left, self.stream_error_after = fail_first, stream_error_after
+        self.stream_errors_left = stream_errors  # how many streams break before they work again
         self.seen: set[str] = set()
         self.lock = threading.Lock()
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), self._handler())
@@ -136,7 +137,9 @@ class FakeServer:
 
         chunk({"role": "assistant", "content": None})
         for i, piece in enumerate(re.findall(r"\s*\S+", text)):  # joined, they are the text
-            if self.stream_error_after is not None and i == self.stream_error_after:
+            if (self.stream_error_after is not None and i == self.stream_error_after
+                    and self.stream_errors_left > 0):  # fmt: skip
+                self.stream_errors_left -= 1
                 event({"error": {"code": 500, "message": "the fake server broke on purpose"}})
                 return
             chunk({"content": piece})
