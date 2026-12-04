@@ -151,3 +151,52 @@ def test_tiny_merge_is_reused_until_something_changes(export, outputs, capsys):
     capsys.readouterr()
     export.build_f16(SimpleNamespace(tiny=True))
     assert "reusing" in capsys.readouterr().out
+
+
+# --- Review Focus 3: a llama-server that never comes up says why and leaves nothing running ---
+
+
+def test_server_that_cannot_start_shows_its_log_and_stops(gfile, tmp_path):
+    if not shutil.which("llama-server"):
+        pytest.skip("llama.cpp isn't installed here")
+    bad = tmp_path / "not-a-model.gguf"
+    bad.write_bytes(b"not a gguf file")
+    server = gfile.Server(bad, log=tmp_path / "server.log", timeout=60)
+    with pytest.raises(gfile.ServerFailed, match="llama-server") as e, server:
+        pass
+    assert "log" in str(e.value)
+    assert server.proc.poll() is not None, "the server process must be gone"
+
+
+# --- Review Focus 2: measurements are redone when the file or your prompts change ---
+
+
+def test_eval_key_follows_the_file_and_the_prompts(export):
+    request = {"mmlu": ["Q1\nAnswer:"], "sentences": ["s"], "system": "x"}
+    first = export.eval_key("sha-a", request)
+    assert export.eval_key("sha-a", request) == first
+    assert export.eval_key("sha-b", request) != first, "a new file is measured again"
+    assert export.eval_key("sha-a", {**request, "mmlu": ["Q1\nAnswer: "]}) != first
+
+
+# --- the tiny run, all the way ---
+
+
+def test_tiny_run_end_to_end(export, outputs):
+    import json
+    import subprocess
+
+    code = subprocess.run([sys.executable, str(M / "export.py"), "--tiny"]).returncode
+    assert code == 0
+    out = outputs / "m14"
+    r = json.loads((out / "run.json").read_text())
+    assert r["tiny"] and not r["pass"]["passed"], "a tiny run never passes"
+    assert "skipped" in r["quantize"] and "skipped" in r["q8_bytes"]
+    for model in r["models"].values():
+        for key in ("format_rate", "chrf", "buzzword_free", "mmlu"):
+            m = model[key]
+            assert m["low"] <= m["value"] <= m["high"], f"{key}: {m}"
+    card = (out / "MODEL_CARD.md").read_text()
+    assert "Apache-2.0" in card and "tiny random model" in card, "a tiny run says so"
+    assert (out / "report.md").exists()
+    assert len((out / "runs.jsonl").read_text().splitlines()) == 1

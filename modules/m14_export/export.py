@@ -20,6 +20,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -60,6 +61,15 @@ TOKENIZE_TEXTS = [  # llama.cpp must split each into exactly the ids Hugging Fac
     "Emoji 🙂, 中文, and ünïcödé",
     "   three leading spaces\tand a tab",
 ]
+QUANTS = {"q8_0": "Q8_0", "q4_k_m": "Q4_K_M"}  # file kind -> llama-quantize's name for it
+BYTE_CHECK = ["token_embd.weight", "blk.0.attn_q.weight", "blk.27.ffn_down.weight"]
+MAX_TOKENS = 96  # as M10 and M12
+N_PROBS = 40  # MMLU: the server's 40 likeliest next tokens; a letter not among them gets -inf
+LETTERS = ["A", "B", "C", "D"]
+FORMAT_MIN = 0.95
+Q4_RATIO = 0.90  # Q4_K_M must keep this share of F16's MMLU
+NO_COST = ["format_rate", "mmlu"]  # Q8_0 must not be worse than F16 beyond noise on these
+TINY = {"sentences": 4, "mmlu": 6, "max_tokens": 8}
 CACHE_LIMIT_GB = 2
 
 
@@ -84,6 +94,14 @@ def _load(path: Path, name: str):
 
 def load_m07_train():
     return _load(M7_DIR / "train.py", "m07_train")
+
+
+def load_m10_train():
+    return _load(M10_DIR / "train.py", "m10_train")
+
+
+def load_m11_report():
+    return _load(M11_DIR / "report.py", "m11_report")
 
 
 def outputs_dir() -> Path:
@@ -392,26 +410,367 @@ def tokenize_check(tiny: bool) -> dict:
     return {"texts": len(texts), "mismatches": bad, "ok": not bad}
 
 
+# --- step 3: quantize, and check your Q8_0 byte for byte ---
+
+
+def quantize(tiny: bool, merged: dict) -> dict:
+    """llama-quantize's Q8_0 and Q4_K_M, made again only when the F16 file changed."""
+    if tiny:
+        return {"skipped": "llama.cpp can't read the tiny model's vocabulary"}
+    saved = load_json(outputs_dir() / "quantize.json")
+    files = {k: outputs_dir() / FILES[k] for k in QUANTS}
+    if (
+        saved
+        and saved.get("f16_sha256") == merged["f16_sha256"]
+        and all(p.exists() for p in files.values())
+    ):
+        print("quantize: reusing the Q8_0 and Q4_K_M files made last time.")
+        return saved
+    out = {"f16_sha256": merged["f16_sha256"], "files": {}}
+    for kind, path in files.items():
+        print(f"quantize: {QUANTS[kind]} -> {path.name}", flush=True)
+        start = time.perf_counter()
+        done = subprocess.run(["llama-quantize", str(outputs_dir() / FILES["f16"]), str(path),
+                               QUANTS[kind]], capture_output=True, text=True)  # fmt: skip
+        if done.returncode != 0:
+            tail = "\n".join((done.stdout + done.stderr).splitlines()[-10:])
+            raise StageFailed(f"llama-quantize couldn't make {QUANTS[kind]}:\n{tail}")
+        out["files"][kind] = {"bytes": path.stat().st_size, "sha256": _sha256(path),
+                              "seconds": round(time.perf_counter() - start, 1)}  # fmt: skip
+    (outputs_dir() / "quantize.json").write_text(json.dumps(out) + "\n")
+    return out
+
+
+def q8_byte_check(ex, tiny: bool) -> dict:
+    """Your quantize_q8_0 on the F16 file's numbers, against the bytes llama-quantize wrote."""
+    if tiny:
+        return {"skipped": "no llama-quantize file to compare with in a tiny run", "match": None}
+    import gguf
+    import numpy as np
+
+    f16 = {t.name: t for t in gguf.GGUFReader(str(outputs_dir() / FILES["f16"])).tensors}
+    q8 = {t.name: t for t in gguf.GGUFReader(str(outputs_dir() / FILES["q8_0"])).tensors}
+    result = {}
+    for name in BYTE_CHECK:
+        x, theirs = np.asarray(f16[name].data), np.asarray(q8[name].data)
+        same = True
+        for start in range(0, len(x), 4096):  # a slice of rows at a time: the embedding is big
+            mine = ex.quantize_q8_0(x[start : start + 4096].astype(np.float32))
+            same = same and mine == theirs[start : start + 4096].tobytes()
+        result[name] = same
+        print(f"Q8_0 bytes: {name} {'same' if same else 'DIFFERENT'}", flush=True)
+    return {"tensors": result, "match": all(result.values())}
+
+
+def n_weights(path: Path) -> int:
+    import gguf
+
+    return int(sum(t.n_elements for t in gguf.GGUFReader(str(path)).tensors))
+
+
+# --- step 4: measure each file (llama-server) and the MLX model it came from ---
+
+
+def eval_request(ex11, tiny: bool) -> dict:
+    test = [json.loads(x) for x in (M5_DIR / "data" / "test.jsonl").read_text().splitlines()]
+    mmlu = [json.loads(x) for x in (M11_DIR / "data" / "mmlu.jsonl").read_text().splitlines()]
+    if tiny:
+        test, mmlu = test[: TINY["sentences"]], mmlu[: TINY["mmlu"]]
+    return {"system": reply_format.SYSTEM, "sentences": [t["jargon"] for t in test],
+            "plain": [t["plain"] for t in test], "answers": [q["answer"] for q in mmlu],
+            "mmlu": [ex11.mmlu_prompt(q) for q in mmlu],
+            "max_tokens": TINY["max_tokens"] if tiny else MAX_TOKENS,
+            "n_probs": N_PROBS}  # fmt: skip
+
+
+def eval_key(file_sha: str, request: dict) -> str:
+    """Changes with the file and with anything asked of it (your mmlu_prompt included)."""
+    blob = [file_sha, {k: request[k] for k in sorted(request) if k not in ("plain", "answers")}]
+    return hashlib.sha256(json.dumps(blob, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def eval_gguf(kind: str, file_sha: str, request: dict) -> dict:
+    """One llama-server for one file: greedy rewrites, then each MMLU letter's log-probability."""
+    path = outputs_dir() / "eval" / f"{kind}.json"
+    key = eval_key(file_sha, request)
+    saved = load_json(path)
+    if saved and saved.get("key") == key:
+        print(f"{kind}: reusing the answers saved last time (the file hasn't changed).")
+        return saved
+    print(f"{kind}: starting llama-server with {FILES[kind]}", flush=True)
+    replies, logprobs = [], []
+    with gguf_file.Server(
+        outputs_dir() / FILES[kind], log=outputs_dir() / "llama-server.log"
+    ) as srv:
+        print(f"{kind}: {len(request['sentences'])} rewrites", flush=True)
+        start = time.perf_counter()
+        for s in request["sentences"]:
+            replies.append(
+                srv.chat(
+                    [
+                        {"role": "system", "content": request["system"]},
+                        {"role": "user", "content": s},
+                    ],
+                    request["max_tokens"],
+                )
+            )
+        gen_seconds = time.perf_counter() - start
+        print(f"{kind}: {len(request['mmlu'])} MMLU questions", flush=True)
+        for prompt in request["mmlu"]:
+            top = srv.next_token_logprobs(prompt, request["n_probs"])
+            logprobs.append({L: max([lp for t, lp in top.items() if t.strip() == L],
+                                    default=-math.inf) for L in LETTERS})  # fmt: skip
+    data = {"key": key, "replies": replies, "mmlu_logprobs": logprobs,
+            "gen_seconds": round(gen_seconds, 2),
+            "tokens_per_sec": round(sum(r["n_tokens"] for r in replies) / gen_seconds,
+                                    1)}  # fmt: skip
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data) + "\n")
+    return data
+
+
+def mlx_key(tiny: bool, request: dict) -> str:
+    adapters = [_sha256(d / "adapters.safetensors") for d in adapter_dirs(tiny)]
+    return eval_key(json.dumps(["tiny" if tiny else MODEL, *adapters]), request)
+
+
+def eval_mlx_stage(tiny: bool) -> None:
+    """The model as MLX runs it (mlx-lm's merge): the same questions, for reference."""
+    import mlx.core as mx
+    from mlx_lm import load
+    from mlx_lm.tuner.utils import load_adapters
+
+    m7, m10, m11 = load_m07_train(), load_m10_train(), load_m11_report()
+    mx.set_cache_limit(CACHE_LIMIT_GB * 1024**3)
+    request = load_json(outputs_dir() / "eval" / "mlx.request.json")
+    print("mlx: loading the model with both adapters, merged by mlx-lm", flush=True)
+    model, tok = load(dpo_model.model_path(tiny))
+    for folder in adapter_dirs(tiny):
+        load_adapters(model, str(folder))
+        dpo_model.fuse(model)
+    model.eval()
+    text = m10.TinyChat() if tiny else m10.RealChat(tok)
+    print(f"mlx: {len(request['sentences'])} rewrites", flush=True)
+    prompts = [text.prompt_ids([{"role": "system", "content": request["system"]},
+                                {"role": "user", "content": s}])
+               for s in request["sentences"]]  # fmt: skip
+    out = m10.generate(model, text, prompts, request["max_tokens"])
+    replies = [{"text": r["text"].strip(), "stopped": r["stopped"], "n_tokens": None} for r in out]
+    print(f"mlx: {len(request['mmlu'])} MMLU questions", flush=True)
+    letters, logprobs = m11.letter_ids(tok, tiny), []
+    for prompt in request["mmlu"]:
+        logits = model(mx.array([m11.mmlu_ids(tok, prompt, tiny)]))[0, -1].astype(mx.float32)
+        logp = logits - mx.logsumexp(logits)
+        logprobs.append(
+            {L: round(logp[i].item(), 4) for L, i in zip(LETTERS, letters, strict=True)}
+        )
+    (outputs_dir() / "eval" / "mlx.json").write_text(json.dumps({
+        "key": request["key"], "replies": replies, "mmlu_logprobs": logprobs,
+        "tokens_per_sec": None, "peak_gb": round(m7.process_peak_gb(), 2)}) + "\n")  # fmt: skip
+
+
+def eval_mlx(tiny: bool, request: dict) -> dict:
+    key = mlx_key(tiny, request)
+    saved = load_json(outputs_dir() / "eval" / "mlx.json")
+    if saved and saved.get("key") == key:
+        print("mlx: reusing the answers saved last time.")
+        return saved
+    (outputs_dir() / "eval").mkdir(parents=True, exist_ok=True)
+    (outputs_dir() / "eval" / "mlx.request.json").write_text(json.dumps({**request, "key": key}))
+    run_child("eval-mlx", tiny)
+    return load_json(outputs_dir() / "eval" / "mlx.json")
+
+
+# --- step 5: compare, with your M5 and M11 code ---
+
+
+def score(ex5, ex11, raw: dict, request: dict, buzz: list[str]) -> dict:
+    """Per sentence: in the format, chrF, no buzzwords. Per question: right or not."""
+    per = {"format_rate": [], "chrf": [], "buzzword_free": []}
+    for r, plain in zip(raw["replies"], request["plain"], strict=True):
+        parsed = reply_format.parse_plain(r["text"])
+        rewrite = parsed if parsed is not None else r["text"]
+        per["format_rate"].append(float(parsed is not None and r["stopped"]))
+        per["chrf"].append(float(ex5.chrf(rewrite, plain)))
+        per["buzzword_free"].append(float(ex5.count_buzzwords(rewrite, buzz) == 0))
+    pairs = zip(raw["mmlu_logprobs"], request["answers"], strict=True)
+    per["mmlu"] = [float(ex11.pick_letter(lp) == a) for lp, a in pairs]
+    return per
+
+
+def pass_conditions(r: dict) -> dict:
+    files = [k for k in FILES if k in r["models"]]
+    p = {
+        "merge": r["merge_ok"],
+        "tokenize": bool(r["tokenize"].get("ok")),
+        "q8_bytes": bool(r["q8_bytes"].get("match")),
+        "format": bool(files)
+        and all(r["models"][k]["format_rate"]["value"] >= FORMAT_MIN for k in files),  # fmt: skip
+        "q8_no_worse": "q8_0" in r["diffs"]
+        and all(r["diffs"]["q8_0"][m]["high"] >= 0 for m in NO_COST),  # fmt: skip
+        "q4_keeps_mmlu": (r["mmlu_q4_ratio"] or 0) >= Q4_RATIO,
+        "not_tiny": not r["tiny"],
+    }
+    return {**p, "passed": all(p.values())}
+
+
+def compare(ex, ex5, ex11, raws: dict, request: dict, sizes: dict) -> dict:
+    m11 = load_m11_report()
+    buzz = [w for w in (M5_DIR / "data" / "buzzwords.txt").read_text().splitlines() if w.strip()]
+    per = {k: score(ex5, ex11, raw, request, buzz) for k, raw in raws.items()}
+    models = {}
+    for k, p in per.items():
+        models[k] = {m: m11.interval(ex11, v) for m, v in p.items()}
+        models[k]["tokens_per_sec"] = raws[k].get("tokens_per_sec")
+        if k in sizes:
+            models[k]["size_gb"] = round(sizes[k]["bytes"] / 1e9, 3)
+            models[k]["bits_per_weight"] = round(
+                float(ex.bits_per_weight(sizes[k]["bytes"], sizes[k]["weights"])), 2
+            )
+    diffs = {}
+    for k in ("q8_0", "q4_k_m"):
+        if k in per and "f16" in per:
+            diffs[k] = {}
+            for m in per[k]:
+                d = ex11.paired_difference(per[k][m], per["f16"][m])
+                diffs[k][m] = {key: round(float(v), 4) if key != "excludes_zero" else bool(v)
+                               for key, v in d.items()}  # fmt: skip
+    return {"models": models, "diffs": diffs}
+
+
+# --- the model card ---
+
+
+def write_card(r: dict) -> Path:
+    from string import Template
+
+    rows = []
+    for k, label in (("mlx", "MLX (before export)"), ("f16", "GGUF F16"), ("q8_0", "GGUF Q8_0"),
+                     ("q4_k_m", "GGUF Q4_K_M")):  # fmt: skip
+        if k not in r["models"]:
+            continue
+        m = r["models"][k]
+        size = f"{m['size_gb']:.2f} GB" if "size_gb" in m else "–"
+        rows.append(
+            f"| {label} | {size} | {100 * m['format_rate']['value']:.0f}% | "
+            f"{m['chrf']['value']:.1f} | {100 * m['mmlu']['value']:.1f}% "
+            f"({100 * m['mmlu']['low']:.1f}–{100 * m['mmlu']['high']:.1f}) |"
+        )
+    text = Template((MODULE_DIR / "data" / "model_card_template.md").read_text()).substitute(
+        name=NAME, base=r["model"] if not r["tiny"] else "a tiny random model (test run)",
+        table="\n".join(rows), n_sentences=r["n_sentences"], n_mmlu=r["mmlu_n"],
+        date=time.strftime("%Y-%m-%d"),
+    )  # fmt: skip
+    path = outputs_dir() / "MODEL_CARD.md"
+    path.write_text(text)
+    return path
+
+
+# --- the whole run ---
+
+
 def run(args) -> dict:
     start = time.perf_counter()
-    ex = load_exercise(MODULE_DIR)
+    ex, ex5, ex11 = load_exercise(MODULE_DIR), load_exercise(M5_DIR), load_exercise(M11_DIR)
     preflight(ex)
-    preflight_m5(load_exercise(M5_DIR))
-    preflight_m11(load_exercise(M11_DIR))
+    preflight_m5(ex5)
+    preflight_m11(ex11)
     check_prerequisites(args.tiny)
     merged = build_f16(args)
     tokenize = tokenize_check(args.tiny)
-    return {
+    quantized = quantize(args.tiny, merged)
+    q8_bytes = q8_byte_check(ex, args.tiny)
+    request = eval_request(ex11, args.tiny)
+    raws = {"mlx": eval_mlx(args.tiny, request)}
+    sizes = {}
+    if not args.tiny:
+        weights = n_weights(outputs_dir() / FILES["f16"])
+        shas = {"f16": merged["f16_sha256"], **{k: v["sha256"] for k, v in
+                                                quantized["files"].items()}}  # fmt: skip
+        for kind in FILES:
+            raws[kind] = eval_gguf(kind, shas[kind], request)
+            sizes[kind] = {"bytes": (outputs_dir() / FILES[kind]).stat().st_size,
+                           "weights": weights}  # fmt: skip
+    result = compare(ex, ex5, ex11, raws, request, sizes)
+    models = result["models"]
+    ratio = None
+    if "q4_k_m" in models and models["f16"]["mmlu"]["value"] > 0:
+        ratio = round(models["q4_k_m"]["mmlu"]["value"] / models["f16"]["mmlu"]["value"], 4)
+    r = {
         "model": "tiny" if args.tiny else MODEL,
+        "adapters": [str(d) for d in adapter_dirs(args.tiny)],
+        "n_sentences": len(request["sentences"]), "mmlu_n": len(request["mmlu"]),
         "merge_max_diff": merged["merge_max_diff"],
         "merge_ok": merged["merge_max_diff"] <= MERGE_TOL,
-        "n_merged": merged["n_merged"], "tokenize": tokenize,
-        "peak_mem_gb": merged["peak_gb"],
+        "n_merged": merged["n_merged"], "n_tensors": merged["n_tensors"],
+        "tokenize": tokenize, "quantize": quantized, "q8_bytes": q8_bytes,
+        "q8_bytes_match": q8_bytes["match"],
+        **result,
+        "mmlu_q4_ratio": ratio,
+        "size_q4_gb": models.get("q4_k_m", {}).get("size_gb"),
+        "tokens_per_sec_q4": models.get("q4_k_m", {}).get("tokens_per_sec"),
+        "peak_mem_gb": round(max(merged["peak_gb"], raws["mlx"]["peak_gb"],
+                                 load_m07_train().process_peak_gb()), 2),
         "seconds": round(time.perf_counter() - start, 1),
         "tiny": args.tiny,
         "used_solutions": bool(os.environ.get("FTCOURSE_SOLUTIONS")),
         "exercises_sha256": exercises_sha256(),
+        "adapter_sha256": [_sha256(d / "adapters.safetensors") for d in adapter_dirs(args.tiny)],
     }  # fmt: skip
+    r["pass"] = pass_conditions(r)
+    r["model_card"] = str(write_card(r))
+    return r
+
+
+ROWS = [("in the format", "format_rate", "pct"), ("chrF", "chrf", "num"),
+        ("buzzword-free", "buzzword_free", "pct"), ("MMLU", "mmlu", "pct")]  # fmt: skip
+LABELS = {"mlx": "MLX", "f16": "F16", "q8_0": "Q8_0", "q4_k_m": "Q4_K_M"}
+
+
+def _fmt(x: float, kind: str) -> str:
+    return f"{100 * x:.1f}%" if kind == "pct" else f"{x:.1f}"
+
+
+def markdown(r: dict) -> str:
+    kinds = [k for k in LABELS if k in r["models"]]
+    lines = [
+        "# M14 report: your rewrite assistant as GGUF files", "",
+        f"Merged with your merge_lora: {r['n_merged']} weights changed, at most "
+        f"{r['merge_max_diff']:.4f} from mlx-lm's own merge. {r['n_sentences']} of M5's test "
+        f"sentences and {r['mmlu_n']} MMLU questions; each number is the mean, then its 95% "
+        "interval.", "",
+        "| | " + " | ".join(LABELS[k] for k in kinds) + " |",
+        "|---" * (len(kinds) + 1) + "|",
+    ]  # fmt: skip
+    size = ["size"] + [f"{r['models'][k]['size_gb']:.2f} GB" if "size_gb" in r["models"][k]
+                       else "–" for k in kinds]  # fmt: skip
+    bits = ["bits per weight"] + [f"{r['models'][k]['bits_per_weight']:.2f}" if "size_gb" in
+                                  r["models"][k] else "–" for k in kinds]  # fmt: skip
+    speed = ["tokens/s"] + [f"{r['models'][k]['tokens_per_sec']:.0f}" if r["models"][k][
+        "tokens_per_sec"] else "–" for k in kinds]  # fmt: skip
+    lines += ["| " + " | ".join(row) + " |" for row in (size, bits, speed)]
+    for label, key, kind in ROWS:
+        cells = [f"{_fmt(m['value'], kind)} ({_fmt(m['low'], kind)}–{_fmt(m['high'], kind)})"
+                 for m in (r["models"][k][key] for k in kinds)]  # fmt: skip
+        lines.append(f"| {label} | " + " | ".join(cells) + " |")
+    if r["diffs"]:
+        lines += ["", "Each smaller file minus F16 (the same questions, paired):", "",
+                  "| | Q8_0 − F16 | Q4_K_M − F16 |", "|---|---|---|"]  # fmt: skip
+        for label, key, kind in ROWS:
+            scale = 100 if kind == "pct" else 1
+            cells = [f"{scale * d['diff']:+.1f} ({scale * d['low']:+.1f} to "
+                     f"{scale * d['high']:+.1f})"
+                     for d in (r["diffs"][k][key] for k in ("q8_0", "q4_k_m"))]  # fmt: skip
+            lines.append(f"| {label} | " + " | ".join(cells) + " |")
+    p = r["pass"]
+    match = r["q8_bytes_match"]
+    bytes_said = ("not checked (tiny run)" if match is None
+                  else "the same as llama-quantize's" if match else "DIFFERENT")  # fmt: skip
+    failed = [k for k, v in p.items() if k != "passed" and not v]
+    lines += ["", f"Q4_K_M keeps {100 * (r['mmlu_q4_ratio'] or 0):.0f}% of F16's MMLU. "
+              f"Your Q8_0 bytes: {bytes_said}. Peak {r['peak_mem_gb']:.1f} GB.", "",
+              "Passed." if p["passed"] else "Not passed: " + ", ".join(failed) + "."]  # fmt: skip
+    return "\n".join(lines) + "\n"
 
 
 def main() -> int:
@@ -423,13 +782,16 @@ def main() -> int:
     if not m7.HAS_MLX:
         print("export.py uses MLX, which runs only on Apple-silicon Macs (run `uv sync` there).")
         return 1
-    stages = {"merge": lambda: merge_stage(args.tiny)}
+    stages = {
+        "merge": lambda: merge_stage(args.tiny),
+        "eval-mlx": lambda: eval_mlx_stage(args.tiny),
+    }
     try:
         if args.stage:
             stages[args.stage]()
             return 0
         s = run(args)
-    except (MissingStep, StageFailed, ExerciseError) as e:
+    except (MissingStep, StageFailed, ExerciseError, gguf_file.ServerFailed) as e:
         print(e)
         return 1
     except NotImplementedError as e:
@@ -439,7 +801,17 @@ def main() -> int:
         return m7.explain(e, model=MODEL, size="about 3 GB")
     out = outputs_dir()
     (out / "run.json").write_text(json.dumps(s, indent=2) + "\n")
-    print(json.dumps(s, indent=2))
+    (out / "report.md").write_text(markdown(s))
+    with (out / "runs.jsonl").open("a") as f:
+        keep = ("merge_max_diff", "q8_bytes_match", "mmlu_q4_ratio", "size_q4_gb", "peak_mem_gb",
+                "seconds", "tiny")  # fmt: skip
+        f.write(json.dumps({k: s[k] for k in keep} | {"pass": s["pass"]["passed"]}) + "\n")
+    print()
+    print(markdown(s))
+    print(
+        f"Saved {out / 'run.json'} and {out / 'MODEL_CARD.md'} in {s['seconds']:.0f}s. "
+        "Next: make check M=14"
+    )
     return 0
 
 

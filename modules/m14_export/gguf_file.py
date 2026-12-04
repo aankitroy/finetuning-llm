@@ -97,3 +97,103 @@ def llama_tokenize(gguf_path: Path, text: str) -> list[int]:
         input=text, capture_output=True, text=True, check=True,
     )  # fmt: skip
     return json.loads(out.stdout.strip().splitlines()[-1])
+
+
+class ServerFailed(Exception):
+    """llama-server didn't start, or stopped answering."""
+
+
+def _free_port() -> int:
+    import socket
+
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+class Server:
+    """One llama-server running one GGUF file, for as long as the `with` block lasts.
+
+        with Server("rewrite-q8_0.gguf", log=Path("server.log")) as srv:
+            srv.chat([{"role": "user", "content": "Hi"}], max_tokens=20)
+    """
+
+    def __init__(self, path: Path, log: Path, timeout: float = 300, context: int = 4096):
+        self.path, self.log, self.timeout, self.context = Path(path), Path(log), timeout, context
+        self.port = _free_port()
+        self.proc = None
+
+    def __enter__(self):
+        import time
+
+        self.log.parent.mkdir(parents=True, exist_ok=True)
+        cmd = ["llama-server", "-m", str(self.path), "--host", "127.0.0.1", "--port",
+               str(self.port), "-c", str(self.context), "-ngl", "99"]  # fmt: skip
+        with open(self.log, "w") as f:
+            self.proc = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT)
+        deadline = time.monotonic() + self.timeout
+        while time.monotonic() < deadline:
+            if self.proc.poll() is not None:
+                self._fail(f"llama-server stopped while loading {self.path.name}")
+            try:
+                if self._get("/health").get("status") == "ok":
+                    return self
+            except OSError:
+                pass  # not listening yet, or still loading (it answers 503 until ready)
+            time.sleep(0.5)
+        self._fail(f"llama-server didn't get ready within {self.timeout:.0f}s")
+
+    def __exit__(self, *exc):
+        self.stop()
+        return False
+
+    def stop(self) -> None:
+        if self.proc and self.proc.poll() is None:
+            self.proc.terminate()
+            try:
+                self.proc.wait(timeout=20)
+            except subprocess.TimeoutExpired:
+                self.proc.kill()
+                self.proc.wait()
+
+    def _fail(self, why: str):
+        self.stop()
+        tail = self.log.read_text(errors="replace").splitlines()[-15:] if self.log.exists() else []
+        raise ServerFailed(f"{why}. The last lines of its log ({self.log}):\n" + "\n".join(tail))
+
+    def _get(self, route: str) -> dict:
+        import urllib.request
+
+        with urllib.request.urlopen(f"http://127.0.0.1:{self.port}{route}", timeout=5) as r:
+            return json.loads(r.read())
+
+    def _post(self, route: str, body: dict) -> dict:
+        import urllib.request
+
+        req = urllib.request.Request(f"http://127.0.0.1:{self.port}{route}",
+                                     json.dumps(body).encode(),
+                                     {"Content-Type": "application/json"})  # fmt: skip
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                return json.loads(r.read())
+        except OSError as e:
+            if self.proc.poll() is not None:
+                self._fail(f"llama-server stopped while answering ({e})")
+            raise
+
+    def chat(self, messages: list[dict], max_tokens: int) -> dict:
+        """A greedy reply, through the chat template stored in the file."""
+        r = self._post("/v1/chat/completions", {"messages": messages, "temperature": 0,
+                                                "max_tokens": max_tokens})  # fmt: skip
+        choice = r["choices"][0]
+        return {"text": choice["message"]["content"], "stopped": choice["finish_reason"] == "stop",
+                "n_tokens": r["usage"]["completion_tokens"]}  # fmt: skip
+
+    def next_token_logprobs(self, prompt: str, n_probs: int) -> dict[str, float]:
+        """The log-probability of each of the n_probs likeliest next tokens, for a plain prompt."""
+        r = self._post("/completion", {"prompt": prompt, "n_predict": 1, "n_probs": n_probs,
+                                       "temperature": 0})  # fmt: skip
+        out = {}
+        for cand in r["completion_probabilities"][0]["top_logprobs"]:
+            out.setdefault(cand["token"], cand["logprob"])
+        return out
