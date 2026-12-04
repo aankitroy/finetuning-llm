@@ -158,6 +158,14 @@ class Server:
     def url(self) -> str:
         return f"http://127.0.0.1:{self.port}"
 
+    def start(self):
+        """Start it outside a `with` block (a notebook keeps it across cells); stop() ends it,
+        and so does Python exiting (a kernel restart)."""
+        import atexit
+
+        atexit.register(self.stop)
+        return self.__enter__()
+
     def __exit__(self, *exc):
         self.stop()
         return False

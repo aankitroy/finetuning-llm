@@ -313,3 +313,10 @@ def test_tiny_bench_end_to_end(outputs):
             assert m["low"] <= m["value"] <= m["high"], f"{key}: {m}"
     assert (outputs / "m15" / "report.md").exists()
     assert len((outputs / "m15" / "runs.jsonl").read_text().splitlines()) == 1
+
+
+def test_server_start_is_enter():
+    gguf_file = _load(REPO_ROOT / "modules" / "m14_export" / "gguf_file.py", "m14_gguf_file2")
+    assert gguf_file.Server.start is not None
+    s = gguf_file.Server("x.gguf", log="x.log")
+    s.stop()  # stopping a server that never started is fine
