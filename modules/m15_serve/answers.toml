@@ -4,7 +4,7 @@
 
 [q1]
 question = """You turn on streaming in chat.py. What changes for the person typing?
-  a) The whole reply arrives sooner, because the server sends smaller messages that travel faster over the network
+  a) The whole reply arrives sooner, because the server sends many small messages, which travel over the network faster than one big message does
   b) The first words appear after a few tens of milliseconds instead of when the reply is done; the whole reply takes about as long
   c) The model writes better rewrites, because it can look at each piece before writing the next one
   d) The reply uses fewer tokens, because the server stops sending once the person has read enough of it"""
@@ -17,14 +17,14 @@ answer = ""
 [q3]
 question = """With eight users at once, the server writes 3.3 times as many tokens per second, yet each person waits longer for their reply (p50 115 ms → 260 ms). Why?
   a) Each step of the model now writes a token for eight replies, so a step takes longer, and every reply needs as many steps as before
-  b) The server answers the eight users one after the other, so the eighth waits for the other seven to finish completely
+  b) The server answers the eight users strictly one after the other, so the eighth person waits for all seven replies before it to finish completely
   c) Eight users send longer sentences on average, so their replies are longer and take more tokens to write
   d) The prompt cache is switched off when more than one user is connected, so every prompt is read from the start"""
 answer = ""
 
 [q4]
 question = """Prompt caching made a request with a 816-token system prompt read only about 25 prompt tokens. When can the cache not help?
-  a) When the reply is longer than the prompt, because the cache only stores the tokens the model writes and has to throw away the rest
+  a) When the reply is longer than the prompt, because the cache only stores the tokens the model writes itself, and it has to throw away all the rest of them
   b) When temperature is above 0, because sampled replies can't be cached and the server switches caching off for the whole request
   c) When two users send the same system prompt at the same time, because only one of them can use a slot's cache
   d) When something early in the prompt changes from one request to the next, like a date at the very start: only the start that matches is reused"""
@@ -40,7 +40,7 @@ answer = ""
 
 [q6]
 question = """A shop wants its assistant to answer questions about this week's prices, from a catalogue that changes every week. Which approach fits best?
-  a) Fine-tune the model on the catalogue every week, so the prices are in its weights by the time customers ask about them
+  a) Fine-tune the model on the new catalogue every single week, so that the prices are in its weights by the time customers ask about them
   b) Retrieval: look up the catalogue entries that match the question and put them in the prompt, so the model answers from them
   c) A longer max_tokens, so the model has room to think through the prices it remembers from its training data
   d) More examples in the system prompt, each showing a question about prices and the right answer for this week"""
