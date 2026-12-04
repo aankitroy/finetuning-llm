@@ -1,0 +1,61 @@
+# The M14 video: narration (spoken by Kokoro, shown as captions) and which drawing goes with it.
+# After editing a narration, run: make narration M=14
+# Written for the voice: "G G U F", "M L X", "M M L U", "C P P", "F sixteen", "Q eight zero" and
+# "Q four K M" spelled out, "export dot py", numbers in words.
+
+title = "M14 · Merge, quantize & export"
+
+[[scene]]
+id = "s01"
+visual = "one_file"
+narration = "Your rewrite assistant is three things: Qwen two point five, one point five B, your M10 adapter and your M12 adapter. It only runs inside this course's Python, with M L X. In M14 it becomes one file: a G G U F file, that llama C P P can run, and the tools built on it, like Ollama and L M Studio. You'll write what goes into that file yourself, and check it against llama C P P's own tools."
+
+[[scene]]
+id = "s02"
+visual = "merge"
+narration = "First, merging. A LoRA adapter adds scale times A times B to what a layer computes. Both parts are linear, so the change can be added into the weight once, ahead of time. For a linear layer, A times B comes out the wrong way round, so it is turned around first. The token embedding is a lookup table, and its A times B already has the table's shape: no turning around. Your merge landed within zero point zero zero two of M L X's own."
+
+[[scene]]
+id = "s03"
+visual = "merged_vs_separate"
+narration = "After merging, the layer is an ordinary layer again. No A, no B, no extra work per token, and any program can run it. What you give up is the adapter as a separate piece. You can't switch it off, swap in another one, or serve several adapters on one base model without a whole copy of the model for each. For one product, merging is simpler. Your M10 and M12 adapters go in one after the other: M12's was trained on top of M10's."
+
+[[scene]]
+id = "s04"
+visual = "gguf_inside"
+narration = "What's inside a G G U F file? First a header: the letters G G U F, a version, and how much follows. Then settings, as keys and values: the architecture, its shape, the vocabulary, the chat template. Then a table of tensors, each with its name, its shape, its number type, and where its data starts. Then the data itself, three hundred and thirty eight tensors, about three gigabytes. One file holds everything a program needs."
+
+[[scene]]
+id = "s05"
+visual = "names_settings"
+narration = "llama C P P has its own names. It calls each layer a block. Model dot layers, three, self attention, q projection, becomes blk three, attn q. The feed forward parts become f f n gate, up and down; the embedding becomes token embd. Your exercise renames all three hundred and thirty eight. And llama C P P can't read config dot json, so eight of its numbers go into the file as settings: twenty eight blocks, one thousand five hundred and thirty six numbers per token, twelve heads, and the rest."
+
+[[scene]]
+id = "s06"
+visual = "vocab"
+narration = "Then the vocabulary: one hundred and fifty one thousand, six hundred and sixty five tokens, and the merge rules that build them. The embedding has two hundred and seventy one more rows than that, so the gaps are padding, marked unused. Every token gets a type. I M end must be a control token: llama C P P stops there and doesn't print it. Tokens that look like it are control too. The test: five texts, split by llama C P P and by Hugging Face. Identical, every token."
+
+[[scene]]
+id = "s07"
+visual = "q8_0"
+narration = "Now quantization: fewer bits per weight. Q eight zero takes thirty two weights at a time. The scale is the largest one, divided by one hundred and twenty seven. Each weight becomes a whole number from minus one hundred and twenty seven to one hundred and twenty seven, rounded with halves away from zero, as C does. Two bytes of scale, thirty two bytes of numbers: thirty four bytes, eight and a half bits per weight. Your bytes must equal llama C P P's. They do."
+
+[[scene]]
+id = "s08"
+visual = "kquants"
+narration = "K quants go further. They group two hundred and fifty six weights, give each small block its own scale, and store those scales in only six bits. Q four K M is mostly four and a half bits per weight, with the embedding and some layers kept at six bits, where squeezing hurts most. You don't write it: llama quantize does. The sizes: three point one gigabytes in F sixteen, one point six five in Q eight zero, under one gigabyte in Q four K M."
+
+[[scene]]
+id = "s09"
+visual = "quality"
+narration = "What does smaller cost? Each file answered M5's fifty test sentences and two hundred and eighty five M M L U questions in llama server. Every file kept the Plain format every time, and chrF stayed the same. Q eight zero lost nothing on M M L U. Q four K M lost three and a half points, and the paired interval leaves out zero: a real, small loss, for a third of the size and nearly twice the speed. It keeps ninety four percent of F sixteen's M M L U."
+
+[[scene]]
+id = "s10"
+visual = "licence"
+narration = "Before you share a model, read its licence. Qwen two point five, one point five B is Apache two point zero. You may use it, change it and share it, also commercially. In return, the licence and its notices go with it, and you say what you changed. Not every model is like this, so check every time. Export dot py writes a model card: the base model and its licence, what was trained on what, how it was tested, and what it's not for."
+
+[[scene]]
+id = "s11"
+visual = "your_turn"
+narration = "Your turn. Six exercises: the merge, the names, the settings, the vocabulary, Q eight zero, and bits per weight. Six questions. Then export dot py: about four minutes, with llama C P P from Homebrew. The checkpoint wants your merge to match M L X's, llama C P P to read your file the way Hugging Face does, your Q eight zero bytes to match, every file in the format, and Q four K M to keep ninety percent of what F sixteen knows. In M15, you serve it."
