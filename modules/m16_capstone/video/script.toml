@@ -1,0 +1,61 @@
+# The M16 video: narration (spoken by Kokoro, shown as captions) and which drawing goes with it.
+# After editing a narration, run: make narration M=16
+# Written for the voice: "J S O N", "G G U F", "Q four K M", "Q eight zero", "M L X", "capstone dot
+# py", "null" said as a word, numbers in words.
+
+title = "M16 · Capstone: a domain specialist end to end"
+
+[[scene]]
+id = "s01"
+visual = "capstone_loop"
+narration = "Fifteen modules built one model. The capstone is the whole loop once more, on a task you haven't seen. Check the data. Train. Score honestly, part by part. When a part fails, change the data and train again. Then export and serve. You hand in a dataset card, the training config, a report against the base model, the G G U F file, and a write-up in your own words."
+
+[[scene]]
+id = "s02"
+visual = "note_to_record"
+narration = "The task: messy expense notes in, one J S O N record out. The vendor, the date, the amount, the currency, a category, and how it was paid. The schema says what every record must look like: which fields, which types, which values are allowed, and which may be null, missing from the note. Bucks, the dollar sign and U S D are all the same currency."
+
+[[scene]]
+id = "s03"
+visual = "check_and_card"
+narration = "Before training, check the data. Your check record exercise finds a bool where a number should be, a date that doesn't exist, a value that isn't allowed. Your leakage exercise checks that no test note is in a training file, even with different spaces or capitals. A quarter of the test notes come from vendors the model never trains on. Capstone dot py writes it all into the dataset card."
+
+[[scene]]
+id = "s04"
+visual = "base_model"
+narration = "First, the base model, told the schema, with no training. It gets the amount right nearly every time, but it invents categories, guesses how a note was paid, and writes dates its own way. Every field right on only about a quarter of the two hundred test notes. That's the number to beat."
+
+[[scene]]
+id = "s05"
+visual = "one_spelling"
+narration = "The same record can be written many ways: keys in another order, other spaces. All are right, but training compares tokens, so every spelling but one would count as wrong. So you train on one canonical spelling: your target exercise. Then two LoRA runs on the same model with the same settings, nine hundred notes each, about three minutes each."
+
+[[scene]]
+id = "s06"
+visual = "headline"
+narration = "Both runs beat the base model. Run one, whose training notes all had a date, gets forty four percent of the test notes right. Run two, where about one note in five had no date, gets ninety. The intervals don't overlap. But a headline number says only that run one is behind, not why."
+
+[[scene]]
+id = "s07"
+visual = "by_slice"
+narration = "So score by slice. Half the test notes have a date and half don't. On dated notes, run one gets eighty eight percent. On undated notes: zero. Every note it trained on had a date, so null was never an answer it could give. It invents a date every time, and on those notes it's worse than the base model. One gap, one cause, found by a slice."
+
+[[scene]]
+id = "s08"
+visual = "fix_the_data"
+narration = "The fix is in the data, not the settings. Run two trains on the same vendors, the same number of notes, the same steps. The only change: about one note in five has no date, and its record says null. On undated notes it goes from zero to eighty eight percent. A model learns only what its data shows."
+
+[[scene]]
+id = "s09"
+visual = "quantize"
+narration = "Then export run two with your M fourteen code, quantized two ways, and serve each one. Q four K M is under a gigabyte, but it gave the same record as M L X for only eighty four percent of the notes. A fine tune changes the weights a little, and Q four's rounding undid some of it. Q eight zero agreed ninety eight percent of the time, so that's the file capstone dot py ships. Measure what quantizing costs on your own task."
+
+[[scene]]
+id = "s10"
+visual = "forced"
+narration = "The server can guarantee the shape. With constrained decoding, a grammar built from the schema decides which tokens may come next, so the model can only write a valid record. Served that way, one hundred percent of the replies were valid. But a grammar doesn't know what the note says. The shape is guaranteed; the values still need the training."
+
+[[scene]]
+id = "s11"
+visual = "writeup"
+narration = "Last, the write-up: what you built, the data, what worked, what didn't, and what you'd do next, in your own words. Then take a task of your own through the same capstone dot py: a support bot, a code helper, your own writing style. A task folder, your data, and a way to score it. Check with make check, M equals sixteen."
