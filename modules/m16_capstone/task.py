@@ -20,6 +20,10 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+# A date in the grammar: a real month (01 to 12) and a day from 01 to 31. (A grammar can't know
+# that February has no 30th: check_record still checks that.)
+DATE_PATTERN = "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+
 
 class TaskError(Exception):
     """Something is wrong with a task folder. The message names the file."""
@@ -37,6 +41,7 @@ class Task:
     scorer: str
     ship: str
     slice_key: str | None = None
+    slice_scores: list[str] = field(default_factory=lambda: ["exact"])
     entity: str | None = None
     schema: dict | None = None
     score_fn: Callable | None = None
@@ -104,6 +109,7 @@ def load_task(folder) -> Task:
         name=cfg["name"], folder=folder, system=cfg["system"], base=cfg["base"], runs=runs,
         valid=_file(folder, cfg["valid"], "valid"), test=_file(folder, cfg["test"], "test"),
         scorer=cfg["scorer"], ship=ship, slice_key=cfg.get("slice_key"),
+        slice_scores=cfg.get("slice_scores", ["exact"]),
         entity=cfg.get("entity"), schema=schema, score_fn=score_fn, card=cfg.get("card", {}),
     )  # fmt: skip
 
@@ -216,6 +222,23 @@ def card_markdown(task: Task, check: dict) -> str:
     limits = task.card.get("limits", "not given (add [card] limits to task.toml)")
     out += ["## Limits", "", limits, ""]
     return "\n".join(out)
+
+
+def json_schema(schema: dict) -> dict:
+    """The task's schema as a JSON Schema, which llama-server turns into a grammar: every reply
+    it writes then has exactly these keys, of these types (see lesson section 7)."""
+    props = {}
+    for f in schema["fields"]:
+        if f["type"] == "enum":
+            p = {"enum": list(f["values"]) + ([None] if f["nullable"] else [])}
+        else:
+            kind = {"string": "string", "number": "number", "date": "string"}[f["type"]]
+            p = {"type": [kind, "null"] if f["nullable"] else kind}
+            if f["type"] == "date":
+                p["pattern"] = DATE_PATTERN
+        props[f["name"]] = p
+    return {"type": "object", "properties": props, "required": list(props),
+            "additionalProperties": False}  # fmt: skip
 
 
 def score_replies(ex, task: Task, replies: list, test_rows: list[dict]) -> dict:

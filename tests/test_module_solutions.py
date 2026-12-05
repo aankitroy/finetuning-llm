@@ -56,6 +56,7 @@ MODULES = [
     ("m13_grpo", [["train.py", "--tiny", "--beta", "0"], ["train.py", "--tiny"]]),
     ("m14_export", [["export.py", "--tiny"]]),
     ("m15_serve", [["bench.py", "--tiny"]]),
+    ("m16_capstone", [["capstone.py", "--tiny"]]),
 ]
 
 
@@ -70,6 +71,7 @@ def test_checkpoint_passes_with_solutions(slug, train, tmp_path):
         "m12_preference_tuning",
         "m13_grpo",
         "m14_export",
+        "m16_capstone",
     ):  # MLX only: Apple-silicon Macs with a usable GPU
         mx = pytest.importorskip("mlx.core")
         if not mx.metal.is_available():

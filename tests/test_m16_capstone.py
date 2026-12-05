@@ -68,7 +68,7 @@ def test_train_and_score_tiny(env):
     info = capstone.train_run(t, "run1", tiny=True)
     out = capstone.outputs_dir("expenses")
     assert (out / "run1" / "adapter" / "adapters.safetensors").exists()
-    assert info["data"] == "narrow.jsonl" and info["steps"] == 4 and info["tiny"]
+    assert info["data"] == "dated.jsonl" and info["steps"] == 4 and info["tiny"]
     assert info["lora"]["rank"] == 8 and info["lora"]["lr"] == 1e-4
     capstone.train_run(t, "run2", tiny=True)
     replies = {w: capstone.model_replies(t, w, tiny=True) for w in ("base", "run1", "run2")}
@@ -93,10 +93,104 @@ def test_second_run_reuses_and_changed_data_retrains(env, tmp_path):
     assert calls == []
     folder = tmp_path / "expenses"
     shutil.copytree(GUIDED, folder)
-    with (folder / "narrow.jsonl").open("a") as f:
-        f.write((GUIDED / "narrow.jsonl").read_text().splitlines()[0] + "\n")
+    with (folder / "dated.jsonl").open("a") as f:
+        f.write((GUIDED / "dated.jsonl").read_text().splitlines()[0] + "\n")
     changed = tasks.load_task(folder)
     capstone.train_run(changed, "run1", tiny=True, launch=fake)
     capstone.train_run(changed, "run2", tiny=True, launch=fake)
     capstone.model_replies(changed, "base", tiny=True, launch=fake)
     assert calls == [("train", ["--run", "run1"])]
+
+
+BYO = ROOT / "tests" / "data" / "m16_byo"
+
+
+def test_agree_uses_the_rows_gold_for_your_own_scorer():
+    t = tasks.load_task(BYO)
+    assert capstone.agree(None, t, "APPLE", "APPLE ", "APPLE")
+    assert not capstone.agree(None, t, "APPLE", "nope", "APPLE")
+
+
+def test_worse_than_base_names_the_slice():
+    t = tasks.load_task(GUIDED)
+    by = lambda seen, unseen: {"exact": {"all": 0.9, "seen": seen, "unseen": unseen}}  # noqa: E731
+    result = {"models": {"base": {"slices": by(0.9, 0.93)}, "run1": {"slices": by(1.0, 0.89)},
+                         "run2": {"slices": by(1.0, 0.99)}}}  # fmt: skip
+    lines = capstone.worse_than_base(t, result)
+    assert lines == ["run1 is worse than the base model on exact for the unseen slice: "
+                     "89% vs 93%."]  # fmt: skip
+    result["models"]["run1"]["slices"] = by(1.0, 0.92)
+    assert capstone.worse_than_base(t, result) == []
+
+
+def test_tiny_end_to_end(env, capsys):
+    _mlx()
+    assert capstone.main(["--tiny"]) == 0
+    out = capstone.outputs_dir("expenses")
+    for name in ("run.json", "report.md", "dataset_card.md", "writeup.md", "run1/config.json",
+                 "run2/config.json", "export.json", "expenses-f16.gguf"):  # fmt: skip
+        assert (out / name).exists(), name
+    run = json.loads((out / "run.json").read_text())
+    assert set(run["quants"]) == {"f16"} and run["export"]["file"] == "expenses-f16.gguf"
+    assert run["tiny"] and run["ship"] == "run2" and run["n_test"] == 6
+    assert run["serve"]["forced"]["valid"] == 1.0
+    assert set(run["compare"]["differences"]) == {"run1 - base", "run2 - base", "run2 - run1"}
+    report = (out / "report.md").read_text()
+    assert "## By slice (slice)" in report and "| run2 |" in report and "NO: a real run" in report
+    assert "make check M=16" in capsys.readouterr().out
+    assert capstone.servers_left() == []
+
+
+def test_existing_writeup_is_kept(env):
+    _mlx()
+    out = capstone.outputs_dir("expenses")
+    (out / "writeup.md").write_text("mine")
+    assert capstone.main(["--tiny"]) == 0
+    assert (out / "writeup.md").read_text() == "mine"
+
+
+def test_failure_while_serving_writes_no_run(env, monkeypatch):
+    _mlx()
+    out = capstone.outputs_dir("expenses")
+    (out / "run.json").unlink(missing_ok=True)
+    real = capstone.serve_stage
+
+    def broken(*a, **k):
+        def boom():
+            raise KeyboardInterrupt
+
+        return real(*a, **k, after_plain=boom)
+
+    monkeypatch.setattr(capstone, "serve_stage", broken)
+    with pytest.raises(KeyboardInterrupt):
+        capstone.main(["--tiny"])
+    assert not (out / "run.json").exists()
+    assert capstone.servers_left() == []
+
+
+def test_byo_tiny_run(env, capsys):
+    _mlx()
+    assert capstone.main(["--tiny", "--task", str(BYO)]) == 0
+    out = capstone.outputs_dir("m16_byo")
+    assert (out / "run.json").exists() and (out / "report.md").exists()
+    printed = capsys.readouterr().out
+    assert "isn't graded by make check" in printed
+    assert "n/a  served with the schema forced" in printed
+    assert not (capstone.outputs_dir("expenses") / "m16_byo").exists()
+
+
+def test_unknown_ship_is_a_plain_message(env, capsys):
+    assert capstone.main(["--tiny", "--ship", "run9"]) == 1
+    assert "run9" in capsys.readouterr().out
+
+
+def test_ship_the_smallest_file_that_agrees():
+    def served(agreement, valid=1.0):
+        return {"agreement": agreement, "forced": {"valid": valid, "exact": 0.9}}
+
+    assert capstone.choose_file({"q4_k_m": served(0.84), "q8_0": served(0.95)}) == "q8_0"
+    assert capstone.choose_file({"q4_k_m": served(0.93), "q8_0": served(0.95)}) == "q4_k_m"
+    assert capstone.choose_file({"q4_k_m": served(0.95, 0.99), "q8_0": served(0.95)}) == "q8_0"
+    assert capstone.choose_file({"q4_k_m": served(0.5), "q8_0": served(0.6)}) == "q8_0"
+    no_schema = {"agreement": 0.95, "forced": None}
+    assert capstone.choose_file({"q4_k_m": no_schema, "q8_0": no_schema}) == "q4_k_m"

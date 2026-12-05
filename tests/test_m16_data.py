@@ -1,4 +1,4 @@
-"""M16's data: made by make_data.py, reproducible, and split so the unseen slice is honest."""
+"""M16's data: made by make_data.py, reproducible, and split so the undated slice is honest."""
 
 import importlib.util
 import json
@@ -30,28 +30,36 @@ def test_data_is_reproducible(tmp_path):
         assert (tmp_path / f.name).read_bytes() == f.read_bytes(), f.name
 
 
-def test_wide_contains_narrow_vendors():
+def test_run1_notes_all_have_a_date_and_run2_some_dont():
+    assert all(r["gold"]["date"] is not None for r in rows("dated"))
+    undated = sum(r["gold"]["date"] is None for r in rows("mixed"))
+    assert 150 <= undated <= 250
+
+
+def test_the_two_runs_have_the_same_vendors():
     md = make_data()
-    for cat, names in md.NARROW.items():
-        assert set(names) <= set(md.WIDE[cat])
-    assert vendors("narrow") <= vendors("wide") | set().union(*md.NARROW.values())
+    allowed = set().union(*md.VENDORS.values())
+    assert vendors("dated") <= allowed and vendors("mixed") <= allowed
 
 
-def test_unseen_vendors_in_no_training_file():
-    unseen = {r["gold"]["vendor"] for r in rows("test") if r["slice"] == "unseen"}
-    assert unseen
-    assert not unseen & (vendors("narrow") | vendors("wide") | vendors("valid"))
-    seen = {r["gold"]["vendor"] for r in rows("test") if r["slice"] == "seen"}
-    assert seen <= vendors("narrow") | set().union(*make_data().NARROW.values())
+def test_test_slices_are_by_date():
+    test = rows("test")
+    assert sum(r["slice"] == "undated" for r in test) == 100
+    assert all((r["gold"]["date"] is None) == (r["slice"] == "undated") for r in test)
+
+
+def test_some_test_vendors_are_in_no_training_file():
+    unseen = vendors("test") - (vendors("dated") | vendors("mixed") | vendors("valid"))
+    assert set().union(*make_data().UNSEEN.values()) >= unseen
+    assert sum(r["gold"]["vendor"] in unseen for r in rows("test")) == 50
 
 
 def test_sizes():
-    assert [len(rows(n)) for n in ("narrow", "wide", "valid", "test")] == [900, 900, 50, 200]
-    assert sum(r["slice"] == "unseen" for r in rows("test")) == 100
+    assert [len(rows(n)) for n in ("dated", "mixed", "valid", "test")] == [900, 900, 50, 200]
 
 
 def test_no_test_text_in_training():
     norm = make_data().normalise
     test = {norm(r["text"]) for r in rows("test")}
-    for n in ("narrow", "wide", "valid"):
+    for n in ("dated", "mixed", "valid"):
         assert not test & {norm(r["text"]) for r in rows(n)}

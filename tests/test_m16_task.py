@@ -42,6 +42,7 @@ def test_guided_task_loads():
     assert t.name == "expenses"
     assert list(t.runs) == ["run1", "run2"]
     assert t.ship == "run2" and t.slice_key == "slice" and t.entity == "vendor"
+    assert t.slice_scores == ["exact", "date"]
     assert [f["name"] for f in t.schema["fields"]][0] == "vendor"
     assert t.score_fn is None
 
@@ -51,33 +52,34 @@ def test_guided_data_checks_clean(ex):
     assert check["ok"], check["problems"]
     assert check["leakage"]["run1"]["exact"] == 0
     test_rows = task.rows(GUIDED / "test.jsonl")
-    seen = {r["gold"]["vendor"] for r in test_rows if r["slice"] == "seen"}
-    share = len(seen) / len({r["gold"]["vendor"] for r in test_rows})
+    test_v = {r["gold"]["vendor"] for r in test_rows}
+    train_v = {r["gold"]["vendor"] for r in task.rows(GUIDED / "dated.jsonl")}
+    share = len(test_v & train_v) / len(test_v)
+    assert 0 < share < 1
     assert check["leakage"]["run1"]["vendor_overlap"] == pytest.approx(share)
-    assert check["leakage"]["run2"]["vendor_overlap"] == pytest.approx(share)
 
 
 def test_bad_gold_is_named_with_file_and_line(ex, tmp_path):
     folder = copy(GUIDED, tmp_path)
-    lines = (folder / "narrow.jsonl").read_text().splitlines()
+    lines = (folder / "dated.jsonl").read_text().splitlines()
     row = json.loads(lines[6])
     row["gold"]["date"] = "2026-02-30"
     lines[6] = json.dumps(row)
-    (folder / "narrow.jsonl").write_text("\n".join(lines) + "\n")
+    (folder / "dated.jsonl").write_text("\n".join(lines) + "\n")
     check = task.check_data(ex, task.load_task(folder))
     assert not check["ok"]
-    assert any("narrow.jsonl:7" in p and "date" in p for p in check["problems"])
+    assert any("dated.jsonl:7" in p and "date" in p for p in check["problems"])
 
 
 def test_test_text_in_training_is_a_problem(ex, tmp_path):
     folder = copy(GUIDED, tmp_path)
     leaked = (folder / "test.jsonl").read_text().splitlines()[0]
-    with (folder / "wide.jsonl").open("a") as f:
+    with (folder / "mixed.jsonl").open("a") as f:
         f.write(leaked + "\n")
     check = task.check_data(ex, task.load_task(folder))
     assert not check["ok"]
     assert check["leakage"]["run2"]["exact"] == 1
-    assert any("wide.jsonl" in p and "test" in p for p in check["problems"])
+    assert any("mixed.jsonl" in p and "test" in p for p in check["problems"])
 
 
 def test_broken_json_line_is_named(tmp_path):
@@ -157,8 +159,8 @@ def test_garbage_replies_score_zero_never_raise(ex, reply):
 def test_card(ex):
     t = task.load_task(GUIDED)
     card = task.card_markdown(t, task.check_data(ex, t))
-    for want in ("# Dataset card: expenses", "narrow.jsonl", "900", "test.jsonl", "200",
-                 "currency", "JPY", "unseen", "100", "Leakage", "make_data.py", "MIT",
+    for want in ("# Dataset card: expenses", "dated.jsonl", "900", "test.jsonl", "200",
+                 "currency", "JPY", "undated", "100", "Leakage", "make_data.py", "MIT",
                  "one expense per note"):  # fmt: skip
         assert want in card, want
 
@@ -168,3 +170,20 @@ def test_card_byo(ex):
     card = task.card_markdown(t, task.check_data(ex, t))
     assert "# Dataset card: m16_byo" in card and "train.jsonl" in card
     assert "not given" in card  # no [card] source in its task.toml
+
+
+def test_json_schema():
+    s = task.json_schema(task.load_task(GUIDED).schema)
+    assert s["required"] == ["vendor", "date", "amount", "currency", "category", "paid_with"]
+    assert s["additionalProperties"] is False
+    assert s["properties"]["date"] == {"type": ["string", "null"], "pattern": task.DATE_PATTERN}
+    import re
+
+    assert re.match(task.DATE_PATTERN, "2026-12-31") and re.match(task.DATE_PATTERN, "2026-02-09")
+    assert not re.match(task.DATE_PATTERN, "1765-28-20") and not re.match(
+        task.DATE_PATTERN, "2026-00-10"
+    )
+    assert not re.match(task.DATE_PATTERN, "2026-01-32")
+    assert s["properties"]["amount"] == {"type": "number"}
+    assert s["properties"]["paid_with"]["enum"][-1] is None
+    assert None not in s["properties"]["currency"]["enum"]

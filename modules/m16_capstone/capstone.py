@@ -12,13 +12,14 @@ In order:
              your M10 assistant_mask and pack, your M16 target), each in its own process
   4. score   the base model and every run on the test notes: your parse_record, check_record,
              field_matches and by_slice, with your M11 bootstrap intervals
-  5. export  the shipped run merged and written as a GGUF file with your M14 code, then Q4_K_M
-  6. serve   that file in llama-server, asked through your M15 code: plain, then with the JSON
-             schema forced
+  5. export  the shipped run merged and written as a GGUF file with your M14 code, then
+             llama-quantize to Q4_K_M and Q8_0
+  6. serve   each file in llama-server, asked through your M15 code: plain, then with the JSON
+             schema forced; the smallest file that gives the same records as MLX is shipped
   7. report  report.md and run.json, and writeup.md for you to fill in
 
-Each step is reused next time when nothing it depends on changed, so a second run takes
-seconds. About 10 minutes the first time on the reference Mac; peak memory about 10 GB.
+Each step is reused next time when nothing it depends on changed, so a second run is quicker
+(serving still runs). On the reference Mac: about 11 minutes the first time, about 11 GB.
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ import importlib.util
 import json
 import os
 import random
+import shutil
 import subprocess
 import sys
 import time
@@ -58,6 +60,10 @@ LORA = {"rank": 8, "alpha": 16.0, "layers": 16, "lr": 1e-4, "steps": 200, "rows_
 MAX_NEW = 120  # tokens a reply may have: a record is about 50
 CACHE_LIMIT_GB = 2
 TINY = {"steps": 4, "train": 24, "test": 6, "max_new": 8}
+SERVE = {"context": 4096, "parallel": 4}  # 4 slots of 1024 tokens: a note and its reply fit
+AGREE_MIN = 0.90  # the shipped file and MLX give the same record at least this often
+QUANTS = {"q4_k_m": "Q4_K_M", "q8_0": "Q8_0"}  # smallest first: ship the first that agrees
+FORCED_MIN = 1.0  # with the schema forced, every reply must be a valid record
 
 
 class MissingStep(Exception):
@@ -412,6 +418,411 @@ def compare(ex11, task, scores: dict) -> dict:
     return {"models": models, "differences": diffs}
 
 
+# --- 5: export, with your M14 code ---
+
+
+def load_m14_export():
+    return _load(M14_DIR / "export.py", "m14_export")
+
+
+def gguf_name(task, kind: str) -> str:
+    return f"{task.name}-{kind}.gguf"
+
+
+def export_key(task, tiny: bool) -> str:
+    parts = [train_key(task, task.ship, tiny), exercises_sha256(M14_DIR), task.base, str(tiny)]
+    return _sha("\0".join(parts).encode())
+
+
+def source_files(task, tiny: bool) -> Path:
+    """The base model's config.json and tokenizer files."""
+    if tiny:
+        return load_m07_train().tiny_mlx_dir()
+    from huggingface_hub import snapshot_download
+
+    return Path(snapshot_download(task.base, allow_patterns=["*.json", "merges.txt", "vocab.json"]))
+
+
+def export_stage(task, tiny: bool) -> None:
+    """The shipped run merged into the base weights with your M14 merge_lora, written with your
+    M14 exercises, then llama-quantize to Q4_K_M and Q8_0 (a tiny run stops at the F16 file)."""
+    import gguf_file
+    import mlx.core as mx
+    from mlx.utils import tree_flatten
+    from mlx_lm import load
+
+    m7, export = load_m07_train(), load_m14_export()
+    ex14 = load_exercise(M14_DIR)
+    mx.set_cache_limit(CACHE_LIMIT_GB * 1024**3)
+    start = time.perf_counter()
+    out = outputs_dir(task.name)
+    model, _ = load(model_path(task, tiny))
+    weights = dict(tree_flatten(model.parameters()))
+    del model
+    print(f"export: adding {task.ship}'s adapter with your M14 merge_lora", flush=True)
+    changed = export.merge_into(ex14, weights, out / task.ship / "adapter")
+    mx.eval(weights)
+    src = source_files(task, tiny)
+    config = json.loads((src / "config.json").read_text())
+    vocab = None
+    if not tiny:  # the tiny model's tokenizer isn't the kind llama.cpp reads
+        vocab = ex14.build_vocab(json.loads((src / "tokenizer.json").read_text()),
+                                 int(weights["model.embed_tokens.weight"].shape[0]))  # fmt: skip
+    template = json.loads((src / "tokenizer_config.json").read_text()).get("chat_template")
+    f16 = out / gguf_name(task, "f16")
+    print(f"export: writing {f16.name} with your M14 exercises", flush=True)
+    gguf_file.write_gguf(f16, export.to_gguf_tensors(ex14, weights), ex14.gguf_settings(config),
+                         vocab, template, task.name)  # fmt: skip
+    del weights
+    files = {"f16": f16}
+    if not tiny:
+        files = {kind: out / gguf_name(task, kind) for kind in QUANTS}
+        for kind, path in files.items():
+            print(f"export: llama-quantize to {QUANTS[kind]} -> {path.name}", flush=True)
+            done = subprocess.run(["llama-quantize", str(f16), str(path), QUANTS[kind]],
+                                  capture_output=True, text=True)  # fmt: skip
+            if done.returncode != 0:
+                tail = "\n".join((done.stdout + done.stderr).splitlines()[-10:])
+                raise SystemExit(f"llama-quantize failed:\n{tail}")
+        f16.unlink()
+    save_json(out / "export.json", {
+        "key": export_key(task, tiny), "run": task.ship,
+        "files": {kind: {"file": p.name, "bytes": p.stat().st_size, "sha256": _sha(p.read_bytes())}
+                  for kind, p in files.items()},
+        "n_merged": len(changed), "quantized": not tiny,
+        "seconds": round(time.perf_counter() - start, 1),
+        "peak_gb": round(m7.process_peak_gb(), 2),
+    })  # fmt: skip
+
+
+def export_file(task, tiny: bool, launch=run_child) -> dict:
+    out = outputs_dir(task.name)
+    info = load_json(out / "export.json")
+    files = (info or {}).get("files") or {}
+    if (info and info.get("key") == export_key(task, tiny) and files
+            and all((out / f["file"]).exists() for f in files.values())):  # fmt: skip
+        print("export: reusing the files made last time (nothing they depend on changed)")
+        return info
+    launch("export", task, tiny)
+    return load_json(out / "export.json")
+
+
+# --- 6: serve, with your M15 code ---
+
+
+def make_server(task, file: str, tiny: bool, reply: str):
+    import fake_server
+    import gguf_file
+
+    if tiny:
+        return fake_server.FakeServer(reply=reply)
+    out = outputs_dir(task.name)
+    return gguf_file.Server(out / file, log=out / "llama-server.log",
+                            context=SERVE["context"], parallel=SERVE["parallel"])  # fmt: skip
+
+
+def servers_left() -> list[int]:
+    """llama-server processes this run started and didn't stop (there should be none)."""
+    if not shutil.which("pgrep"):
+        return []
+    found = subprocess.run(["pgrep", "-P", str(os.getpid()), "llama-server"],
+                           capture_output=True, text=True).stdout  # fmt: skip
+    return [int(x) for x in found.split()]
+
+
+def ask_all(ex15, url: str, bodies: list[dict]) -> tuple[list[str], list[float]]:
+    """Every request, four at a time (the server's slots), with your with_retries."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    import client
+
+    def one(body):
+        start = time.perf_counter()
+        r = ex15.with_retries(lambda: client.post_json(url, "/v1/chat/completions", body))
+        return r["choices"][0]["message"]["content"], 1000 * (time.perf_counter() - start)
+
+    with ThreadPoolExecutor(SERVE["parallel"]) as pool:
+        done = list(pool.map(one, bodies))
+    return [d[0] for d in done], [d[1] for d in done]
+
+
+def agree(ex, task, a: str, b: str, gold) -> bool:
+    """The same answer from the served file and from MLX: the same record (json_fields), or
+    the same score against the row's gold, within 0.05 (your own scorer)."""
+    if task.schema:
+        return ex.parse_record(a) == ex.parse_record(b)
+    return abs(float(task.score_fn(a, gold)) - float(task.score_fn(b, gold))) <= 0.05
+
+
+def serve_stage(ex, ex15, task, file: str, mlx_replies: list[str], tiny: bool,
+                after_plain=None) -> dict:  # fmt: skip
+    """One file in llama-server: each test note plain, then (json_fields) with the schema forced."""
+    data = test_rows(task, tiny)
+    fake = reply_text(ex, task, data[0]["gold"]) if tiny else ""
+    bodies = [ex15.chat_request(chat(task, r["text"]), MAX_NEW) for r in data]
+    print(f"serve: {file} in {'a fake server' if tiny else 'llama-server'}", flush=True)
+    with make_server(task, file, tiny, fake) as server:
+        plain, ms = ask_all(ex15, server.url, bodies)
+        if after_plain:
+            after_plain()
+        forced = None
+        if task.schema:
+            fmt = {
+                "type": "json_schema",
+                "json_schema": {"name": task.name, "schema": tasks.json_schema(task.schema)},
+            }
+            forced, _ = ask_all(ex15, server.url, [{**b, "response_format": fmt} for b in bodies])
+    s_plain = tasks.score_replies(ex, task, plain, data)
+    out = {"file": file, "n": len(data), "exact_plain": round(s_plain["exact_rate"], 4),
+           "valid_plain": s_plain["valid_rate"],
+           "agreement": round(sum(agree(ex, task, a, b, r["gold"]) for a, b, r
+                                  in zip(plain, mlx_replies, data, strict=True)) / len(data), 4),
+           "ms_per_note": round(sorted(ms)[len(ms) // 2], 1), "forced": None}  # fmt: skip
+    if forced is not None:
+        s_forced = tasks.score_replies(ex, task, forced, data)
+        out["forced"] = {"valid": s_forced["valid_rate"], "exact": round(s_forced["exact_rate"], 4)}
+    return out
+
+
+def choose_file(served: dict) -> str:
+    """The smallest file (QUANTS order) that gives the same record as MLX at least AGREE_MIN of
+    the time and, with the schema forced, only valid records; else the largest one."""
+    for kind, s in served.items():
+        if s["agreement"] >= AGREE_MIN and (
+            s["forced"] is None or s["forced"]["valid"] >= FORCED_MIN
+        ):
+            return kind
+    return list(served)[-1]
+
+
+# --- 7: the report ---
+
+
+def worse_than_base(task, result: dict, margin: float = 0.02) -> list[str]:
+    """Every slice where a run scores below the base model by more than margin."""
+    base = result["models"]["base"].get("slices")
+    if not base:
+        return []
+    lines = []
+    for run in task.runs:
+        slices = result["models"][run]["slices"]
+        for score, by in slices.items():
+            for name, value in by.items():
+                was = base[score][name]
+                if name != "all" and value < was - margin:
+                    lines.append(f"{run} is worse than the base model on {score} for the "
+                                 f"{name} slice: {value:.0%} vs {was:.0%}.")  # fmt: skip
+    return lines
+
+
+def pass_conditions(task, run: dict) -> dict[str, bool | None]:
+    """The checkpoint's rules (None: doesn't apply to this task)."""
+    diff = run["compare"]["differences"][f"{task.ship} - base"]
+    serve = run["serve"]
+    return {
+        "data check passed, nothing leaked": run["check"]["ok"],
+        f"{task.ship} beats the base model (interval above zero)":
+            diff["excludes_zero"] and diff["diff"] > 0,
+        "by-slice table": bool(run["compare"]["models"]["base"].get("slices"))
+        if task.slice_key else None,
+        "served with the schema forced: every reply valid":
+            (serve["forced"]["valid"] >= FORCED_MIN) if serve["forced"] else None,
+        f"served file agrees with MLX on at least {AGREE_MIN:.0%}": serve["agreement"] >= AGREE_MIN,
+        "a real run (not --tiny)": not run["tiny"],
+    }  # fmt: skip
+
+
+def pct(x) -> str:
+    return "–" if x is None else f"{100 * x:.0f}%"
+
+
+def markdown(task, run: dict) -> str:
+    r = run["compare"]
+    names = ["base", *task.runs]
+    out = [f"# Capstone report: {task.name}", "",
+           f"Base model {task.base}. Test set: {run['n_test']} notes ({task.test.name}).", "",
+           "## Every model on the test set", ""]  # fmt: skip
+    head = ["model", "valid", "exact (95% interval)", *task.keys]
+    out += ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    for n in names:
+        m = r["models"][n]
+        e = m["exact"]
+        cells = [n, pct(m.get("valid", {}).get("value")),
+                 f"{pct(e['value'])} ({pct(e['low'])} to {pct(e['high'])})",
+                 *[pct(m["fields"][k]) for k in task.keys]]  # fmt: skip
+        out.append("| " + " | ".join(cells) + " |")
+    out += ["", "## Differences (paired, same test notes)", ""]
+    for k, d in r["differences"].items():
+        sure = "sure: the interval excludes zero" if d["excludes_zero"] else "could be noise"
+        out.append(f"- {k}: {100 * d['diff']:+.1f} points ({100 * d['low']:+.1f} to "
+                   f"{100 * d['high']:+.1f}), {sure}")  # fmt: skip
+    if r["models"]["base"].get("slices"):
+        scores = [k for k in task.slice_scores if k == "exact" or k in task.keys]
+        slices = list(r["models"]["base"]["slices"]["exact"])
+        out += ["", f"## By slice ({task.slice_key})", ""]
+        for score in scores:
+            out += [f"**{score}**", "", "| model | " + " | ".join(slices) + " |",
+                    "|---|" + "---|" * len(slices)]  # fmt: skip
+            for n in names:
+                by = r["models"][n]["slices"][score]
+                out.append(f"| {n} | " + " | ".join(pct(by[s]) for s in slices) + " |")
+            out.append("")
+        worse = worse_than_base(task, r)
+        out += ["**Where a run is worse than the base model**", ""]
+        out += [f"- {w}" for w in worse] if worse else ["- nowhere, by more than 2 points"]
+    s = run["serve"]
+    out += ["", f"## Served: {s['file']}", "",
+            f"- {s['n']} notes, plain: valid {pct(s['valid_plain'])}, exact {pct(s['exact_plain'])}"
+            f"; the same answer as MLX for {pct(s['agreement'])} of them",
+            f"- {s['ms_per_note']:.0f} ms per note (median, 4 at a time)"]  # fmt: skip
+    if s["forced"]:
+        out.append(f"- schema forced: valid {pct(s['forced']['valid'])}, exact "
+                   f"{pct(s['forced']['exact'])}")  # fmt: skip
+    if len(run["quants"]) > 1:
+        head = "| file | size | same record as MLX | exact, plain | valid, forced | exact, forced |"
+        out += ["", "## Each file served", "", head, "|---|---|---|---|---|---|"]
+        for kind, q in run["quants"].items():
+            size = run["export"]["files"][kind]["bytes"] / 1e9
+            f = q["forced"] or {}
+            out.append(
+                f"| {q['file']} | {size:.2f} GB | {pct(q['agreement'])} | "
+                f"{pct(q['exact_plain'])} | {pct(f.get('valid'))} | {pct(f.get('exact'))} |"
+            )
+        out += [
+            "",
+            f"Shipped: {s['file']}, the smallest file that gives the same record as MLX "
+            f"for at least {AGREE_MIN:.0%} of the notes (and only valid records, forced).",
+        ]
+    out += ["", "## The checkpoint's rules", ""]
+    for rule, ok in pass_conditions(task, run).items():
+        out.append(f"- {'n/a' if ok is None else ('yes' if ok else 'NO')}: {rule}")
+    return "\n".join(out) + "\n"
+
+
+def check_prerequisites(tiny: bool) -> None:
+    if tiny:
+        return
+    missing = [t for t in ("llama-server", "llama-quantize") if not shutil.which(t)]
+    if missing:
+        raise MissingStep(f"{', '.join(missing)} isn't installed. M14 installs llama.cpp:\n"
+                          "  brew install llama.cpp")  # fmt: skip
+
+
+def preflight_shipping(ex14, ex15) -> None:
+    _unwritten("M14", ex14.gguf_tensor_name, "model.norm.weight")
+    body = _unwritten("M15", ex15.chat_request, [], 5)
+    if not isinstance(body, dict) or "messages" not in body:
+        raise ExerciseError("Your M15 chat_request should return the request as a dict")
+    _unwritten("M15", ex15.with_retries, lambda: 1)
+
+
+def run(args) -> dict:
+    task = tasks.load_task(args.task)
+    if args.ship:
+        if args.ship not in task.runs:
+            raise MissingStep(f"--ship {args.ship}: the runs are {', '.join(task.runs)}")
+        task.ship = args.ship
+    out = outputs_dir(task.name)
+    ex = load_exercise(MODULE_DIR)
+    ex7, ex10, ex11 = (load_exercise(d) for d in (M7_DIR, M10_DIR, M11_DIR))
+    ex14, ex15 = load_exercise(M14_DIR), load_exercise(M15_DIR)
+    preflight(ex, task.schema)
+    preflight_training(ex7, ex10)
+    preflight_scoring(ex11)
+    preflight_shipping(ex14, ex15)
+    check_prerequisites(args.tiny)
+    start = time.perf_counter()
+    print(f"1. check: {task.folder}", flush=True)
+    check = stage_check(ex, task)
+    print(f"2. card: {stage_card(task, check, out)}", flush=True)
+    configs = {}
+    for name in task.runs:
+        print(f"3. train {name} on {task.runs[name].name}", flush=True)
+        configs[name] = train_run(task, name, args.tiny)
+    data = test_rows(task, args.tiny)
+    replies, scores = {}, {}
+    for which in ["base", *task.runs]:
+        print(f"4. score {which} on {len(data)} test notes", flush=True)
+        replies[which] = model_replies(task, which, args.tiny)
+        scores[which] = tasks.score_replies(ex, task, replies[which]["replies"], data)
+    result = compare(ex11, task, scores)
+    print(f"5. export {task.ship}", flush=True)
+    export = export_file(task, args.tiny)
+    quants = {}
+    for kind, f in export["files"].items():
+        print(f"6. serve {f['file']}", flush=True)
+        quants[kind] = serve_stage(ex, ex15, task, f["file"], replies[task.ship]["replies"],
+                                   args.tiny)  # fmt: skip
+    shipped = choose_file(quants)
+    serve = quants[shipped]
+    export = {**export, **export["files"][shipped], "kind": shipped}
+    print(f"   shipping {export['file']}", flush=True)
+    left = servers_left()
+    if left:
+        raise StageFailed(f"llama-server is still running (pid {left}); it should have stopped.")
+    peaks = [c["peak_gb"] for c in configs.values()] + [r["peak_gb"] for r in replies.values()]
+    return {
+        **metrics(task, scores, result, serve),
+        "task": task.name, "task_folder": str(task.folder), "ship": task.ship,
+        "base_model": task.base, "n_test": len(data), "check": check,
+        "configs": {k: {"data": v["data"], "data_sha256": v["data_sha256"],
+                        "seconds": v["seconds"]} for k, v in configs.items()},
+        "scores": {w: {"exact_rate": s["exact_rate"], "valid_rate": s["valid_rate"],
+                       "fields": s["fields"]} for w, s in scores.items()},
+        "compare": result, "export": export, "serve": serve, "quants": quants,
+        "tiny": args.tiny, "used_solutions": bool(os.environ.get("FTCOURSE_SOLUTIONS")),
+        "exercises_sha256": exercises_sha256(),
+        "data_sha256": {p.name: _sha(p.read_bytes())
+                        for p in [*task.runs.values(), task.valid, task.test]},
+        "peak_gb": max([*peaks, export["peak_gb"]]),
+        "seconds": round(time.perf_counter() - start, 1),
+        "misses": {w: [{"text": r["text"], "gold": r["gold"], "slice": r.get(task.slice_key),
+                        "reply": scores[w]["rows"][i]["reply"]}
+                       for i, r in enumerate(data) if scores[w]["rows"][i]["exact"] < 1][:8]
+                   for w in scores},
+        "examples": [{"text": r["text"], "gold": r["gold"], "slice": r.get(task.slice_key),
+                      **{w: replies[w]["replies"][i] for w in replies}}
+                     for i, r in enumerate(data[:12])],
+    }  # fmt: skip
+
+
+def metrics(task, scores: dict, result: dict, serve: dict) -> dict:
+    """The numbers the dashboard shows (None where they don't apply to the task)."""
+
+    def undated(run):  # the guided task's slice: notes with no date
+        return ((result["models"][run].get("slices") or {}).get("exact") or {}).get("undated")
+
+    runs = list(task.runs)
+    return {
+        "exact_base": scores["base"]["exact_rate"],
+        "exact_shipped": scores[task.ship]["exact_rate"],
+        "undated_run1": undated(runs[0]),
+        "undated_run2": undated(runs[1]) if len(runs) > 1 else None,
+        "served_valid_rate": serve["forced"]["valid"] if serve["forced"] else None,
+    }
+
+
+def finish(task, run: dict) -> None:
+    """run.json and report.md (only for a run that got to the end), and writeup.md to fill in."""
+    out = outputs_dir(task.name)
+    report = markdown(task, run)
+    (out / "report.md").write_text(report, encoding="utf-8")
+    save_json(out / "run.json", run)
+    writeup = out / "writeup.md"
+    if not writeup.exists():
+        shutil.copy(MODULE_DIR / "writeup_template.md", writeup)
+    print("\n" + report)
+    print(f"Wrote {out}/: run.json, report.md, dataset_card.md, the GGUF file, and writeup.md "
+          "(yours to fill in).")  # fmt: skip
+    rules = pass_conditions(task, run)
+    if task.folder == GUIDED.resolve():
+        print("Next: fill in writeup.md, then: make check M=16")
+    else:
+        print("Your own task isn't graded by make check; the rules above are a self-check:")
+        for rule, ok in rules.items():
+            print(f"  {'n/a' if ok is None else ('yes' if ok else 'NO ')}  {rule}")
+
+
 # --- the command line ---
 
 
@@ -422,20 +833,31 @@ def child(args) -> int:
         train_stage(task, args.run, args.tiny)
     elif args.stage == "score":
         score_stage(task, args.which, args.tiny)
+    elif args.stage == "export":
+        export_stage(task, args.tiny)
     return 0
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--task", default=str(GUIDED), help="a task folder (default: the guided one)")
+    ap.add_argument("--ship", help="the run to export and serve (default: ship in task.toml)")
     ap.add_argument("--tiny", action="store_true", help="a quick dry run with a tiny model")
-    ap.add_argument("--stage", choices=["train", "score"], help=argparse.SUPPRESS)
+    ap.add_argument("--stage", choices=["train", "score", "export"], help=argparse.SUPPRESS)
     ap.add_argument("--run", help=argparse.SUPPRESS)
     ap.add_argument("--which", help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
     if args.stage:
         return child(args)
-    raise SystemExit("not yet")
+    try:
+        task = tasks.load_task(args.task)
+        result = run(args)
+        task.ship = result["ship"]
+        finish(task, result)
+    except (tasks.TaskError, MissingStep, ExerciseError, StageFailed) as e:
+        print(f"\n{e}")
+        return 1
+    return 0
 
 
 if __name__ == "__main__":

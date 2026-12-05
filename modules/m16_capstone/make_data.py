@@ -6,10 +6,12 @@ The course ships the files this writes; you never need to run it. It's here so y
 the data was made (and change it, if you want to try a different mix). It is seeded, so it
 always writes the same bytes.
 
-Three vendor lists:
-  NARROW   about 35 vendors: the training data of run 1 uses only these.
-  WIDE     NARROW plus about 170 more: the training data of run 2.
-  UNSEEN   24 vendors in neither list: half of the test notes use them.
+Two training files, the same vendors, one difference:
+  dated.jsonl   900 notes, every one with a date (as if exported from a system that required
+                one): run 1 trains on it.
+  mixed.jsonl   900 notes, about one in five without a date: run 2 trains on it.
+The test set has 100 dated and 100 undated notes (its two slices). A quarter of its notes are
+from vendors in no training file (UNSEEN), so the test also covers vendors the model never saw.
 """
 
 from __future__ import annotations
@@ -23,7 +25,8 @@ from pathlib import Path
 MODULE_DIR = Path(__file__).resolve().parent
 OUT = MODULE_DIR / "data" / "expenses"
 SEED = 0
-SIZES = {"narrow": 900, "wide": 900, "valid": 50, "test_seen": 100, "test_unseen": 100}
+SIZES = {"dated": 900, "mixed": 900, "valid": 50, "test_dated": 100, "test_undated": 100}
+UNSEEN_SHARE = 0.25  # of each test slice
 
 SYSTEM = (
     "Extract the expense from the user's note as JSON with exactly these keys: "
@@ -45,7 +48,7 @@ SCHEMA = {"fields": [
      "nullable": True},
 ]}  # fmt: skip
 
-NARROW = {
+FIRST = {
     "meals": ["Pret A Manger", "Blue Bottle Coffee", "Nando's", "Joe's Pizza", "Starbucks",
               "Subway"],
     "travel": ["Uber", "Lyft", "Delta", "Amtrak", "Trainline", "Shell"],
@@ -97,7 +100,7 @@ UNSEEN = {
     "other": ["Post Office", "Udacity", "Hermes", "Printful"],
 }  # fmt: skip
 
-WIDE = {c: NARROW[c] + MORE[c] for c in NARROW}
+VENDORS = {c: FIRST[c] + MORE[c] for c in FIRST}  # the training vendors
 
 WHAT = {
     "meals": ["lunch", "dinner w/ client", "coffees", "team lunch", "breakfast", "sandwich",
@@ -181,14 +184,16 @@ def usual_items(vendor: str, category: str) -> list[str]:
     return random.Random(f"{SEED}:{vendor}").sample(WHAT[category], 2)
 
 
-def make_note(vendors: dict[str, list[str]], rng: random.Random) -> dict:
-    """One note and its record, the vendor drawn from vendors."""
+def make_note(vendors: dict[str, list[str]], rng: random.Random, dated: bool | None) -> dict:
+    """One note and its record, the vendor drawn from vendors. dated: always a date (True),
+    never (False), or four times in five (None)."""
     category = rng.choice(sorted(vendors))
     vendor = rng.choice(vendors[category])
     what = rng.choice(usual_items(vendor, category))
     currency = rng.choice(sorted(CURRENCY_WORDS))
     amount = make_amount(category, currency, rng)
-    when = date(2026, 1, 1) + timedelta(days=rng.randrange(330)) if rng.random() < 0.8 else None
+    has_date = rng.random() < 0.8 if dated is None else dated
+    when = date(2026, 1, 1) + timedelta(days=rng.randrange(330)) if has_date else None
     paid = rng.choice(sorted(PAYMENT_WORDS)) if rng.random() < 0.75 else None
     a = amount_text(amount, currency, rng)
     v = vendor if rng.random() < 0.6 else vendor.lower()
@@ -230,23 +235,27 @@ def build() -> dict[str, list[dict]]:
     rng = random.Random(SEED)
     taken: set[str] = set()
 
-    def draw(vendors, n, slice_name):
+    def draw(vendors, n, dated, slice_name=None):
         rows = []
         while len(rows) < n:
-            note = make_note(vendors, rng)
+            note = make_note(vendors, rng, dated)
             key = normalise(note["text"])
             if key not in taken:
                 taken.add(key)
                 rows.append({**note, "slice": slice_name} if slice_name else note)
         return rows
 
-    test = draw(NARROW, SIZES["test_seen"], "seen") + draw(UNSEEN, SIZES["test_unseen"], "unseen")
+    test = []
+    for name, dated in (("dated", True), ("undated", False)):
+        n = SIZES[f"test_{name}"]
+        unseen = round(n * UNSEEN_SHARE)
+        test += draw(VENDORS, n - unseen, dated, name) + draw(UNSEEN, unseen, dated, name)
     rng.shuffle(test)
     return {
         "test": test,
-        "valid": draw(NARROW, SIZES["valid"], "seen"),
-        "narrow": draw(NARROW, SIZES["narrow"], None),
-        "wide": draw(WIDE, SIZES["wide"], None),
+        "valid": draw(VENDORS, SIZES["valid"], None),
+        "dated": draw(VENDORS, SIZES["dated"], True),
+        "mixed": draw(VENDORS, SIZES["mixed"], None),
     }
 
 
@@ -256,14 +265,15 @@ base = "Qwen/Qwen2.5-1.5B-Instruct"
 system = {json.dumps(SYSTEM, ensure_ascii=False)}
 valid = "valid.jsonl"
 test = "test.jsonl"
-slice_key = "slice"     # the test notes are "seen" (vendors in narrow.jsonl) or "unseen"
+slice_key = "slice"     # the test notes are "dated" or "undated"
+slice_scores = ["exact", "date"]  # the scores the report shows by slice
 scorer = "json_fields"  # every field checked against schema.json
 ship = "run2"           # the run export and serve use
 entity = "vendor"       # the field whose values the leakage check compares (optional)
 
 [train]                 # one training run per line: name = data file
-run1 = "narrow.jsonl"
-run2 = "wide.jsonl"
+run1 = "dated.jsonl"
+run2 = "mixed.jsonl"
 
 [card]                  # copied into the dataset card
 source = "Generated by make_data.py (seeded): made-up notes, real brand names, no real people."
