@@ -1,0 +1,54 @@
+{
+  "fields": [
+    {
+      "name": "vendor",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "date",
+      "type": "date",
+      "nullable": true
+    },
+    {
+      "name": "amount",
+      "type": "number",
+      "nullable": false
+    },
+    {
+      "name": "currency",
+      "type": "enum",
+      "values": [
+        "USD",
+        "EUR",
+        "GBP",
+        "INR",
+        "JPY"
+      ],
+      "nullable": false
+    },
+    {
+      "name": "category",
+      "type": "enum",
+      "values": [
+        "meals",
+        "travel",
+        "lodging",
+        "office",
+        "software",
+        "other"
+      ],
+      "nullable": false
+    },
+    {
+      "name": "paid_with",
+      "type": "enum",
+      "values": [
+        "card",
+        "cash",
+        "transfer"
+      ],
+      "nullable": true
+    }
+  ]
+}
