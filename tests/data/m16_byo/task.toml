@@ -1,0 +1,10 @@
+# A tiny bring-your-own task for the tests: say the word in capitals.
+name = "m16_byo"
+base = "Qwen/Qwen2.5-1.5B-Instruct"
+system = "Reply with the word in capital letters."
+valid = "valid.jsonl"
+test = "test.jsonl"
+scorer = "score.py:score"
+
+[train]
+run1 = "train.jsonl"
