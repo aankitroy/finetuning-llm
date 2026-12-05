@@ -57,6 +57,7 @@ MODULES = [
     ("m14_export", [["export.py", "--tiny"]]),
     ("m15_serve", [["bench.py", "--tiny"]]),
     ("m16_capstone", [["capstone.py", "--tiny"]]),
+    ("m17_vision_language", [["train.py", "--tiny"]]),
 ]
 
 
