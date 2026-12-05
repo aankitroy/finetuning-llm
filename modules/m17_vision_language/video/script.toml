@@ -1,0 +1,60 @@
+# The M17 video: narration (spoken by Kokoro, shown as captions) and which drawing goes with it.
+# After editing a narration, run: make narration M=17
+# Written for the voice: "J S O N", "Lo R A", "train dot py", "Smol V L M", numbers in words.
+
+title = "M17 · Vision-language models"
+
+[[scene]]
+id = "s01"
+visual = "three_parts"
+narration = "Every model in this course so far read text. A vision language model also takes pictures. Smol V L M has three parts. A vision encoder turns the picture into vectors. A small projector turns those into tokens. And a language model, like the ones you know, reads them with the words and writes the reply. Most of its half a billion numbers are in the language model."
+
+[[scene]]
+id = "s02"
+visual = "receipt_to_record"
+narration = "The task continues from M sixteen. The expense records are drawn as receipts, in different fonts and inks, slightly turned. The model reads each one into the same J S O N record. The category is never printed, so it has to work it out from what was bought."
+
+[[scene]]
+id = "s03"
+visual = "patches"
+narration = "A vision encoder doesn't see pixels one by one. It cuts the picture into small squares called patches. Smol V L M's encoder takes a five hundred and twelve pixel square, cut into sixteen pixel patches: thirty two on each side, one thousand and twenty four in all. A patch is the vision encoder's token."
+
+[[scene]]
+id = "s04"
+visual = "encoder_projector"
+narration = "The vision encoder turns each patch into a vector of seven hundred and sixty eight numbers. Then the projector does a pixel shuffle: it joins each four by four block of neighbouring patches into one token, sixteen times longer. One linear layer maps that to the language model's size. Sixty four image tokens for a whole receipt."
+
+[[scene]]
+id = "s05"
+visual = "chat_tokens"
+narration = "In the chat, the picture has a placeholder. The processor turns it into sixty four slots, and the model drops the projector's sixty four vectors into them. Your v l m messages exercise builds that chat: an image entry, then the instruction."
+
+[[scene]]
+id = "s06"
+visual = "tiling"
+narration = "Smol V L M's default is to tile: enlarge the picture, cut it into twelve tiles, and add a shrunk copy. That's eight hundred and thirty two image tokens instead of sixty four. Training took three point seven times as long and three point six times the memory, and scored five points more, a difference that may be noise. Receipt text is already big enough. Measure before you pay for resolution."
+
+[[scene]]
+id = "s07"
+visual = "base_model"
+narration = "Before training, the model can see the receipt. It reads the vendor and the date. But it writes the amount as text, and lists every category instead of picking one. On a hundred test receipts, not one valid record."
+
+[[scene]]
+id = "s08"
+visual = "what_to_train"
+narration = "So what to train? The vision encoder already sees letters well, so it stays frozen. The projector stays frozen too, for now. Lo R A goes on the language model's attention layers, a third of a percent of the model. And your answer labels exercise makes the model learn only the answer, not the picture or the instruction."
+
+[[scene]]
+id = "s09"
+visual = "results"
+narration = "After six hundred receipts and ninety two seconds of training, the model writes a valid record ninety nine times in a hundred, and gets every field right on sixty nine percent of the test receipts. Vendor, date and amount are nearly perfect. The misses are the category, the currency word, and the payment line."
+
+[[scene]]
+id = "s10"
+visual = "stretch"
+narration = "Two stretch runs, on the same receipts. Training the projector too added nine points, an interval above zero, for no extra time or memory. Tiling added five points that may be noise, at four times the cost. Both are one flag away in train dot py."
+
+[[scene]]
+id = "s11"
+visual = "your_turn"
+narration = "Your turn. Write the six exercises, answer the questions, run train dot py, about four minutes, and check with make check, M equals seventeen. The same recipe reads forms, labels, charts and screenshots: any picture with a right answer."

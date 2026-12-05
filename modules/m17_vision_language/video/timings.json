@@ -1,0 +1,46 @@
+{
+  "s01": {
+    "seconds": 24.65,
+    "sha256": "fa5b96e7444fece9831f0a9d13dc245592be4db4e9da39e4ddfed57584b3100e"
+  },
+  "s02": {
+    "seconds": 18.225,
+    "sha256": "d400594e0beb66cbf70d14d9a1cc59bb34d73b0c0266ed152865614577570f9d"
+  },
+  "s03": {
+    "seconds": 21.025,
+    "sha256": "96ad0e52cedca18826a19847535c9fead6b3833d6650a98ef29538f21ab473d3"
+  },
+  "s04": {
+    "seconds": 21.3,
+    "sha256": "7adba0ca45059b939952ee72a93ccae644e539117309c714ee0e0dfa543f14e0"
+  },
+  "s05": {
+    "seconds": 16.875,
+    "sha256": "ab99201e388cb3baed7d0ff01ea8735d5fe150491b12fb467e61df2bcd508eb2"
+  },
+  "s06": {
+    "seconds": 25.4,
+    "sha256": "3d6128255c7926ba0f7da9f2ac455640906a963fe8b344f41353250cb4a63e77"
+  },
+  "s07": {
+    "seconds": 14.425,
+    "sha256": "733e9a2d9075b01d0cdcf426805b36d70271bc5ae6b3c254349580cf4fed5ed5"
+  },
+  "s08": {
+    "seconds": 21.825,
+    "sha256": "00c02e704fe130a93dd1993b4c1a9210e435077c2a7404e83097882e2fbb35ed"
+  },
+  "s09": {
+    "seconds": 20.25,
+    "sha256": "f9d6e0d5175e8fb37283f66177a6babc7f085197dc0c742615f8f24e7c894f46"
+  },
+  "s10": {
+    "seconds": 17.9,
+    "sha256": "88b4fc7df82c0f0c9346f645d10734a031ccdaf0cef33d07308c6250931d3144"
+  },
+  "s11": {
+    "seconds": 16.55,
+    "sha256": "014dafd2c011772ceb0987beda8380073513a01a6e6f483fda56787bbdec1602"
+  }
+}
