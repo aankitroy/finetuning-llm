@@ -60,8 +60,8 @@ MORE = {
               "Shake Shack", "Panera Bread", "Dunkin'", "Tim Hortons", "Le Pain Quotidien",
               "Honest Burgers", "Pizza Express", "Zizzi", "Byron", "Bao Bar", "Rosa's Thai",
               "Taco Bell", "Haidilao", "Ichiran", "Yoshinoya", "Haldiram's", "Saravana Bhavan",
-              "Chaayos", "Paul", "Eataly", "Bistro Verde", "The Copper Kettle", "Mamma Mia Trattoria",
-              "Sweetgreen", "Little Lamb", "Kua 'Aina"],
+              "Chaayos", "Paul", "Eataly", "Bistro Verde", "The Copper Kettle",
+              "Mamma Mia Trattoria", "Sweetgreen", "Little Lamb", "Kua 'Aina"],
     "travel": ["British Airways", "easyJet", "Lufthansa", "United", "Air India", "Vistara",
                "Eurostar", "Deutsche Bahn", "SNCF", "JR East", "Grab", "Addison Lee", "Hertz",
                "Avis", "Enterprise", "Sixt", "BP", "Chevron", "Esso", "Transport for London",
@@ -69,9 +69,9 @@ MORE = {
                "Swiss", "KLM", "Lime", "Citymapper"],
     "lodging": ["Pullman", "Radisson", "Ibis", "Best Western", "Four Seasons", "Hampton Inn",
                 "The Ritz", "ITC Grand", "Oberoi", "Lemon Tree", "Toyoko Inn", "APA Hotel",
-                "Motel One", "Generator Hostel", "Booking.com", "Expedia", "Vrbo", "Mandarin Oriental",
-                "Courtyard", "Sheraton", "Westin", "Kimpton", "Selina", "The Hoxton",
-                "Citizen M", "Moxy", "Zostel"],
+                "Motel One", "Generator Hostel", "Booking.com", "Expedia", "Vrbo",
+                "Mandarin Oriental", "Courtyard", "Sheraton", "Westin", "Kimpton", "Selina",
+                "The Hoxton", "Citizen M", "Moxy", "Zostel"],
     "office": ["WHSmith", "Currys", "Argos", "Walmart", "Target", "Costco", "B&H Photo",
                "Apple Store", "Logitech", "Dell", "Lenovo", "Uniqlo", "Daiso", "Bic Camera",
                "Yodobashi", "Croma", "Reliance Digital", "Flipkart", "Rakuten", "Montblanc",
@@ -250,7 +250,7 @@ def build() -> dict[str, list[dict]]:
     }
 
 
-TASK_TOML = f'''# The guided capstone task. capstone.py reads this; see the README's "Your own task".
+TASK_TOML = f"""# The guided capstone task, read by capstone.py. See the README's "Your own task".
 name = "expenses"
 base = "Qwen/Qwen2.5-1.5B-Instruct"
 system = {json.dumps(SYSTEM, ensure_ascii=False)}
@@ -263,7 +263,7 @@ ship = "run2"           # the run export and serve use
 [train]                 # one training run per line: name = data file
 run1 = "narrow.jsonl"
 run2 = "wide.jsonl"
-'''
+"""
 
 
 def main(out: Path = OUT) -> None:

@@ -1,4 +1,4 @@
-# The guided capstone task. capstone.py reads this; see the README's "Your own task".
+# The guided capstone task, read by capstone.py. See the README's "Your own task".
 name = "expenses"
 base = "Qwen/Qwen2.5-1.5B-Instruct"
 system = "Extract the expense from the user's note as JSON with exactly these keys: \"vendor\" (string), \"date\" (\"YYYY-MM-DD\" or null), \"amount\" (number), \"currency\" (\"USD\", \"EUR\", \"GBP\", \"INR\" or \"JPY\"), \"category\" (\"meals\", \"travel\", \"lodging\", \"office\", \"software\" or \"other\"), \"paid_with\" (\"card\", \"cash\", \"transfer\" or null). Reply with the JSON only."
