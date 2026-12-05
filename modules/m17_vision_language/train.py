@@ -1,6 +1,6 @@
 """M17: teach a small vision-language model to read receipts, with your M17 exercises.
 
-    uv run python modules/m17_vision_language/train.py              # about 4 minutes, about 3 GB
+    uv run python modules/m17_vision_language/train.py              # about 4 minutes, about 4 GB
     uv run python modules/m17_vision_language/train.py --tiles      # stretch: tiled images
     uv run python modules/m17_vision_language/train.py --connector  # stretch: train the projector
     uv run python modules/m17_vision_language/train.py --tiny       # a quick dry run, no model
