@@ -4,10 +4,15 @@ Run `uv run python modules/m16_capstone/capstone.py` first, fill in outputs/m16/
 then `make check M=16`. The exercise tests run in seconds and need no model.
 """
 
+import hashlib
 import json
+import os
 
 import pytest
 from conftest import MODULE_DIR
+
+from common.checkpoint import check_answer
+from common.progress import report_metric
 
 SCHEMA = json.loads((MODULE_DIR / "data" / "expenses" / "schema.json").read_text())
 KEYS = [f["name"] for f in SCHEMA["fields"]]
@@ -141,3 +146,141 @@ def test_leakage(ex):
 def test_leakage_none(ex):
     got = ex.leakage(["a"], ["b"], {"X"}, {"Y"})
     assert got == {"exact": 0, "normalised": 0, "vendor_overlap": 0.0}
+
+
+# --- your capstone.py run ---
+
+AGREE_MIN = 0.90  # the same as capstone.AGREE_MIN
+SECTIONS = ["What I built", "The data", "What worked", "What didn't", "What I'd do next"]
+MIN_WORDS = 30
+METRICS = ["exact_base", "exact_shipped", "undated_run1", "undated_run2",
+           "served_valid_rate"]  # fmt: skip
+CAPSTONE = "uv run python modules/m16_capstone/capstone.py"
+
+
+def _run(outputs):
+    f = outputs / "run.json"
+    assert f.exists(), f"No run yet. Run: {CAPSTONE}"
+    return json.loads(f.read_text())
+
+
+def _sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _learner():
+    return not os.environ.get("FTCOURSE_SOLUTIONS")
+
+
+def test_the_run_is_yours_and_current(outputs):
+    r = _run(outputs)
+    for key in METRICS:
+        if isinstance(r.get(key), int | float):
+            report_metric(key, float(r[key]))
+    assert r["task"] == "expenses", "make check grades the guided task (outputs/m16/expenses)."
+    if not _learner():
+        return
+    assert not r["tiny"], f"That was a --tiny run (a tiny model). Run: {CAPSTONE}"
+    assert not r["used_solutions"], "That run used the reference solutions; use your own code."
+    assert r["exercises_sha256"] == _sha(MODULE_DIR / "exercises.py"), (
+        f"exercises.py has changed since your last capstone.py run. Run it again: {CAPSTONE}"
+    )
+    data = MODULE_DIR / "data" / "expenses"
+    for name, sha in r["data_sha256"].items():
+        assert _sha(data / name) == sha, (
+            f"data/expenses/{name} has changed since your run. Run capstone.py again."
+        )
+
+
+def test_the_data_check_passed(outputs):
+    check = _run(outputs)["check"]
+    assert check["ok"], f"The data check found problems: {check['problems']}"
+    assert all(x["exact"] == 0 for x in check["leakage"].values()), (
+        "Test notes appear in a training file (see dataset_card.md, Leakage)."
+    )
+
+
+def test_the_shipped_model_beats_the_base_model(outputs):
+    r = _run(outputs)
+    if r["tiny"]:
+        pytest.skip("a --tiny run's tiny model learns nothing")
+    d = r["compare"]["differences"][f"{r['ship']} - base"]
+    assert d["diff"] > 0 and d["excludes_zero"], (
+        f"{r['ship']} vs the base model: {100 * d['diff']:+.1f} points ({100 * d['low']:+.1f} to "
+        f"{100 * d['high']:+.1f}). It should be above zero with the interval too. Look at the "
+        "per-field table in report.md: which field is wrong? Check target (exercise 1)."
+    )
+
+
+def test_the_report_has_the_slices(outputs):
+    r = _run(outputs)
+    slices = r["compare"]["models"]["base"].get("slices")
+    assert slices and "undated" in slices["exact"], "report.md should show the undated slice"
+    report = (outputs / "report.md").read_text()
+    assert "## By slice" in report and "undated" in report
+
+
+def test_the_served_file(outputs):
+    r = _run(outputs)
+    s = r["serve"]
+    assert s["forced"]["valid"] == 1.0, (
+        f"With the schema forced, only {s['forced']['valid']:.0%} of replies were valid records. "
+        "Check check_record (exercise 3): is it stricter than the schema?"
+    )
+    if r["tiny"]:
+        return
+    assert s["agreement"] >= AGREE_MIN, (
+        f"The served file gave the same record as MLX for {s['agreement']:.0%} of the notes "
+        f"(at least {AGREE_MIN:.0%} expected). Did M14's checkpoint pass? Run capstone.py again."
+    )
+    gguf = outputs / r["export"]["file"]
+    assert gguf.exists() and _sha(gguf) == r["export"]["sha256"], (
+        f"{gguf.name} is missing or changed since the run. Run capstone.py again."
+    )
+
+
+def test_the_deliverables_are_there(outputs):
+    r = _run(outputs)
+    for name in ("dataset_card.md", "report.md", f"{r['ship']}/config.json", r["export"]["file"],
+                 "writeup.md"):  # fmt: skip
+        assert (outputs / name).exists(), f"{name} is missing from {outputs}. Run capstone.py."
+
+
+def _sections(text):
+    found, current = {}, None
+    for line in text.splitlines():
+        if line.startswith("## "):
+            current = line[3:].strip()
+            found[current] = []
+        elif current:
+            found[current].append(line)
+    return {k: "\n".join(v) for k, v in found.items()}
+
+
+def test_the_writeup_is_written(outputs):
+    if not _learner():
+        pytest.skip("the write-up is yours to write")
+    f = outputs / "writeup.md"
+    assert f.exists(), f"No writeup.md yet. Run capstone.py; it makes one from a template in {f}"
+    text = f.read_text()
+    assert "<!-- replace this" not in text, (
+        "writeup.md still has a 'replace this' line: write that part in your own words."
+    )
+    sections = _sections(text)
+    for name in SECTIONS:
+        assert name in sections, f'writeup.md needs a "## {name}" section (see the template)'
+        words = len(sections[name].split())
+        assert words >= MIN_WORDS, (
+            f'"## {name}" has {words} words; write at least {MIN_WORDS} in your own words.'
+        )
+
+
+# --- understanding ---
+
+ANSWER_IDS = sorted(json.loads((MODULE_DIR / "tests" / "answer_hashes.json").read_text()))
+
+
+@pytest.mark.parametrize("qid", ANSWER_IDS)
+def test_understanding(qid):
+    ok, message = check_answer(MODULE_DIR, "m16", qid)
+    assert ok, message

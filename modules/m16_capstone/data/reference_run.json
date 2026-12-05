@@ -1,0 +1,826 @@
+{
+  "models": {
+    "base": {
+      "exact": {
+        "value": 0.245,
+        "low": 0.19,
+        "high": 0.31
+      },
+      "valid": {
+        "value": 0.935,
+        "low": 0.9,
+        "high": 0.965
+      },
+      "fields": {
+        "vendor": 0.94,
+        "date": 0.565,
+        "amount": 0.995,
+        "currency": 0.945,
+        "category": 0.645,
+        "paid_with": 0.815
+      },
+      "slices": {
+        "exact": {
+          "all": 0.245,
+          "dated": 0.44,
+          "undated": 0.05
+        },
+        "vendor": {
+          "all": 0.94,
+          "dated": 0.95,
+          "undated": 0.93
+        },
+        "date": {
+          "all": 0.565,
+          "dated": 0.99,
+          "undated": 0.14
+        },
+        "amount": {
+          "all": 0.995,
+          "dated": 0.99,
+          "undated": 1.0
+        },
+        "currency": {
+          "all": 0.945,
+          "dated": 0.96,
+          "undated": 0.93
+        },
+        "category": {
+          "all": 0.645,
+          "dated": 0.68,
+          "undated": 0.61
+        },
+        "paid_with": {
+          "all": 0.815,
+          "dated": 0.82,
+          "undated": 0.81
+        }
+      }
+    },
+    "run1": {
+      "exact": {
+        "value": 0.44,
+        "low": 0.375,
+        "high": 0.5051
+      },
+      "valid": {
+        "value": 0.99,
+        "low": 0.975,
+        "high": 1.0
+      },
+      "fields": {
+        "vendor": 0.97,
+        "date": 0.49,
+        "amount": 1.0,
+        "currency": 0.98,
+        "category": 0.935,
+        "paid_with": 0.995
+      },
+      "slices": {
+        "exact": {
+          "all": 0.44,
+          "dated": 0.88,
+          "undated": 0.0
+        },
+        "vendor": {
+          "all": 0.97,
+          "dated": 0.97,
+          "undated": 0.97
+        },
+        "date": {
+          "all": 0.49,
+          "dated": 0.98,
+          "undated": 0.0
+        },
+        "amount": {
+          "all": 1.0,
+          "dated": 1.0,
+          "undated": 1.0
+        },
+        "currency": {
+          "all": 0.98,
+          "dated": 0.98,
+          "undated": 0.98
+        },
+        "category": {
+          "all": 0.935,
+          "dated": 0.95,
+          "undated": 0.92
+        },
+        "paid_with": {
+          "all": 0.995,
+          "dated": 1.0,
+          "undated": 0.99
+        }
+      }
+    },
+    "run2": {
+      "exact": {
+        "value": 0.905,
+        "low": 0.865,
+        "high": 0.945
+      },
+      "valid": {
+        "value": 0.995,
+        "low": 0.985,
+        "high": 1.0
+      },
+      "fields": {
+        "vendor": 0.96,
+        "date": 0.99,
+        "amount": 1.0,
+        "currency": 0.98,
+        "category": 0.97,
+        "paid_with": 0.995
+      },
+      "slices": {
+        "exact": {
+          "all": 0.905,
+          "dated": 0.93,
+          "undated": 0.88
+        },
+        "vendor": {
+          "all": 0.96,
+          "dated": 0.97,
+          "undated": 0.95
+        },
+        "date": {
+          "all": 0.99,
+          "dated": 0.98,
+          "undated": 1.0
+        },
+        "amount": {
+          "all": 1.0,
+          "dated": 1.0,
+          "undated": 1.0
+        },
+        "currency": {
+          "all": 0.98,
+          "dated": 0.98,
+          "undated": 0.98
+        },
+        "category": {
+          "all": 0.97,
+          "dated": 1.0,
+          "undated": 0.94
+        },
+        "paid_with": {
+          "all": 0.995,
+          "dated": 1.0,
+          "undated": 0.99
+        }
+      }
+    }
+  },
+  "compare": {
+    "models": {
+      "base": {
+        "exact": {
+          "value": 0.245,
+          "low": 0.19,
+          "high": 0.31
+        },
+        "valid": {
+          "value": 0.935,
+          "low": 0.9,
+          "high": 0.965
+        },
+        "fields": {
+          "vendor": 0.94,
+          "date": 0.565,
+          "amount": 0.995,
+          "currency": 0.945,
+          "category": 0.645,
+          "paid_with": 0.815
+        },
+        "slices": {
+          "exact": {
+            "all": 0.245,
+            "dated": 0.44,
+            "undated": 0.05
+          },
+          "vendor": {
+            "all": 0.94,
+            "dated": 0.95,
+            "undated": 0.93
+          },
+          "date": {
+            "all": 0.565,
+            "dated": 0.99,
+            "undated": 0.14
+          },
+          "amount": {
+            "all": 0.995,
+            "dated": 0.99,
+            "undated": 1.0
+          },
+          "currency": {
+            "all": 0.945,
+            "dated": 0.96,
+            "undated": 0.93
+          },
+          "category": {
+            "all": 0.645,
+            "dated": 0.68,
+            "undated": 0.61
+          },
+          "paid_with": {
+            "all": 0.815,
+            "dated": 0.82,
+            "undated": 0.81
+          }
+        }
+      },
+      "run1": {
+        "exact": {
+          "value": 0.44,
+          "low": 0.375,
+          "high": 0.5051
+        },
+        "valid": {
+          "value": 0.99,
+          "low": 0.975,
+          "high": 1.0
+        },
+        "fields": {
+          "vendor": 0.97,
+          "date": 0.49,
+          "amount": 1.0,
+          "currency": 0.98,
+          "category": 0.935,
+          "paid_with": 0.995
+        },
+        "slices": {
+          "exact": {
+            "all": 0.44,
+            "dated": 0.88,
+            "undated": 0.0
+          },
+          "vendor": {
+            "all": 0.97,
+            "dated": 0.97,
+            "undated": 0.97
+          },
+          "date": {
+            "all": 0.49,
+            "dated": 0.98,
+            "undated": 0.0
+          },
+          "amount": {
+            "all": 1.0,
+            "dated": 1.0,
+            "undated": 1.0
+          },
+          "currency": {
+            "all": 0.98,
+            "dated": 0.98,
+            "undated": 0.98
+          },
+          "category": {
+            "all": 0.935,
+            "dated": 0.95,
+            "undated": 0.92
+          },
+          "paid_with": {
+            "all": 0.995,
+            "dated": 1.0,
+            "undated": 0.99
+          }
+        }
+      },
+      "run2": {
+        "exact": {
+          "value": 0.905,
+          "low": 0.865,
+          "high": 0.945
+        },
+        "valid": {
+          "value": 0.995,
+          "low": 0.985,
+          "high": 1.0
+        },
+        "fields": {
+          "vendor": 0.96,
+          "date": 0.99,
+          "amount": 1.0,
+          "currency": 0.98,
+          "category": 0.97,
+          "paid_with": 0.995
+        },
+        "slices": {
+          "exact": {
+            "all": 0.905,
+            "dated": 0.93,
+            "undated": 0.88
+          },
+          "vendor": {
+            "all": 0.96,
+            "dated": 0.97,
+            "undated": 0.95
+          },
+          "date": {
+            "all": 0.99,
+            "dated": 0.98,
+            "undated": 1.0
+          },
+          "amount": {
+            "all": 1.0,
+            "dated": 1.0,
+            "undated": 1.0
+          },
+          "currency": {
+            "all": 0.98,
+            "dated": 0.98,
+            "undated": 0.98
+          },
+          "category": {
+            "all": 0.97,
+            "dated": 1.0,
+            "undated": 0.94
+          },
+          "paid_with": {
+            "all": 0.995,
+            "dated": 1.0,
+            "undated": 0.99
+          }
+        }
+      }
+    },
+    "differences": {
+      "run1 - base": {
+        "diff": 0.195,
+        "low": 0.13,
+        "high": 0.26,
+        "excludes_zero": true
+      },
+      "run2 - base": {
+        "diff": 0.66,
+        "low": 0.59,
+        "high": 0.73,
+        "excludes_zero": true
+      },
+      "run2 - run1": {
+        "diff": 0.465,
+        "low": 0.395,
+        "high": 0.535,
+        "excludes_zero": true
+      }
+    }
+  },
+  "differences": {
+    "run1 - base": {
+      "diff": 0.195,
+      "low": 0.13,
+      "high": 0.26,
+      "excludes_zero": true
+    },
+    "run2 - base": {
+      "diff": 0.66,
+      "low": 0.59,
+      "high": 0.73,
+      "excludes_zero": true
+    },
+    "run2 - run1": {
+      "diff": 0.465,
+      "low": 0.395,
+      "high": 0.535,
+      "excludes_zero": true
+    }
+  },
+  "serve": {
+    "file": "expenses-q8_0.gguf",
+    "n": 200,
+    "exact_plain": 0.905,
+    "valid_plain": 0.995,
+    "agreement": 0.975,
+    "ms_per_note": 920.3,
+    "forced": {
+      "valid": 1.0,
+      "exact": 0.905
+    }
+  },
+  "check": {
+    "ok": true,
+    "leakage": {
+      "run1": {
+        "exact": 0,
+        "normalised": 0,
+        "vendor_overlap": 0.8181818181818182
+      },
+      "run2": {
+        "exact": 0,
+        "normalised": 0,
+        "vendor_overlap": 0.8333333333333334
+      },
+      "valid": {
+        "exact": 0,
+        "normalised": 0,
+        "vendor_overlap": 0.1893939393939394
+      }
+    },
+    "sizes": {
+      "dated.jsonl": 900,
+      "mixed.jsonl": 900,
+      "valid.jsonl": 50,
+      "test.jsonl": 200
+    }
+  },
+  "configs": {
+    "run1": {
+      "data": "dated.jsonl",
+      "seconds": 187.4,
+      "peak_gb": 10.83,
+      "trainable": 1245184,
+      "steps": 200
+    },
+    "run2": {
+      "data": "mixed.jsonl",
+      "seconds": 162.5,
+      "peak_gb": 10.72,
+      "trainable": 1245184,
+      "steps": 200
+    }
+  },
+  "misses": {
+    "base": [
+      {
+        "text": "expense: heroku - subscription - 17652.80 Rs cheers",
+        "gold": {
+          "vendor": "Heroku",
+          "date": null,
+          "amount": 17652.8,
+          "currency": "INR",
+          "category": "software",
+          "paid_with": null
+        },
+        "slice": "undated",
+        "reply": "{\n  \"vendor\": \"Heroku\",\n  \"date\": \"2022-01-01\",\n  \"amount\": 17652.80,\n  \"currency\": \"INR\",\n  \"category\": \"software\",\n  \"paid_with\": \"card\"\n}"
+      },
+      {
+        "text": "receipt: flight to Denver, 18,150 JPY, IndiGo. paid by card",
+        "gold": {
+          "vendor": "IndiGo",
+          "date": null,
+          "amount": 18150.0,
+          "currency": "JPY",
+          "category": "travel",
+          "paid_with": "card"
+        },
+        "slice": "undated",
+        "reply": "{\n  \"vendor\": \"IndiGo\",\n  \"date\": \"2022-01-18\",\n  \"amount\": 18150,\n  \"currency\": \"JPY\",\n  \"category\": \"travel\",\n  \"paid_with\": \"card\"\n}"
+      },
+      {
+        "text": "receipt: Rosa's Thai: $108.00 (coffee meeting), 2026-04-15, wire",
+        "gold": {
+          "vendor": "Rosa's Thai",
+          "date": "2026-04-15",
+          "amount": 108.0,
+          "currency": "USD",
+          "category": "meals",
+          "paid_with": "transfer"
+        },
+        "slice": "dated",
+        "reply": "{\n  \"vendor\": \"Rosa's Thai\",\n  \"date\": \"2026-04-15\",\n  \"amount\": 108,\n  \"currency\": \"USD\",\n  \"category\": \"meal\",\n  \"paid_with\": \"transfer\"\n}"
+      },
+      {
+        "text": "for reimbursement: Udemy: 64.00 bucks (stock photos). mastercard!",
+        "gold": {
+          "vendor": "Udemy",
+          "date": null,
+          "amount": 64.0,
+          "currency": "USD",
+          "category": "other",
+          "paid_with": "card"
+        },
+        "slice": "undated",
+        "reply": "{\n  \"vendor\": \"Udemy\",\n  \"date\": \"2022-01-01\",\n  \"amount\": 64.0,\n  \"currency\": \"USD\",\n  \"category\": \"software\",\n  \"paid_with\": \"card\"\n}"
+      },
+      {
+        "text": "note to self - paid Bistro Verde Rs 6,227.95 for coffees (card) thx",
+        "gold": {
+          "vendor": "Bistro Verde",
+          "date": null,
+          "amount": 6227.95,
+          "currency": "INR",
+          "category": "meals",
+          "paid_with": "card"
+        },
+        "slice": "undated",
+        "reply": "```json\n{\n  \"vendor\": \"Bistro Verde\",\n  \"date\": \"2023-04-01\",\n  \"amount\": 6227.95,\n  \"currency\": \"INR\",\n  \"category\": \"meals\",\n  \"paid_with\": \"card\"\n}\n```"
+      },
+      {
+        "text": "hey can you log this: paid transport for london €482.00 for taxi (visa) (work)",
+        "gold": {
+          "vendor": "Transport for London",
+          "date": null,
+          "amount": 482.0,
+          "currency": "EUR",
+          "category": "travel",
+          "paid_with": "card"
+        },
+        "slice": "undated",
+        "reply": "{\n  \"vendor\": \"taxi\",\n  \"date\": \"2022-01-01\",\n  \"amount\": 482,\n  \"currency\": \"EUR\",\n  \"category\": \"travel\",\n  \"paid_with\": \"card\"\n}"
+      },
+      {
+        "text": "hey can you log this: keyboard (Best Buy) 124 USD cheers",
+        "gold": {
+          "vendor": "Best Buy",
+          "date": null,
+          "amount": 124.0,
+          "currency": "USD",
+          "category": "office",
+          "paid_with": null
+        },
+        "slice": "undated",
+        "reply": "{\n  \"vendor\": \"Best Buy\",\n  \"date\": \"2022-01-01\",\n  \"amount\": 124,\n  \"currency\": \"USD\",\n  \"category\": \"office\",\n  \"paid_with\": \"card\"\n}"
+      },
+      {
+        "text": "claim - 583.20 eur at Taj Hotel for 3 nights on apr 17 2026, bacs cheers",
+        "gold": {
+          "vendor": "Taj Hotel",
+          "date": "2026-04-17",
+          "amount": 583.2,
+          "currency": "EUR",
+          "category": "lodging",
+          "paid_with": "transfer"
+        },
+        "slice": "dated",
+        "reply": "{\n  \"vendor\": \"Taj Hotel\",\n  \"date\": \"2026-04-17\",\n  \"amount\": 583.2,\n  \"currency\": \"EUR\",\n  \"category\": \"lodging\",\n  \"paid_with\": \"card\"\n}"
+      }
+    ],
+    "run1": [
+      {
+        "text": "expense: heroku - subscription - 17652.80 Rs cheers",
+        "gold": {
+          "vendor": "Heroku",
+          "date": null,
+          "amount": 17652.8,
+          "currency": "INR",
+          "category": "software",
+          "paid_with": null
+        },
+        "slice": "undated",
+        "reply": "{\"vendor\": \"Heroku\", \"date\": \"2022-01-01\", \"amount\": 17652.8, \"currency\": \"INR\", \"category\": \"software\", \"paid_with\": null}"
+      },
+      {
+        "text": "receipt: flight to Denver, 18,150 JPY, IndiGo. paid by card",
+        "gold": {
+          "vendor": "IndiGo",
+          "date": null,
+          "amount": 18150.0,
+          "currency": "JPY",
+          "category": "travel",
+          "paid_with": "card"
+        },
+        "slice": "undated",
+        "reply": "{\"vendor\": \"IndiGo\", \"date\": \"2022-01-18\", \"amount\": 18150.0, \"currency\": \"JPY\", \"category\": \"travel\", \"paid_with\": \"card\"}"
+      },
+      {
+        "text": "for reimbursement: Udemy: 64.00 bucks (stock photos). mastercard!",
+        "gold": {
+          "vendor": "Udemy",
+          "date": null,
+          "amount": 64.0,
+          "currency": "USD",
+          "category": "other",
+          "paid_with": "card"
+        },
+        "slice": "undated",
+        "reply": "{\"vendor\": \"Udemy\", \"date\": \"2022-01-01\", \"amount\": 64.0, \"currency\": \"USD\", \"category\": \"software\", \"paid_with\": \"card\"}"
+      },
+      {
+        "text": "note to self - paid Bistro Verde Rs 6,227.95 for coffees (card) thx",
+        "gold": {
+          "vendor": "Bistro Verde",
+          "date": null,
+          "amount": 6227.95,
+          "currency": "INR",
+          "category": "meals",
+          "paid_with": "card"
+        },
+        "slice": "undated",
+        "reply": "{\"vendor\": \"Bistro Verde\", \"date\": \"2022-01-01\", \"amount\": 6227.95, \"currency\": \"INR\", \"category\": \"meals\", \"paid_with\": \"card\"}"
+      },
+      {
+        "text": "hey can you log this: paid transport for london €482.00 for taxi (visa) (work)",
+        "gold": {
+          "vendor": "Transport for London",
+          "date": null,
+          "amount": 482.0,
+          "currency": "EUR",
+          "category": "travel",
+          "paid_with": "card"
+        },
+        "slice": "undated",
+        "reply": "{\"vendor\": \"Taxi\", \"date\": \"2022-01-01\", \"amount\": 482.0, \"currency\": \"EUR\", \"category\": \"travel\", \"paid_with\": \"card\"}"
+      },
+      {
+        "text": "hey can you log this: keyboard (Best Buy) 124 USD cheers",
+        "gold": {
+          "vendor": "Best Buy",
+          "date": null,
+          "amount": 124.0,
+          "currency": "USD",
+          "category": "office",
+          "paid_with": null
+        },
+        "slice": "undated",
+        "reply": "{\"vendor\": \"Best Buy\", \"date\": \"2022-03-17\", \"amount\": 124.0, \"currency\": \"USD\", \"category\": \"office\", \"paid_with\": null}"
+      },
+      {
+        "text": "online course (Coursera) 76.00 euros, 2026/05/12, bank transfer!",
+        "gold": {
+          "vendor": "Coursera",
+          "date": "2026-05-12",
+          "amount": 76.0,
+          "currency": "EUR",
+          "category": "other",
+          "paid_with": "transfer"
+        },
+        "slice": "dated",
+        "reply": "{\"vendor\": \"Coursera\", \"date\": \"2026-05-12\", \"amount\": 76.0, \"currency\": \"EUR\", \"category\": \"software\", \"paid_with\": \"transfer\"}"
+      },
+      {
+        "text": "pls add stock photos (usps) 13,268 JPY, visa (work)",
+        "gold": {
+          "vendor": "USPS",
+          "date": null,
+          "amount": 13268.0,
+          "currency": "JPY",
+          "category": "other",
+          "paid_with": "card"
+        },
+        "slice": "undated",
+        "reply": "{\"vendor\": \"USPS\", \"date\": \"2022-01-01\", \"amount\": 13268.0, \"currency\": \"JPY\", \"category\": \"other\", \"paid_with\": \"card\"}"
+      }
+    ],
+    "run2": [
+      {
+        "text": "hey can you log this: paid transport for london €482.00 for taxi (visa) (work)",
+        "gold": {
+          "vendor": "Transport for London",
+          "date": null,
+          "amount": 482.0,
+          "currency": "EUR",
+          "category": "travel",
+          "paid_with": "card"
+        },
+        "slice": "undated",
+        "reply": "{\"vendor\": \"Taxi\", \"date\": null, \"amount\": 482.0, \"currency\": \"EUR\", \"category\": \"travel\", \"paid_with\": \"card\"}"
+      },
+      {
+        "text": "3 nights (Travelodge) quid 593.26 (paid by card)!",
+        "gold": {
+          "vendor": "Travelodge",
+          "date": null,
+          "amount": 593.26,
+          "currency": "GBP",
+          "category": "lodging",
+          "paid_with": "card"
+        },
+        "slice": "undated",
+        "reply": "{\"vendor\": \"Travelodge\", \"date\": null, \"amount\": 593.26, \"currency\": \"GBP\", \"category\": \"travel\", \"paid_with\": \"card\"}"
+      },
+      {
+        "text": "note to self - 2 seats from linear, yen 51978 thx",
+        "gold": {
+          "vendor": "Linear",
+          "date": null,
+          "amount": 51978.0,
+          "currency": "JPY",
+          "category": "software",
+          "paid_with": null
+        },
+        "slice": "undated",
+        "reply": "{\"vendor\": \"Linear\", \"date\": null, \"amount\": 51978.0, \"currency\": \"JPY\", \"category\": \"other\", \"paid_with\": null}"
+      },
+      {
+        "text": "pls add airtable - team plan - ¥31,050 — date 2026-03-11. on the card ta",
+        "gold": {
+          "vendor": "Airtable",
+          "date": "2026-03-11",
+          "amount": 31050.0,
+          "currency": "JPY",
+          "category": "software",
+          "paid_with": "card"
+        },
+        "slice": "dated",
+        "reply": "{\"vendor\": \"Airtable - Team Plan\", \"date\": \"2026-03-11\", \"amount\": 31050.0, \"currency\": \"JPY\", \"category\": \"software\", \"paid_with\": \"card\"}"
+      },
+      {
+        "text": "expense: kindle - courier - 9,095 rupees cheers",
+        "gold": {
+          "vendor": "Kindle",
+          "date": null,
+          "amount": 9095.0,
+          "currency": "INR",
+          "category": "other",
+          "paid_with": null
+        },
+        "slice": "undated",
+        "reply": "{\"vendor\": \"Courier\", \"date\": null, \"amount\": 9095.0, \"currency\": \"INR\", \"category\": \"other\", \"paid_with\": null}"
+      },
+      {
+        "text": "INR 9119.65 at Zapier for api credits.",
+        "gold": {
+          "vendor": "Zapier",
+          "date": null,
+          "amount": 9119.65,
+          "currency": "INR",
+          "category": "software",
+          "paid_with": null
+        },
+        "slice": "undated",
+        "reply": "{\"vendor\": \"Zapier\", \"date\": null, \"amount\": 9119.65, \"currency\": \"INR\", \"category\": \"other\", \"paid_with\": null}"
+      },
+      {
+        "text": "bus fare (british airways) 215.20 gbp (nov 21 2026) (cash) cheers",
+        "gold": {
+          "vendor": "British Airways",
+          "date": "2026-11-21",
+          "amount": 215.2,
+          "currency": "GBP",
+          "category": "travel",
+          "paid_with": "cash"
+        },
+        "slice": "dated",
+        "reply": "{\"vendor\": \"British Airways\", \"date\": \"2021-11-21\", \"amount\": 215.2, \"currency\": \"GBP\", \"category\": \"travel\", \"paid_with\": \"cash\"}"
+      },
+      {
+        "text": "note to self - reliance digital: 17,928 jpy (desk lamp) (bacs) (work)",
+        "gold": {
+          "vendor": "Reliance Digital",
+          "date": null,
+          "amount": 17928.0,
+          "currency": "JPY",
+          "category": "office",
+          "paid_with": "transfer"
+        },
+        "slice": "undated",
+        "reply": "{\"vendor\": \"Rely Digital\", \"date\": null, \"amount\": 17928.0, \"currency\": \"JPY\", \"category\": \"office\", \"paid_with\": \"transfer\"}"
+      }
+    ]
+  },
+  "undated_base": 0.05,
+  "undated_run1": 0.0,
+  "undated_run2": 0.88,
+  "quants": {
+    "q4_k_m": {
+      "file": "expenses-q4_k_m.gguf",
+      "n": 200,
+      "exact_plain": 0.835,
+      "valid_plain": 0.995,
+      "agreement": 0.845,
+      "ms_per_note": 1012.8,
+      "forced": {
+        "valid": 1.0,
+        "exact": 0.84
+      }
+    },
+    "q8_0": {
+      "file": "expenses-q8_0.gguf",
+      "n": 200,
+      "exact_plain": 0.905,
+      "valid_plain": 0.995,
+      "agreement": 0.975,
+      "ms_per_note": 920.3,
+      "forced": {
+        "valid": 1.0,
+        "exact": 0.905
+      }
+    }
+  },
+  "export": {
+    "key": "25f15d3eef4df921eea0cb04e60da47c1512f61853e744e435a2e1fbc04568fa",
+    "run": "run2",
+    "files": {
+      "q4_k_m": {
+        "file": "expenses-q4_k_m.gguf",
+        "bytes": 986047808,
+        "sha256": "8187bba6f250b6b874ebcc879acd732ed8fbb8c8f3e8873e4107052448f79144"
+      },
+      "q8_0": {
+        "file": "expenses-q8_0.gguf",
+        "bytes": 1646572352,
+        "sha256": "df7c0332926ccf58a4eea648b9124b6f912fa0f5fb02d3291d297305fea74c7b"
+      }
+    },
+    "n_merged": 64,
+    "quantized": true,
+    "seconds": 19.3,
+    "peak_gb": 9.59,
+    "file": "expenses-q8_0.gguf",
+    "bytes": 1646572352,
+    "sha256": "df7c0332926ccf58a4eea648b9124b6f912fa0f5fb02d3291d297305fea74c7b",
+    "kind": "q8_0"
+  },
+  "exact_base": 0.245,
+  "exact_shipped": 0.905,
+  "served_valid_rate": 1.0,
+  "seconds": 634.1,
+  "peak_gb": 10.83,
+  "minutes_stated": 11,
+  "gb_stated": 11,
+  "passed": true,
+  "tiny": false
+}

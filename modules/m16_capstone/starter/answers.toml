@@ -1,0 +1,47 @@
+# M16 understanding checks. Put your answer between the quotes, then run: make check M=16
+# There are six questions. Numbers like "12", choices as a single letter like "b".
+# Predict first, then check yourself in lesson.ipynb. Stuck? make hint M=16 EX=q1
+
+[q1]
+question = """A test note also appears, word for word, in a training file. What does the score on that note mostly measure?
+  a) How well the model reads notes it has never met, which is what a test set is for, only measured more precisely than usual
+  b) Whether the model remembers that note from training, which says little about how it will do on notes it meets later
+  c) Nothing at all, because the scorer notices notes that also appear in training and quietly drops them from the results
+  d) How well the base model did on it, because a note seen in training is always answered by the base weights alone"""
+answer = ""
+
+[q2]
+question = """In the reference run, run 1 (every training note dated) got 0% of the undated test notes exactly right, and run 2 (about one note in five undated) 88%. How many percentage points better is run 2 on that slice? A whole number."""
+answer = ""
+
+[q3]
+question = """capstone.py trains on one fixed spelling of each record: keys in the schema's order, the same spaces every time. Why does that help?
+  a) llama.cpp can only read JSON whose keys are in the schema's order, so any other order would fail as soon as the model is served
+  b) A fixed spelling makes the GGUF file smaller after quantization, because repeated byte patterns compress better in Q4_K_M
+  c) Every other spelling of the same record would count as wrong in the loss, so the model would spend effort guessing a spelling
+  d) json.loads refuses keys that come in a different order, so parse_record would return None for every other spelling of them"""
+answer = ""
+
+[q4]
+question = """With the schema forced, every served reply was a valid record. What can still be wrong with a reply?
+  a) Nothing: a valid record means every value was read from the note, since the grammar only allows values that appear in the text
+  b) The JSON itself can still be broken, because the grammar checks which keys there are but not the brackets and the quotes around them
+  c) The order of the keys, because the grammar allows them in any order and the checkpoint needs them in the order of the schema
+  d) The values: a vendor or an amount can be valid and still not be what the note says, since the grammar only limits the next token"""
+answer = ""
+
+[q5]
+question = """Run 2 got undated notes right far more often than run 1. What was different about run 2?
+  a) Only its training notes: the same number and vendors, but about one in five has no date, so the gold record shows "date": null
+  b) It trained for twice as many steps with a higher learning rate, so it learned the whole task more thoroughly than run 1 had
+  c) Its test set had more dated notes, because the slices are drawn again for every run and run 2 happened to get easier ones
+  d) It started from run 1's adapter instead of from the base model, so it had twice as much training as run 1 had in total"""
+answer = ""
+
+[q6]
+question = """You pick the code-helper track: a small model that writes functions for one library. After SFT, what fits best, and why?
+  a) DPO on pairs ranked by an LLM judge, because unit tests can't tell whether a piece of code works, only whether it looks tidy
+  b) GRPO with a reward from running unit tests on the model's code, because a program can check the answer with no reference reply
+  c) Nothing more: SFT alone always reaches the best that a model of this size can do, so a larger test set is the only thing to add
+  d) Quantizing to Q8_0 instead of Q4_K_M, because code needs more precise weights than text does, and that matters more than training"""
+answer = ""

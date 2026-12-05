@@ -1,0 +1,29 @@
+[q1]
+kind = "choice"
+answer = "b"
+why = "A leaked note can be answered from memory, so its score is about memory, not reading. That's why the check stage stops on exact leakage and the card reports it. Section 2."
+
+[q2]
+kind = "number"
+answer = "88"
+why = "88 - 0 = 88. Run 1 never saw a note without a date, so it always wrote one. Its overall score was still high, so only the by-slice table shows how badly it does on undated notes. Section 5."
+
+[q3]
+kind = "choice"
+answer = "c"
+why = "The loss compares the model's tokens with the target's tokens. With one spelling, all of the learning goes into reading the note, none into guessing the format. Section 4."
+
+[q4]
+kind = "choice"
+answer = "d"
+why = "A grammar decides which tokens may come next: the keys, the types, the allowed values. It doesn't know what the note says, so a valid record can still have the wrong vendor. Section 7."
+
+[q5]
+kind = "choice"
+answer = "a"
+why = "Everything but the data was the same: the base model, the settings, the steps, the vendors, the test set. A model learns only what its data shows; with undated notes in it, null becomes an answer it can give. Section 6."
+
+[q6]
+kind = "choice"
+answer = "b"
+why = "Code has an answer a program can check: run the tests. That is a verifiable reward, the setting GRPO is built for (M13). Section 9."

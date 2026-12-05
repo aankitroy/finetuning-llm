@@ -298,3 +298,18 @@ def test_render_text_lists_steps_for_the_next_module(root):
     assert "Steps for M05" in out
     assert "1. ○ Run the lesson" in out and "0 of 3 cells run" in out
     assert "$ uv run jupyter lab" in out
+
+
+def test_writeup_step(root):
+    toml = root / "modules" / "m05_x" / "module.toml"
+    toml.write_text(MANIFEST + '[[steps]]\nkind = "writeup"\ntitle = "Write it up"\ndetail = "d"\n'
+                    'file = "outputs/m05/writeup.md"\n')  # fmt: skip
+    assert step(guide(root), "writeup")["status"] == "todo"
+    out = root / "outputs/m05"
+    out.mkdir(parents=True)
+    (out / "writeup.md").write_text("# Mine\n\n## A\n\n<!-- replace this: why -->\n")
+    s = step(guide(root), "writeup")
+    assert s["status"] == "in_progress" and "1 section" in s["progress"]
+    (out / "writeup.md").write_text("# Mine\n\n## A\n\nAll mine.\n")
+    s = step(guide(root), "writeup")
+    assert s["status"] == "done" and s["progress"] == "Written"

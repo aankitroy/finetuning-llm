@@ -216,6 +216,18 @@ def _train(root: Path, module: Module, step: dict, attempts) -> dict:
     return out
 
 
+def _writeup(root: Path, module: Module, step: dict, attempts) -> dict:
+    """A write-up made from a template: done once no "replace this" placeholder is left."""
+    f = Path(root) / step["file"]
+    if not f.exists():
+        return {"status": "todo", "progress": "Not started", "note": ""}
+    left = f.read_text(errors="replace").count("<!-- replace this")
+    if left:
+        word = "section" if left == 1 else "sections"
+        return {"status": "in_progress", "progress": f"{left} {word} still to write", "note": ""}
+    return {"status": "done", "progress": "Written", "note": ""}
+
+
 def _checkpoint(root: Path, module: Module, step: dict, attempts) -> dict:
     if any(a.get("passed") for a in attempts):
         return {"status": "done", "progress": "Passed", "note": ""}
@@ -236,6 +248,7 @@ _KINDS = {
     "exercises": _exercises,
     "answers": _answers,
     "train": _train,
+    "writeup": _writeup,
     "checkpoint": _checkpoint,
 }
 

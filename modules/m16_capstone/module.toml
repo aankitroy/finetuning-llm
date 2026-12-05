@@ -2,13 +2,84 @@ id = "m16"
 title = "Build a domain specialist end to end"
 part = "Capstone"
 order = 16
-summary = "Pick a track and ship a specialist model with data, eval and export."
-est_minutes = 600
+summary = "Take a new task from data to a served model: check the data, train, score against the base model by slice, fix the data, export and serve with the JSON forced, and write it up."
+est_minutes = 360
 
 [next]
-start = "Read modules/m16_capstone/README.md, then open lesson.ipynb"
+start = "Watch the video on the dashboard, then read modules/m16_capstone/README.md and open lesson.ipynb"
 finish = "make check M=16"
-why = "Your capstone has a dataset card, eval report and exported model"
+why = "Your shipped model beats the base model with an interval above zero, the served file gives the same answers, and your dataset card, report and write-up are done"
 
 [artifacts]
 any = ["outputs/m16/*"]
+
+[[metrics]]
+key = "exact_base"
+label = "Base model: notes with every field right"
+better = "higher"
+
+[[metrics]]
+key = "exact_shipped"
+label = "Your shipped model: notes with every field right"
+better = "higher"
+
+[[metrics]]
+key = "undated_run1"
+label = "Run 1 (every note dated): undated notes right"
+better = "higher"
+
+[[metrics]]
+key = "undated_run2"
+label = "Run 2 (some notes undated): undated notes right"
+better = "higher"
+
+[[metrics]]
+key = "served_valid_rate"
+label = "Served with the schema forced: valid records"
+better = "higher"
+
+[[steps]]
+kind = "video"
+title = "Watch the video"
+detail = "A 5-minute narrated animation of the whole capstone: messy notes and the record each should give, a data check and a dataset card, a model that gets better overall and fails every note without a date, the data fix, and a served file that can only write valid JSON. Watch it first, with the sound on (captions too)."
+
+[[steps]]
+kind = "lesson"
+title = "Run the lesson"
+detail = "Open the notebook and run every cell, top to bottom. It looks at the data, checks it for leakage, asks the base model for a few records, scores them by field and by slice, reads what training did (from your run, or the course's reference run), and forces a schema on a served model. When a cell says Predict, write your guess down before running it. Save the notebook (Cmd-S) so your progress shows here."
+command = "uv run jupyter lab modules/m16_capstone/lesson.ipynb"
+file = "lesson.ipynb"
+
+[[steps]]
+kind = "exercises"
+title = "Write the exercises"
+detail = "Open exercises.py and replace each `raise NotImplementedError` with your code, following the numbered steps. They are the parts that belong to the task: the reply to train on, reading a reply, checking a record, scoring each field and each slice, and the leakage check. Run make check M=16 as often as you like."
+command = "make check M=16"
+file = "exercises.py"
+
+[[steps]]
+kind = "answers"
+title = "Answer the understanding checks"
+detail = "Open answers.toml and put your answer between the quotes for each question. Predict first, then check yourself in the notebook."
+command = "make check M=16"
+file = "answers.toml"
+
+[[steps]]
+kind = "train"
+title = "Run the capstone"
+detail = "Checks the data and writes the dataset card, trains two LoRA runs (every note dated, then some undated), scores the base model and both runs on 200 test notes by field and by slice, exports run 2 as Q4_K_M and Q8_0 GGUF files with your M14 code, serves each with your M15 code (plain and with the schema forced), and ships the smaller one that still agrees with MLX. Uses your exercises from M7, M10, M11, M14 and M15. It takes about 11 minutes and about 11 GB."
+command = "uv run python modules/m16_capstone/capstone.py"
+file = "outputs/m16/expenses/run.json"
+metric = "exact_shipped"
+
+[[steps]]
+kind = "writeup"
+title = "Write it up"
+detail = "Open outputs/m16/expenses/writeup.md (capstone.py made it from a template) and write each section in your own words, with numbers from report.md and dataset_card.md: what you built, the data, what worked, what didn't, what you'd do next."
+file = "outputs/m16/expenses/writeup.md"
+
+[[steps]]
+kind = "checkpoint"
+title = "Pass the checkpoint"
+detail = "Checks your exercises, your answers, your run and your write-up together: the data check passed with nothing leaked, the shipped model beats the base model with an interval above zero, the by-slice table is there, the served file agrees with MLX and writes valid records with the schema forced, and every deliverable is there."
+command = "make check M=16"

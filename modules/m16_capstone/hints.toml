@@ -1,0 +1,67 @@
+# Hints for `make hint M=16 EX=<id>`. `make solution` shows the reference answer.
+
+[[exercise]]
+id = "1"
+test = "test_target_of_a_record"
+name = "target"
+hint = "Build a new dict with the keys in the order given, then json.dumps it. ensure_ascii=False keeps letters like é as they are. Section 4."
+
+[[exercise]]
+id = "2"
+test = "test_parse_record_reads_an_object"
+name = "parse_record"
+hint = "Strip, take off a ``` fence if there is one (its first line and a closing ```), then json.loads inside try/except ValueError. Only a dict counts as a record. Section 3."
+
+[[exercise]]
+id = "3"
+test = "test_check_record_names_the_problem"
+name = "check_record"
+hint = "Extra keys first, then one pass over schema['fields']: missing, null (allowed only if nullable), then the type. isinstance(True, int) is True in Python, so check for bool first. A date must be 10 characters and date.fromisoformat must accept it. Section 1."
+
+[[exercise]]
+id = "4"
+test = "test_field_matches_names_wrong_fields"
+name = "field_matches"
+hint = "One True/False per field in schema order. If pred isn't a dict, or lacks the key, it's False. Text: strip and lower both sides. Numbers: abs(got - want) < 0.005, but never for a bool. Anything else: ==. Section 5."
+
+[[exercise]]
+id = "5"
+test = "test_by_slice"
+name = "by_slice"
+hint = "Group the scores by row[key] in a dict of lists, then return 'all' first and each slice in sorted order, each the mean of its scores. float(True) is 1.0. Section 5."
+
+[[exercise]]
+id = "6"
+test = "test_leakage"
+name = "leakage"
+hint = "Make two sets from train: the texts as they are, and normalise()d. Count test texts found in each (the normalised count includes the exact ones). Overlap is the share of test_vendors in train_vendors; 0.0 when there are none. Section 2."
+
+[[exercise]]
+id = "q1"
+test = "test_understanding[q1]"
+hint = "Section 2: what does a test note that also appears in training measure?"
+
+[[exercise]]
+id = "q2"
+test = "test_understanding[q2]"
+hint = "Section 5: read both runs' exact match on the undated slice, not on all notes, and subtract."
+
+[[exercise]]
+id = "q3"
+test = "test_understanding[q3]"
+hint = "Section 4: how many correct JSON spellings does one record have, and what does the loss do with the others?"
+
+[[exercise]]
+id = "q4"
+test = "test_understanding[q4]"
+hint = "Section 7: a grammar decides which tokens may come next. Does it know which vendor the note names?"
+
+[[exercise]]
+id = "q5"
+test = "test_understanding[q5]"
+hint = "Section 6: which training file did each run use, and what is in one that isn't in the other?"
+
+[[exercise]]
+id = "q6"
+test = "test_understanding[q6]"
+hint = "Section 9 and the README's tracks: which of them have a right answer code can check, and which need a preference or a reward?"

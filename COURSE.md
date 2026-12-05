@@ -179,11 +179,15 @@ Each module lists **Goal**, **You'll build**, **Checkpoint** (the auto-graded ch
 ### Capstone
 
 #### M16 · Build a domain specialist end to end
-Pick one track, or propose your own:
-1. **Support bot:** answers in a company's voice from its docs (SFT + DPO).
-2. **Structured extractor:** reliable JSON output from messy text (SFT + format eval).
-3. **Code helper:** a small model that's good at one library or language (SFT + unit-test reward via GRPO).
-4. **Personal writing style:** a model that writes like you (data curation focus).
+- **Goal:** take a task you haven't seen from data to a served model, on your own code, and find out honestly whether it got better.
+- **You'll build:** the guided track is a structured extractor: messy expense notes → one JSON record (vendor, date, amount, currency, category, payment). You write the task's pieces (the canonical reply, reading a reply, checking a record against the schema, scoring each field and each slice, the leakage check); one command, `capstone.py`, runs the whole loop with them and your M7, M10, M11, M14 and M15 code: data check and dataset card → two LoRA runs on Qwen2.5-1.5B-Instruct (every note dated, then one note in five undated) → scoring against the base model by field and by slice → export as Q4_K_M and Q8_0 → serving with the JSON schema forced → report. Then you write it up.
+- **Concepts:** dataset cards, leakage and held-out slices, canonical targets, exact match vs per-field accuracy, finding a gap by slice and fixing it in the data, measuring what quantization costs on your task, constrained decoding.
+- **Checkpoint:** the shipped run beats the base model with an interval above zero, the by-slice table is there, the served file gives the same records as MLX at least 90% of the time and only valid records with the schema forced, and the dataset card, configs, report, GGUF and write-up are all there.
+- **Other tracks:** `capstone.py --task DIR` runs any task folder (a `task.toml`, data, and a schema or a scoring function). The README describes the other tracks in those terms; they're yours to try, not graded:
+  1. **Support bot:** answers in a company's voice from its docs (SFT + DPO).
+  2. **Structured extractor:** reliable JSON output from messy text (SFT + format eval): the guided track.
+  3. **Code helper:** a small model that's good at one library or language (SFT + unit-test reward via GRPO).
+  4. **Personal writing style:** a model that writes like you (data curation focus).
 
 **Deliverables:** dataset card, training config, eval report against the base model, exported GGUF, a short write-up of what worked and what didn't.
 
@@ -272,7 +276,7 @@ finetuning-llm/
 2. **Core path:** M2 → M4 → M5 → M6 → M7. This is the minimum viable course and teaches the essence.
 3. **Scale and data:** M8, M9, M10, M11.
 4. **Advanced:** M12, M13.
-5. **Shipping:** M14, M15, then capstone templates.
+5. **Shipping:** M14, M15, then the capstone (M16).
 6. **Polish:** M1 and M3 deep dives, stretch goals, diagrams, troubleshooting FAQ.
 7. **Beyond text (optional):** M17, M18, M19, after the core course. Each one starts by measuring memory and speed on the reference Mac.
 
