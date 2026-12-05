@@ -106,12 +106,14 @@ def _try(name: str, number: int, fn, *args):
                             "make check M=17 shows which test it fails.") from e  # fmt: skip
 
 
-def preflight(ex) -> None:
-    """Call every exercise once on something small, so a problem stops us before the model."""
+def preflight(ex, variant: str = "default") -> None:
+    """Call every exercise once on something small, with what this run will give it, so a
+    problem stops us before the model loads."""
+    split, parts = VARIANTS[variant]
     for name, number, args in [
         ("patches", 1, (512, 16)),
         ("pixel_shuffle_shape", 2, (1024, 768, 4)),
-        ("image_tokens", 3, (384, 512, 2048, 512, 64, False)),
+        ("image_tokens", 3, (384, 512, 2048, 512, 64, split)),
     ]:
         _try(name, number, getattr(ex, name), *args)
     msgs = _try("vlm_messages", 4, ex.vlm_messages, "Read it.")
@@ -121,7 +123,7 @@ def preflight(ex) -> None:
     if labels != [-100, -100, 9, 10]:
         raise ExerciseError(f"answer_labels([7, 8, 9, 10], 2) should be [-100, -100, 9, 10], "
                             f"not {labels!r}")  # fmt: skip
-    _try("lora_target_regex", 6, ex.lora_target_regex, ["text"])
+    _try("lora_target_regex", 6, ex.lora_target_regex, parts)
 
 
 # --- the model ---
@@ -146,8 +148,8 @@ def load_model(tiny: bool, answers: dict | None = None):
         return _from_pretrained()
     except OSError as e:
         raise MissingStep(
-            f"Couldn't load {MODEL} (about 1 GB, downloaded the first time): {e}. Check the "
-            "internet connection and the disk space, then run train.py again."
+            f"Couldn't load {MODEL} (about 1 GB, downloaded the first time). Check the internet "
+            "connection and the disk space, then run train.py again."
         ) from e
 
 
@@ -387,7 +389,7 @@ def markdown(run: dict) -> str:
 
 def run(args) -> dict:
     ex = load_exercise(MODULE_DIR)
-    preflight(ex)
+    preflight(ex, args.variant)
     tiny, variant = args.tiny, args.variant
     split, parts = VARIANTS[variant]
     start = time.perf_counter()
@@ -443,7 +445,7 @@ def finish(run: dict) -> None:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--tiny", action="store_true", help="a quick dry run with a tiny fake model")
-    ap.add_argument("--tiles", action="store_true", help="stretch: tiled images (~6 min, ~14 GB)")
+    ap.add_argument("--tiles", action="store_true", help="stretch: tiled images (~9 min, ~14 GB)")
     ap.add_argument("--connector", action="store_true", help="stretch: train the projector too")
     ap.add_argument("--stage", choices=["base", "train"], help=argparse.SUPPRESS)
     ap.add_argument("--variant", default=None, help=argparse.SUPPRESS)

@@ -79,7 +79,7 @@ def test_render_text_contains_next(tmp_path):
 def test_render_text_lists_modules():
     out = render_text(compute_state(REPO_ROOT))
     assert "M06" in out and "LoRA from scratch" in out
-    assert "/ 17" in out
+    assert "/ 18" in out
 
 
 def test_api_state_is_strict_json(server, tmp_path):

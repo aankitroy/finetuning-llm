@@ -128,3 +128,44 @@ def test_a_crash_while_training_writes_no_run(env, monkeypatch):
     with pytest.raises(KeyboardInterrupt):
         train.main(["--tiny"])
     assert not (out / "run.json").exists()
+
+
+@pytest.mark.parametrize("variant, name, number", [("tiles", "image_tokens", 3),
+                                                   ("connector", "lora_target_regex", 6)])  # fmt: skip
+def test_preflight_checks_what_the_variant_uses(monkeypatch, variant, name, number):
+    monkeypatch.setenv("FTCOURSE_SOLUTIONS", "1")
+    ex = load_exercise(MODULE)
+    split, parts = train.VARIANTS[variant]
+    real = getattr(ex, name)
+
+    class Broken:
+        def __getattr__(self, attr):
+            return getattr(ex, attr)
+
+    def only_default(*args):  # works for the default run, raises for this variant's argument
+        if (name == "image_tokens" and args[-1]) or (
+            name == "lora_target_regex" and "connector" in args[0]
+        ):
+            raise ValueError("not handled")
+        return real(*args)
+
+    setattr(Broken, name, staticmethod(only_default))
+    train.preflight(Broken(), "default")
+    with pytest.raises(train.ExerciseError, match=rf"{name} \(exercise {number}\)"):
+        train.preflight(Broken(), variant)
+
+
+def test_a_missing_model_message_is_one_line(monkeypatch):
+    def offline(*a, **k):
+        raise OSError("We couldn't connect to 'https://huggingface.co'.\nCheck your internet...")
+
+    monkeypatch.setattr(train, "_from_pretrained", offline)
+    with pytest.raises(train.MissingStep) as e:
+        train.load_model(tiny=False)
+    assert "\n" not in str(e.value) and "couldn't connect" not in str(e.value)
+
+
+def test_the_tiles_help_states_the_measured_time():
+    ref = json.loads((MODULE / "data" / "reference_run.json").read_text())
+    minutes = round(ref["variants"]["tiles"]["seconds"] / 60)
+    assert f"~{minutes} min" in (MODULE / "train.py").read_text()

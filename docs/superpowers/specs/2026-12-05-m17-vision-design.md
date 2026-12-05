@@ -157,3 +157,10 @@ match scored with the learner's M16 code; stretch: projector, tiling).
 Font list and receipt layout details, the exact number of training steps (one pass of 600 is the
 spike's; more if cheap), tiny mode's mechanism, the checkpoint thresholds after a real run (set
 with margin), lesson cell details, video scenes.
+
+## Changed during the build (measured)
+
+- **Tiling.** The spike's "tiled does worse" (58% vs 67%) didn't reproduce in the reference run: tiled 74% vs one tile 69%, a difference of +5 (−1 to +11) that may be noise, at 3.7× the time and 3.6× the memory. Lesson, README, video and q2 say exactly that; one tile stays the default.
+- **The projector.** `--connector` measured +9 points (+2 to +17) over the default for nothing extra. The default stays language-model-only (the cleaner lesson); the README reports the gain as the stretch's payoff.
+- **Reference run:** base 0% → tuned 69% (60 to 78) every field right; 99% valid; reloaded adapter identical; about 4 minutes, peak 3.7 GB.
+- **Dashboard total:** 18 modules (M0–M17).
