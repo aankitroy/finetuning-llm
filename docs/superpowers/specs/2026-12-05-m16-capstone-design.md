@@ -216,3 +216,9 @@ narrow-run1 show the unseen regression; re-measure), set sizes (≈900 train per
 200 test), whether run2 needs more steps, the `response_format` payload shape llama-server
 12774 accepts (verify), Q4 agreement threshold (measure, then set with margin), tiny-mode
 details, exact lesson cells and video scenes.
+
+## Changed during the build (measured)
+
+- **The guided story.** With the course's LoRA settings (alpha 16, rank 8: scale 2) run 1 never memorised the narrow vendor list (unseen vendors 98–99% right in four configurations); the spike's regression came from mlx-lm's command-line default scale of 20. The story became **dated vs mixed** data: run 1 trains on `dated.jsonl` (every note has a date), run 2 on `mixed.jsonl` (same vendors, about one in five undated); the test slices are `dated` / `undated` (100 each), a quarter of each from vendors in no training file. Reference: undated notes exactly right 5% (base), 0% (run 1), 88% (run 2). Metrics `undated_run1` / `undated_run2` replace the unseen-vendor ones; `task.toml` gains `slice_scores`.
+- **Export.** Q4_K_M gave the same record as MLX for only 84% of notes (Q8_0 98%, F16 ~95% on a sample), so `capstone.py` makes both, serves both and ships the smallest that passes the 90% agreement rule; the report shows each.
+- **Dashboard.** A `writeup` step kind: done when no "replace this" placeholder is left.
