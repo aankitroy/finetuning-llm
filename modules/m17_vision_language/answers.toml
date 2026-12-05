@@ -1,0 +1,43 @@
+# M17 understanding checks. Put your answer between the quotes, then run: make check M=17
+# There are six questions. Numbers like "12", choices as a single letter like "b".
+# Predict first, then check yourself in lesson.ipynb. Stuck? make hint M=17 EX=q1
+
+[q1]
+question = """SmolVLM's vision encoder sees a 512 × 512 image cut into 16 × 16-pixel patches. How many patches is that?"""
+answer = ""
+
+[q2]
+question = """In the reference run, tiled receipts (832 image tokens each) got 5 points more receipts fully right than single 512 × 512 ones (64 tokens), with an interval of −1 to +11, and took 3.7× the time and 3.6× the memory. What's the fair conclusion?
+  a) Tiling is clearly better: 5 points is a real gain, so it should be the default, since memory and time hardly matter on a Mac
+  b) Tiling is clearly worse: the extra tokens confuse the language model, which then misreads more of the receipts than before
+  c) The gain may be noise, and it costs about four times as much: one tile is the sensible default here; measure it on your task
+  d) The two runs can't be compared at all, because the tiled model and the untiled one were each tested on different receipts"""
+answer = ""
+
+[q3]
+question = """What does the projector (the connector) do between the vision encoder and the language model?
+  a) It packs each 4 × 4 block of patches into one token and maps it to the size the language model's tokens have, so they fit in
+  b) It turns the image into text, describing what the picture shows, so the language model can read that description as words
+  c) It picks the 64 most important patches of the image and drops all the others, so that the language model sees fewer tokens
+  d) It squeezes the picture down to 64 × 64 pixels before the vision encoder sees it, so the encoder has far less work to do"""
+answer = ""
+
+[q4]
+question = """train.py never trains the vision encoder. What's the main reason?
+  a) peft can't attach LoRA layers to a vision encoder, because its attention layers are built differently from a language model's
+  b) The vision encoder has no weights that change with training: it only cuts the image into patches with a fixed rule
+  c) Training it would make the image tokens longer, so they wouldn't fit the language model's context any more after training
+  d) It already sees text and shapes well from its own training; what the model lacks is reading them into the record we want"""
+answer = ""
+
+[q5]
+question = """answer_labels sets the label of every image token and instruction token to -100. What would go wrong without it?
+  a) The image tokens would get labels that point to words, so the vision encoder would be pushed to output text and stop seeing
+  b) The loss would also train the model to predict the prompt, including image tokens, which it never has to write
+  c) peft would refuse to train, because a LoRA adapter can only learn from the tokens of the answer and never from the rest
+  d) Training would take about thirteen times longer, since every image token would need its own backward pass through the model"""
+answer = ""
+
+[q6]
+question = """With tiling on, SmolVLM resizes a 384 × 512 receipt so its longest side is 2048, cuts it into 512 × 512 tiles, and adds one shrunk copy of the whole picture. Each of those costs 64 tokens. How many image tokens is that?"""
+answer = ""

@@ -4,9 +4,16 @@ Run `uv run python modules/m17_vision_language/train.py` first, then `make check
 The exercise tests run in seconds and need no model.
 """
 
+import hashlib
+import json
+import os
 import re
 
 import pytest
+from conftest import MODULE_DIR
+
+from common.checkpoint import check_answer
+from common.progress import report_metric
 
 # Each kind of linear layer in SmolVLM-500M (taken from the model's 298).
 VISION = [f"model.vision_model.encoder.layers.0.self_attn.{p}"
@@ -99,3 +106,77 @@ def test_lora_target_regex_text_and_connector(ex):
 def test_lora_target_regex_refuses_other_parts(ex, parts):
     with pytest.raises(ValueError):
         ex.lora_target_regex(parts)
+
+
+# --- your train.py run ---
+
+MIN_VALID = 0.95
+MIN_RELOAD = 0.95
+MAX_PEAK_GB = 16
+TRAIN = "uv run python modules/m17_vision_language/train.py"
+
+
+def _run(outputs):
+    f = outputs / "run.json"
+    assert f.exists(), f"No run yet. Run: {TRAIN}"
+    return json.loads(f.read_text())
+
+
+def _learner():
+    return not os.environ.get("FTCOURSE_SOLUTIONS")
+
+
+def test_the_run_is_yours_and_current(outputs):
+    r = _run(outputs)
+    if not _learner():
+        return
+    assert not r["tiny"], f"That was a --tiny run (a fake model). Run: {TRAIN}"
+    assert not r["used_solutions"], "That run used the reference solutions; use your own code."
+    sha = hashlib.sha256((MODULE_DIR / "exercises.py").read_bytes()).hexdigest()
+    assert r["exercises_sha256"] == sha, (
+        f"exercises.py has changed since your last train.py run. Run it again: {TRAIN}"
+    )
+    for key in ("exact_base", "exact_tuned", "image_tokens", "train_seconds", "peak_gb"):
+        report_metric(key, float(r[key]))
+
+
+def test_the_tuned_model_beats_the_base_model(outputs):
+    r = _run(outputs)
+    d = r["compare"]["tuned - base"]
+    assert d["diff"] > 0 and d["excludes_zero"], (
+        f"Tuned vs base: {100 * d['diff']:+.1f} points ({100 * d['low']:+.1f} to "
+        f"{100 * d['high']:+.1f}). It should be above zero with the interval too. Check "
+        "answer_labels (exercise 5): the model must learn only the answer."
+    )
+
+
+def test_the_tuned_model_writes_records(outputs):
+    r = _run(outputs)
+    assert r["valid_tuned"] >= MIN_VALID, (
+        f"Only {r['valid_tuned']:.0%} of the tuned replies were valid records (at least "
+        f"{MIN_VALID:.0%} expected). Look at misses in run.json."
+    )
+
+
+def test_the_saved_adapter_loads_back(outputs):
+    r = _run(outputs)
+    assert r["reload_same"] >= MIN_RELOAD, (
+        f"The saved adapter, loaded again, gave the same reply for only {r['reload_same']:.0%} "
+        "of the receipts. Run train.py again."
+    )
+
+
+def test_memory(outputs):
+    r = _run(outputs)
+    assert r["peak_gb"] <= MAX_PEAK_GB, f"Peak memory {r['peak_gb']} GB (at most {MAX_PEAK_GB})."
+
+
+# --- understanding ---
+
+ANSWER_IDS = sorted(json.loads((MODULE_DIR / "tests" / "answer_hashes.json").read_text()))
+
+
+@pytest.mark.parametrize("qid", ANSWER_IDS)
+def test_understanding(qid):
+    ok, message = check_answer(MODULE_DIR, "m17", qid)
+    assert ok, message

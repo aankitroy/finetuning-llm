@@ -1,0 +1,29 @@
+[q1]
+kind = "number"
+answer = "1024"
+why = "512 / 16 = 32 patches on each side, and 32 × 32 = 1024. Section 2."
+
+[q2]
+kind = "choice"
+answer = "c"
+why = "The interval for the difference includes zero, so the gain isn't sure, and the cost is certain: 13× the image tokens, 3.7× the time, 3.6× the memory. Receipt text is already big enough at 512 pixels. Section 5."
+
+[q3]
+kind = "choice"
+answer = "a"
+why = "Pixel shuffle turns 1024 patches of 768 numbers into 64 tokens of 12288, and a linear layer maps those to the language model's 960. No words: just vectors the language model learns to read. Section 3."
+
+[q4]
+kind = "choice"
+answer = "d"
+why = "SigLIP was trained on a huge set of images; letters on a receipt are well within what it sees. The gap is in the language model: turning what it sees into our JSON. Training the encoder costs memory and risks undoing what it knows. Section 7."
+
+[q5]
+kind = "choice"
+answer = "b"
+why = "Only the answer is the model's job. Predicting the instruction and the image placeholders is wasted effort and noise in the loss: -100 tells the loss to skip them, as in M5 and M10. Section 7."
+
+[q6]
+kind = "number"
+answer = "832"
+why = "384 × 512 becomes 1536 × 2048: 3 × 4 = 12 tiles, plus the shrunk copy, 13 × 64 = 832. Without tiling it's 64. Section 5."

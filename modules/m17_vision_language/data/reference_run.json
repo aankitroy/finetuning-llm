@@ -1,0 +1,390 @@
+{
+  "variant": "default",
+  "model": "HuggingFaceTB/SmolVLM-500M-Instruct",
+  "tiled": false,
+  "parts": [
+    "text"
+  ],
+  "n_test": 100,
+  "n_train": 600,
+  "image_tokens": 64,
+  "scores": {
+    "base": {
+      "valid_rate": 0.0,
+      "exact_rate": 0.0,
+      "fields": {
+        "vendor": 0.64,
+        "date": 0.06,
+        "amount": 0.0,
+        "currency": 0.47,
+        "category": 0.09,
+        "paid_with": 0.29
+      },
+      "slices": {
+        "exact": {
+          "all": 0.0,
+          "dated": 0.0,
+          "undated": 0.0
+        },
+        "vendor": {
+          "all": 0.64,
+          "dated": 0.7,
+          "undated": 0.58
+        },
+        "date": {
+          "all": 0.06,
+          "dated": 0.12,
+          "undated": 0.0
+        },
+        "amount": {
+          "all": 0.0,
+          "dated": 0.0,
+          "undated": 0.0
+        },
+        "currency": {
+          "all": 0.47,
+          "dated": 0.58,
+          "undated": 0.36
+        },
+        "category": {
+          "all": 0.09,
+          "dated": 0.06,
+          "undated": 0.12
+        },
+        "paid_with": {
+          "all": 0.29,
+          "dated": 0.26,
+          "undated": 0.32
+        }
+      }
+    },
+    "tuned": {
+      "valid_rate": 0.99,
+      "exact_rate": 0.69,
+      "fields": {
+        "vendor": 0.99,
+        "date": 1.0,
+        "amount": 0.99,
+        "currency": 0.88,
+        "category": 0.9,
+        "paid_with": 0.88
+      },
+      "slices": {
+        "exact": {
+          "all": 0.69,
+          "dated": 0.68,
+          "undated": 0.7
+        },
+        "vendor": {
+          "all": 0.99,
+          "dated": 0.98,
+          "undated": 1.0
+        },
+        "date": {
+          "all": 1.0,
+          "dated": 1.0,
+          "undated": 1.0
+        },
+        "amount": {
+          "all": 0.99,
+          "dated": 0.98,
+          "undated": 1.0
+        },
+        "currency": {
+          "all": 0.88,
+          "dated": 0.94,
+          "undated": 0.82
+        },
+        "category": {
+          "all": 0.9,
+          "dated": 0.9,
+          "undated": 0.9
+        },
+        "paid_with": {
+          "all": 0.88,
+          "dated": 0.84,
+          "undated": 0.92
+        }
+      }
+    }
+  },
+  "compare": {
+    "base": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+    },
+    "tuned": {
+      "value": 0.69,
+      "low": 0.6,
+      "high": 0.78
+    },
+    "tuned - base": {
+      "diff": 0.69,
+      "low": 0.6,
+      "high": 0.78,
+      "excludes_zero": true
+    }
+  },
+  "exact_base": 0.0,
+  "exact_tuned": 0.69,
+  "valid_tuned": 0.99,
+  "reload_same": 1.0,
+  "train_seconds": 91.8,
+  "trainable": 1638400,
+  "peak_gb": 3.72,
+  "seconds": 233.6,
+  "tiny": false,
+  "used_solutions": true,
+  "exercises_sha256": "e8f2bc69867649d5ed470daf20d7ae3b0890750436482fbaa2759e0d1b31e7ac",
+  "receipts_key": "15dc5af640fcfb1c",
+  "examples": [
+    {
+      "gold": {
+        "vendor": "Rosa's Thai",
+        "date": "2026-04-15",
+        "amount": 108.0,
+        "currency": "USD",
+        "category": "meals",
+        "paid_with": "transfer"
+      },
+      "slice": "dated",
+      "base": "{\n    \"vendor\": \"ROSA'S THAI\",\n    \"date\": \"Apr 15 2026\",\n    \"amount\": \"108.00\",\n    \"currency\": \"USD\",\n    \"category\": [\n        \"meals\",\n        \"travel\",\n        \"lodging\",\n        \"office\",\n        \"software\"\n    ],\n    \"paid_with\": \"card\"\n}",
+      "tuned": "{\"vendor\": \"Rosa's Thai\", \"date\": \"2026-04-15\", \"amount\": 108.0, \"currency\": \"USD\", \"category\": \"meals\", \"paid_with\": \"transfer\"}"
+    },
+    {
+      "gold": {
+        "vendor": "Taj Hotel",
+        "date": "2026-04-17",
+        "amount": 583.2,
+        "currency": "EUR",
+        "category": "lodging",
+        "paid_with": "transfer"
+      },
+      "slice": "dated",
+      "base": "{\n    \"vendor\": \"Taj Hotel\",\n    \"date\": \"2026/04/17\",\n    \"amount\": \"583.20\",\n    \"currency\": \"EUR\",\n    \"category\": [\n        \"meals\",\n        \"travel\",\n        \"lodging\",\n        \"office\",\n        \"software\"\n    ],\n    \"paid_with\": \"PAID VIA TRANSFER\"\n}",
+      "tuned": "{\"vendor\": \"Taj Hotel\", \"date\": \"2026-04-17\", \"amount\": 583.2, \"currency\": \"EUR\", \"category\": \"lodging\", \"paid_with\": \"transfer\"}"
+    },
+    {
+      "gold": {
+        "vendor": "Coursera",
+        "date": "2026-05-12",
+        "amount": 76.0,
+        "currency": "EUR",
+        "category": "other",
+        "paid_with": "transfer"
+      },
+      "slice": "dated",
+      "base": "{\n    \"vendor\": \"copy\",\n    \"date\": \"2026/05/12\",\n    \"amount\": \"76\",\n    \"currency\": \"USD\",\n    \"category\": \"meals\",\n    \"paid_with\": \"card\"\n}",
+      "tuned": "{\"vendor\": \"Coursera\", \"date\": \"2026-05-12\", \"amount\": 76.0, \"currency\": \"EUR\", \"category\": \"other\", \"paid_with\": \"transfer\"}"
+    },
+    {
+      "gold": {
+        "vendor": "Hampton Inn",
+        "date": "2026-03-18",
+        "amount": 100350.0,
+        "currency": "JPY",
+        "category": "lodging",
+        "paid_with": "cash"
+      },
+      "slice": "dated",
+      "base": "{\n    \"vendor\": \"Hampton Inn\",\n    \"date\": \"mar 18 2026\",\n    \"amount\": \"100350 yen\",\n    \"currency\": \"JPY\",\n    \"category\": \"meals\",\n    \"paid_with\": \"cash\"\n}",
+      "tuned": "{\"vendor\": \"Hampton Inn\", \"date\": \"2026-03-18\", \"amount\": 100350.0, \"currency\": \"JPY\", \"category\": \"lodging\", \"paid_with\": \"cash\"}"
+    },
+    {
+      "gold": {
+        "vendor": "Panera Bread",
+        "date": "2026-03-05",
+        "amount": 78.0,
+        "currency": "USD",
+        "category": "meals",
+        "paid_with": "transfer"
+      },
+      "slice": "dated",
+      "base": "{\n    \"vendor\": \"panera bread\",\n    \"date\": \"2026/03/05\",\n    \"amount\": \"78.00\",\n    \"currency\": \"USD\",\n    \"category\": [\n        \"meals\",\n        \"travel\",\n        \"lodging\",\n        \"office\",\n        \"software\"\n    ],\n    \"paid_with\": [\n        \"card\",\n        \"cash\",\n        \"transfer\"\n    ]\n}",
+      "tuned": "{\"vendor\": \"Panera Bread\", \"date\": \"2026-03-05\", \"amount\": 78.0, \"currency\": \"USD\", \"category\": \"meals\", \"paid_with\": \"transfer\"}"
+    },
+    {
+      "gold": {
+        "vendor": "Costa Coffee",
+        "date": "2026-10-14",
+        "amount": 43.0,
+        "currency": "EUR",
+        "category": "meals",
+        "paid_with": "cash"
+      },
+      "slice": "dated",
+      "base": "{\n    \"vendor\": \"COSTA COFFEE\",\n    \"date\": \"2026/10/14\",\n    \"amount\": \"43\",\n    \"currency\": \"USD\",\n    \"category\": [\n        \"meals\",\n        \"travel\",\n        \"lodging\",\n        \"office\",\n        \"software\"\n    ],\n    \"paid_with\": \"card\"\n}",
+      "tuned": "{\"vendor\": \"Costa Coffee\", \"date\": \"2026-10-14\", \"amount\": 43.0, \"currency\": \"EUR\", \"category\": \"meals\", \"paid_with\": \"cash\"}"
+    }
+  ],
+  "misses": [
+    {
+      "gold": {
+        "vendor": "IKEA",
+        "date": "2026-01-17",
+        "amount": 62.1,
+        "currency": "EUR",
+        "category": "office",
+        "paid_with": "transfer"
+      },
+      "slice": "dated",
+      "tuned": "{\"vendor\": \"IKEA\", \"date\": \"2026-01-17\", \"amount\": 62.1, \"currency\": \"EUR\", \"category\": \"office\", \"paid_with\": null}"
+    },
+    {
+      "gold": {
+        "vendor": "Bureau Supply Co",
+        "date": "2026-11-25",
+        "amount": 22.4,
+        "currency": "GBP",
+        "category": "office",
+        "paid_with": "transfer"
+      },
+      "slice": "dated",
+      "tuned": "{\"vendor\": \"Bureau Supply Co\", \"date\": \"2026-11-25\", \"amount\": 22.4, \"currency\": \"GBP\", \"category\": \"office\", \"paid_with\": null}"
+    },
+    {
+      "gold": {
+        "vendor": "1Password",
+        "date": "2026-02-12",
+        "amount": 136.51,
+        "currency": "GBP",
+        "category": "software",
+        "paid_with": "card"
+      },
+      "slice": "dated",
+      "tuned": "{\"vendor\": \"Password\", \"date\": \"2026-02-12\", \"amount\": 136.51, \"currency\": \"GBP\", \"category\": \"software\", \"paid_with\": \"card\"}"
+    },
+    {
+      "gold": {
+        "vendor": "Target",
+        "date": "2026-01-08",
+        "amount": 4773.6,
+        "currency": "INR",
+        "category": "office",
+        "paid_with": "cash"
+      },
+      "slice": "dated",
+      "tuned": "{\"vendor\": \"Target\", \"date\": \"2026-01-08\", \"amount\": 4773.6, \"currency\": \"GBP\", \"category\": \"office\", \"paid_with\": \"cash\"}"
+    },
+    {
+      "gold": {
+        "vendor": "Post Office",
+        "date": "2026-02-04",
+        "amount": 3910.0,
+        "currency": "INR",
+        "category": "other",
+        "paid_with": "card"
+      },
+      "slice": "dated",
+      "tuned": "{\"vendor\": \"Post Office\", \"date\": \"2026-02-04\", \"amount\": 3910.0, \"currency\": \"INR\", \"category\": \"office\", \"paid_with\": \"card\"}"
+    },
+    {
+      "gold": {
+        "vendor": "Addison Lee",
+        "date": "2026-04-08",
+        "amount": 320.14,
+        "currency": "USD",
+        "category": "travel",
+        "paid_with": "cash"
+      },
+      "slice": "dated",
+      "tuned": "{\"vendor\": \"Addison Lee\", \"date\": \"2026-04-08\", \"amount\": 320.14, \"currency\": \"USD\", \"category\": \"lodging\", \"paid_with\": \"cash\"}"
+    },
+    {
+      "gold": {
+        "vendor": "WeWork",
+        "date": "2026-06-16",
+        "amount": 151.0,
+        "currency": "USD",
+        "category": "other",
+        "paid_with": "card"
+      },
+      "slice": "dated",
+      "tuned": "{\"vendor\": \"WeWork\", \"date\": \"2026-06-16\", \"amount\": 151.0, \"currency\": \"USD\", \"category\": \"other\", \"paid_with\": null}"
+    },
+    {
+      "gold": {
+        "vendor": "Sushi Zen",
+        "date": "2026-07-01",
+        "amount": 3060.0,
+        "currency": "INR",
+        "category": "meals",
+        "paid_with": null
+      },
+      "slice": "dated",
+      "tuned": "{\"vendor\": \"Sushi Zen\", \"date\": \"2026-07-01\", \"amount\": 3060.0, \"currency\": \"JPY\", \"category\": \"meals\", \"paid_with\": null}"
+    }
+  ],
+  "variants": {
+    "connector": {
+      "exact_tuned": 0.78,
+      "valid_tuned": 1.0,
+      "image_tokens": 64,
+      "train_seconds": 88.8,
+      "peak_gb": 3.71,
+      "seconds": 173.6,
+      "compare": {
+        "base": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "tuned": {
+          "value": 0.78,
+          "low": 0.7,
+          "high": 0.86
+        },
+        "tuned - base": {
+          "diff": 0.78,
+          "low": 0.7,
+          "high": 0.86,
+          "excludes_zero": true
+        }
+      },
+      "trainable": 1744384,
+      "minus_default": {
+        "diff": 0.09,
+        "low": 0.02,
+        "high": 0.17,
+        "excludes_zero": true
+      }
+    },
+    "tiles": {
+      "exact_tuned": 0.74,
+      "valid_tuned": 0.99,
+      "image_tokens": 832,
+      "train_seconds": 338.3,
+      "peak_gb": 13.31,
+      "seconds": 528.0,
+      "compare": {
+        "base": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "tuned": {
+          "value": 0.74,
+          "low": 0.66,
+          "high": 0.82
+        },
+        "tuned - base": {
+          "diff": 0.74,
+          "low": 0.66,
+          "high": 0.82,
+          "excludes_zero": true
+        }
+      },
+      "trainable": 1638400,
+      "minus_default": {
+        "diff": 0.05,
+        "low": -0.01,
+        "high": 0.11,
+        "excludes_zero": false
+      }
+    }
+  },
+  "minutes_stated": 4,
+  "gb_stated": 4,
+  "passed": true
+}

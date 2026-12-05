@@ -1,0 +1,79 @@
+id = "m17"
+title = "Vision-language models"
+part = "G · Beyond text"
+order = 17
+summary = "See how a picture becomes tokens, then teach a small vision-language model to read receipts into JSON."
+est_minutes = 240
+
+[next]
+start = "Watch the video on the dashboard, then read modules/m17_vision_language/README.md and open lesson.ipynb"
+finish = "make check M=17"
+why = "Your tuned SmolVLM reads held-out receipts better than the base model, with an interval above zero, writes valid records and loads back the same"
+
+[artifacts]
+any = ["outputs/m17/*"]
+
+[[metrics]]
+key = "exact_base"
+label = "Base model: receipts with every field right"
+better = "higher"
+
+[[metrics]]
+key = "exact_tuned"
+label = "Tuned model: receipts with every field right"
+better = "higher"
+
+[[metrics]]
+key = "image_tokens"
+label = "Image tokens per receipt"
+better = "lower"
+
+[[metrics]]
+key = "train_seconds"
+label = "Training time (s)"
+better = "lower"
+
+[[metrics]]
+key = "peak_gb"
+label = "Peak memory (GB)"
+better = "lower"
+
+[[steps]]
+kind = "video"
+title = "Watch the video"
+detail = "A 4-minute narrated animation: a receipt cut into patches, the vision encoder and the projector, image tokens in the chat, tiling and what it costs, and what training changes. Watch it first, with the sound on (captions too)."
+
+[[steps]]
+kind = "lesson"
+title = "Run the lesson"
+detail = "Open the notebook and run every cell, top to bottom. It cuts a receipt into patches by hand, follows one receipt through SmolVLM's vision encoder and projector, finds the image tokens in the chat, counts tokens with and without tiling, asks the base model to read a receipt, counts what each part of the model holds, and reads the training run's numbers. When a cell says Predict, write your guess down before running it. Save the notebook (Cmd-S) so your progress shows here."
+command = "uv run jupyter lab modules/m17_vision_language/lesson.ipynb"
+file = "lesson.ipynb"
+
+[[steps]]
+kind = "exercises"
+title = "Write the exercises"
+detail = "Open exercises.py and replace each `raise NotImplementedError` with your code, following the numbered steps: patches, the projector's pixel shuffle, image tokens, the chat with an image, the answer labels and the LoRA targets. Run make check M=17 as often as you like."
+command = "make check M=17"
+file = "exercises.py"
+
+[[steps]]
+kind = "answers"
+title = "Answer the understanding checks"
+detail = "Open answers.toml and put your answer between the quotes for each question. Predict first, then check yourself in the notebook."
+command = "make check M=17"
+file = "answers.toml"
+
+[[steps]]
+kind = "train"
+title = "Train it to read receipts"
+detail = "Draws 700 receipts from M16's expense records, asks SmolVLM-500M-Instruct to read the 100 test ones, trains a LoRA adapter on the 600 others with your exercises, reads the test receipts again and checks the saved adapter loads back the same. It takes about 4 minutes and about 4 GB (plus a 1 GB download the first time)."
+command = "uv run python modules/m17_vision_language/train.py"
+file = "outputs/m17/run.json"
+metric = "exact_tuned"
+
+[[steps]]
+kind = "checkpoint"
+title = "Pass the checkpoint"
+detail = "Checks your exercises, your answers and your run together: the tuned model beats the base model on the test receipts with an interval above zero, writes valid records at least 95% of the time, and the saved adapter loads back the same."
+command = "make check M=17"

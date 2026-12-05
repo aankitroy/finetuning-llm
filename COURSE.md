@@ -195,14 +195,14 @@ Each module lists **Goal**, **You'll build**, **Checkpoint** (the auto-graded ch
 
 The same ideas apply to models that see and hear: a training loop, LoRA, good data and honest evaluation. What changes is how the input becomes embeddings. Images are cut into patches and audio into short frames, and an *encoder* turns each one into a list of numbers, like a token embedding. Each module first shows that change on its own, then fine-tunes a real model on the Mac.
 
-These modules are planned, not yet built. Model choices and memory figures will be measured on the reference Mac before each module is written.
+M17 is built; M18 and M19 are planned. Model choices and memory figures are measured on the reference Mac before each module is written.
 
 #### M17 · Vision-language models
-- **Goal:** fine-tune a model that answers questions about images.
-- **You'll build:** look inside a small vision-language model (e.g. SmolVLM, or Qwen2.5-VL-3B) to see how an image becomes tokens; build a small image + question + answer dataset; train a LoRA adapter with `mlx-vlm` or `peft`.
-- **Concepts:** the vision encoder, image patches as tokens, the projector that joins vision to language, image tokens in chat templates, freezing the vision encoder vs training it, image resolution vs memory.
-- **Checkpoint:** the tuned model beats the base model on a held-out set of your images, scored with exact-match or an LLM judge (M11).
-- **Stretch:** compare LoRA on the language model only with LoRA on the projector too.
+- **Goal:** fine-tune a model that reads images: here, receipts into the same JSON record as M16.
+- **You'll build:** follow one receipt through SmolVLM-500M-Instruct (SigLIP vision encoder, pixel-shuffle projector, SmolLM2 language model): patches, the projector, image tokens in the chat template, tiling; then `train.py` draws 700 receipts from M16's records, trains a LoRA adapter with `peft` on the Mac's GPU using your exercises, and scores the base and tuned models on 100 held-out receipts.
+- **Concepts:** the vision encoder, image patches as tokens, the projector that joins vision to language, image tokens in chat templates, freezing the vision encoder vs training it, image resolution (tiling) vs memory.
+- **Checkpoint:** the tuned model beats the base model on the held-out receipts (every field right, M16's rules) with an interval above zero, writes valid records at least 95% of the time, and the saved adapter loads back the same.
+- **Stretch:** LoRA on the projector too (`--connector`); tiled images (`--tiles`).
 
 #### M18 · Speech-to-text (Whisper)
 - **Goal:** improve transcription for a specific accent, vocabulary or domain.

@@ -1,0 +1,67 @@
+# Hints for `make hint M=17 EX=<id>`. `make solution` shows the reference answer.
+
+[[exercise]]
+id = "1"
+test = "test_patches"
+name = "patches"
+hint = "How many patches fit along one side? The grid is square. Section 2."
+
+[[exercise]]
+id = "2"
+test = "test_pixel_shuffle_shape"
+name = "pixel_shuffle_shape"
+hint = "The patches form a square grid: math.isqrt gives its side. Check it really is square and splits into scale-by-scale blocks; then there are scale² times fewer tokens, each scale² times longer. Section 3."
+
+[[exercise]]
+id = "3"
+test = "test_image_tokens"
+name = "image_tokens"
+hint = "No splitting: one tile. Splitting: scale so the longest side is longest_edge, count tiles each way rounding up, add the one shrunk copy, multiply by tokens per tile. Section 5."
+
+[[exercise]]
+id = "4"
+test = "test_vlm_messages"
+name = "vlm_messages"
+hint = "One user message; its content is a list with the image entry first, then the text entry. Section 4."
+
+[[exercise]]
+id = "5"
+test = "test_answer_labels"
+name = "answer_labels"
+hint = "Walk the ids with their positions: before prompt_len the label is -100, after it the id itself. Section 7."
+
+[[exercise]]
+id = "6"
+test = "test_lora_target_regex_text"
+name = "lora_target_regex"
+hint = "A dict from part name to pattern, a check that every part is in it (and there is at least one), and | between the chosen patterns. The vision encoder has q_proj layers too, so the text pattern must name text_model. Section 7."
+
+[[exercise]]
+id = "q1"
+test = "test_understanding[q1]"
+hint = "Section 2: count patches along one side first."
+
+[[exercise]]
+id = "q2"
+test = "test_understanding[q2]"
+hint = "Section 5: how big is the text on a receipt, and what does each extra tile cost?"
+
+[[exercise]]
+id = "q3"
+test = "test_understanding[q3]"
+hint = "Section 3: follow the shapes from the encoder's output to the language model's input."
+
+[[exercise]]
+id = "q4"
+test = "test_understanding[q4]"
+hint = "Section 7: which part of the base model already does its job, and which doesn't?"
+
+[[exercise]]
+id = "q5"
+test = "test_understanding[q5]"
+hint = "Section 7: which tokens does the model ever have to write?"
+
+[[exercise]]
+id = "q6"
+test = "test_understanding[q6]"
+hint = "Section 5: work out the resized size, then the tiles each way."
