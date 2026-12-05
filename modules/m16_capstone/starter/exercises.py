@@ -47,8 +47,8 @@ def parse_record(text):
     See lesson section 3.
     """
     # 1. text = text.strip()
-    # 2. If text starts with "```": drop the first line (```json or ```), and a last "```"
-    #       (text.split("\n", 1)[1], then .strip(), then .removesuffix("```").strip())
+    # 2. If text starts with "```": take the fence off both ends:
+    #       text = text.removeprefix("```").removeprefix("json").removesuffix("```").strip()
     # 3. Try: value = json.loads(text); except ValueError: return None
     # 4. Return value if isinstance(value, dict) else None
     raise NotImplementedError("Exercise 2: parse_record")

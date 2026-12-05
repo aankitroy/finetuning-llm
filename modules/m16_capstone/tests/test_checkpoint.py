@@ -7,6 +7,7 @@ then `make check M=16`. The exercise tests run in seconds and need no model.
 import hashlib
 import json
 import os
+import tomllib
 
 import pytest
 from conftest import MODULE_DIR
@@ -52,8 +53,14 @@ def test_parse_record_reads_an_object(ex, text):
     assert ex.parse_record(text) == {"a": 1}
 
 
+def test_parse_record_one_line_fence(ex):
+    assert ex.parse_record('```{"a": 1}```') == {"a": 1}
+    assert ex.parse_record('```json {"a": 1}```') == {"a": 1}
+
+
 @pytest.mark.parametrize("text", [
-    "", "[1]", '"text"', "42", '{"a": 1} thanks', 'Sure! {"a": 1}', '{"a": 1', "null",
+    "", "[1]", '"text"', "42", '{"a": 1} thanks', 'Sure! {"a": 1}', '{"a": 1', "null", "```json",
+    "```",
 ])  # fmt: skip
 def test_parse_record_none_when_not_one_object(ex, text):
     assert ex.parse_record(text) is None
@@ -84,6 +91,11 @@ def test_check_record_names_the_problem(ex, record, word):
     assert word in problems[0]
 
 
+def test_check_record_date_that_is_a_number(ex):
+    problems = ex.check_record(_with(date=20260304), SCHEMA)
+    assert len(problems) == 1 and "date" in problems[0]
+
+
 def test_check_record_allows_null_where_nullable(ex):
     assert ex.check_record(_with(date=None, paid_with=None), SCHEMA) == []
 
@@ -107,6 +119,11 @@ def test_field_matches_all_right(ex):
 def test_field_matches_names_wrong_fields(ex):
     got = ex.field_matches(_with(amount=12.51, category="meals", date=None), GOOD, SCHEMA)
     assert [k for k, v in got.items() if not v] == ["date", "amount", "category"]
+
+
+def test_field_matches_amount_as_text_is_wrong(ex):
+    got = ex.field_matches(_with(amount="12.50", date=20260304), GOOD, SCHEMA)
+    assert got["amount"] is False and got["date"] is False and got["vendor"] is True
 
 
 def test_field_matches_none_is_all_wrong(ex):
@@ -156,6 +173,7 @@ MIN_WORDS = 30
 METRICS = ["exact_base", "exact_shipped", "undated_run1", "undated_run2",
            "served_valid_rate"]  # fmt: skip
 CAPSTONE = "uv run python modules/m16_capstone/capstone.py"
+SHIP = tomllib.loads((MODULE_DIR / "data" / "expenses" / "task.toml").read_text())["ship"]
 
 
 def _run(outputs):
@@ -174,10 +192,7 @@ def _learner():
 
 def test_the_run_is_yours_and_current(outputs):
     r = _run(outputs)
-    for key in METRICS:
-        if isinstance(r.get(key), int | float):
-            report_metric(key, float(r[key]))
-    assert r["task"] == "expenses", "make check grades the guided task (outputs/m16/expenses)."
+    assert r["task"] in ("expenses", "expenses-tiny"), "make check grades the guided task."
     if not _learner():
         return
     assert not r["tiny"], f"That was a --tiny run (a tiny model). Run: {CAPSTONE}"
@@ -190,6 +205,9 @@ def test_the_run_is_yours_and_current(outputs):
         assert _sha(data / name) == sha, (
             f"data/expenses/{name} has changed since your run. Run capstone.py again."
         )
+    for key in METRICS:  # the dashboard shows a real run made with your own code only
+        if isinstance(r.get(key), int | float):
+            report_metric(key, float(r[key]))
 
 
 def test_the_data_check_passed(outputs):
@@ -204,6 +222,10 @@ def test_the_shipped_model_beats_the_base_model(outputs):
     r = _run(outputs)
     if r["tiny"]:
         pytest.skip("a --tiny run's tiny model learns nothing")
+    assert r["ship"] == SHIP, (
+        f"This run shipped {r['ship']}; the capstone ships {SHIP}, the run with the data fix. "
+        f"Run capstone.py again without --ship."
+    )
     d = r["compare"]["differences"][f"{r['ship']} - base"]
     assert d["diff"] > 0 and d["excludes_zero"], (
         f"{r['ship']} vs the base model: {100 * d['diff']:+.1f} points ({100 * d['low']:+.1f} to "

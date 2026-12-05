@@ -34,6 +34,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.error
 from pathlib import Path
 
 MODULE_DIR = Path(__file__).resolve().parent
@@ -236,11 +237,14 @@ def model_path(task, tiny: bool) -> str:
 
 
 def train_key(task, run: str, tiny: bool) -> str:
-    """Everything a run depends on: its data, the task, the settings and the exercises used."""
+    """Everything a run depends on: its data, the task, the settings, the replies your target
+    makes from the data (not the rest of your M16 exercises), and your M7 and M10 code."""
+    ex = load_exercise(MODULE_DIR)
+    targets = [reply_text(ex, task, r["gold"]) for r in tasks.rows(task.runs[run])]
     parts = [task.runs[run].read_bytes(), task.system.encode(), task.base.encode(),
              json.dumps(LORA, sort_keys=True).encode(), str(tiny).encode(),
-             exercises_sha256().encode(), exercises_sha256(M7_DIR).encode(),
-             exercises_sha256(M10_DIR).encode()]  # fmt: skip
+             json.dumps(targets, ensure_ascii=False).encode(),
+             exercises_sha256(M7_DIR).encode(), exercises_sha256(M10_DIR).encode()]  # fmt: skip
     return _sha(b"\0".join(parts))
 
 
@@ -717,7 +721,7 @@ def preflight_shipping(ex14, ex15) -> None:
 
 
 def run(args) -> dict:
-    task = tasks.load_task(args.task)
+    task = load_task(args)
     if args.ship:
         if args.ship not in task.runs:
             raise MissingStep(f"--ship {args.ship}: the runs are {', '.join(task.runs)}")
@@ -826,9 +830,18 @@ def finish(task, run: dict) -> None:
 # --- the command line ---
 
 
+def load_task(args):
+    """The task folder; a --tiny run gets its own outputs (outputs/m16/<name>-tiny), so a dry
+    run never replaces a real one."""
+    task = tasks.load_task(args.task)
+    if args.tiny:
+        task.name += "-tiny"
+    return task
+
+
 def child(args) -> int:
     """A heavy step in its own process (capstone.py starts these itself)."""
-    task = tasks.load_task(args.task)
+    task = load_task(args)
     if args.stage == "train":
         train_stage(task, args.run, args.tiny)
     elif args.stage == "score":
@@ -850,11 +863,20 @@ def main(argv=None) -> int:
     if args.stage:
         return child(args)
     try:
-        task = tasks.load_task(args.task)
+        task = load_task(args)
         result = run(args)
         task.ship = result["ship"]
         finish(task, result)
     except (tasks.TaskError, MissingStep, ExerciseError, StageFailed) as e:
+        print(f"\n{e}")
+        return 1
+    except (ConnectionError, TimeoutError, urllib.error.HTTPError) as e:
+        print(f"\nThe server stopped answering ({e}). Its log is llama-server.log in the outputs "
+              "folder. Run capstone.py again: finished steps are reused.")  # fmt: skip
+        return 1
+    except Exception as e:
+        if type(e).__name__ != "ServerFailed":  # gguf_file.ServerFailed: llama-server didn't start
+            raise
         print(f"\n{e}")
         return 1
     return 0

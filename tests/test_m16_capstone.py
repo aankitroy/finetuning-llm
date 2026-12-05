@@ -1,5 +1,6 @@
 """M16's capstone.py: stages, caching, and the tiny end-to-end run."""
 
+import argparse
 import json
 import shutil
 import sys
@@ -34,6 +35,11 @@ def env(tmp_path_factory):
     mp.undo()
 
 
+def tiny_task(folder):
+    """The task as capstone.py --tiny loads it (its outputs in <name>-tiny)."""
+    return capstone.load_task(argparse.Namespace(task=str(folder), tiny=True))
+
+
 def test_preflight_names_an_unwritten_exercise(monkeypatch):
     monkeypatch.delenv("FTCOURSE_SOLUTIONS", raising=False)
     ex = load_exercise(MODULE)  # the starter: nothing written
@@ -64,9 +70,9 @@ def test_check_stage_stops_on_bad_data(env, tmp_path):
 
 def test_train_and_score_tiny(env):
     _mlx()
-    t = tasks.load_task(GUIDED)
+    t = tiny_task(GUIDED)
     info = capstone.train_run(t, "run1", tiny=True)
-    out = capstone.outputs_dir("expenses")
+    out = capstone.outputs_dir("expenses-tiny")
     assert (out / "run1" / "adapter" / "adapters.safetensors").exists()
     assert info["data"] == "dated.jsonl" and info["steps"] == 4 and info["tiny"]
     assert info["lora"]["rank"] == 8 and info["lora"]["lr"] == 1e-4
@@ -82,7 +88,7 @@ def test_train_and_score_tiny(env):
 
 def test_second_run_reuses_and_changed_data_retrains(env, tmp_path):
     _mlx()
-    t = tasks.load_task(GUIDED)
+    t = tiny_task(GUIDED)
     calls = []
 
     def fake(stage, task, tiny, extra=None):
@@ -95,7 +101,7 @@ def test_second_run_reuses_and_changed_data_retrains(env, tmp_path):
     shutil.copytree(GUIDED, folder)
     with (folder / "dated.jsonl").open("a") as f:
         f.write((GUIDED / "dated.jsonl").read_text().splitlines()[0] + "\n")
-    changed = tasks.load_task(folder)
+    changed = tiny_task(folder)
     capstone.train_run(changed, "run1", tiny=True, launch=fake)
     capstone.train_run(changed, "run2", tiny=True, launch=fake)
     capstone.model_replies(changed, "base", tiny=True, launch=fake)
@@ -126,12 +132,12 @@ def test_worse_than_base_names_the_slice():
 def test_tiny_end_to_end(env, capsys):
     _mlx()
     assert capstone.main(["--tiny"]) == 0
-    out = capstone.outputs_dir("expenses")
+    out = capstone.outputs_dir("expenses-tiny")
     for name in ("run.json", "report.md", "dataset_card.md", "writeup.md", "run1/config.json",
-                 "run2/config.json", "export.json", "expenses-f16.gguf"):  # fmt: skip
+                 "run2/config.json", "export.json", "expenses-tiny-f16.gguf"):  # fmt: skip
         assert (out / name).exists(), name
     run = json.loads((out / "run.json").read_text())
-    assert set(run["quants"]) == {"f16"} and run["export"]["file"] == "expenses-f16.gguf"
+    assert set(run["quants"]) == {"f16"} and run["export"]["file"] == "expenses-tiny-f16.gguf"
     assert run["tiny"] and run["ship"] == "run2" and run["n_test"] == 6
     assert run["serve"]["forced"]["valid"] == 1.0
     assert set(run["compare"]["differences"]) == {"run1 - base", "run2 - base", "run2 - run1"}
@@ -143,7 +149,7 @@ def test_tiny_end_to_end(env, capsys):
 
 def test_existing_writeup_is_kept(env):
     _mlx()
-    out = capstone.outputs_dir("expenses")
+    out = capstone.outputs_dir("expenses-tiny")
     (out / "writeup.md").write_text("mine")
     assert capstone.main(["--tiny"]) == 0
     assert (out / "writeup.md").read_text() == "mine"
@@ -151,7 +157,7 @@ def test_existing_writeup_is_kept(env):
 
 def test_failure_while_serving_writes_no_run(env, monkeypatch):
     _mlx()
-    out = capstone.outputs_dir("expenses")
+    out = capstone.outputs_dir("expenses-tiny")
     (out / "run.json").unlink(missing_ok=True)
     real = capstone.serve_stage
 
@@ -171,12 +177,12 @@ def test_failure_while_serving_writes_no_run(env, monkeypatch):
 def test_byo_tiny_run(env, capsys):
     _mlx()
     assert capstone.main(["--tiny", "--task", str(BYO)]) == 0
-    out = capstone.outputs_dir("m16_byo")
+    out = capstone.outputs_dir("m16_byo-tiny")
     assert (out / "run.json").exists() and (out / "report.md").exists()
     printed = capsys.readouterr().out
     assert "isn't graded by make check" in printed
     assert "n/a  served with the schema forced" in printed
-    assert not (capstone.outputs_dir("expenses") / "m16_byo").exists()
+    assert not (capstone.outputs_dir("expenses-tiny") / "m16_byo").exists()
 
 
 def test_unknown_ship_is_a_plain_message(env, capsys):
@@ -194,3 +200,36 @@ def test_ship_the_smallest_file_that_agrees():
     assert capstone.choose_file({"q4_k_m": served(0.5), "q8_0": served(0.6)}) == "q8_0"
     no_schema = {"agreement": 0.95, "forced": None}
     assert capstone.choose_file({"q4_k_m": no_schema, "q8_0": no_schema}) == "q4_k_m"
+
+
+def test_tiny_runs_have_their_own_folder(env):
+    _mlx()
+    real = capstone.outputs_dir("expenses")
+    (real / "run.json").unlink(missing_ok=True)
+    assert capstone.main(["--tiny"]) == 0
+    assert not (real / "run.json").exists()
+    assert (capstone.outputs_dir("expenses-tiny") / "run.json").exists()
+
+
+def test_changing_another_m16_exercise_doesnt_retrain(monkeypatch):
+    monkeypatch.setenv("FTCOURSE_SOLUTIONS", "1")
+    t = tasks.load_task(GUIDED)
+    before = capstone.train_key(t, "run1", tiny=True)
+    real = capstone.exercises_sha256
+
+    def other(module_dir=capstone.MODULE_DIR):
+        return "changed" if module_dir == capstone.MODULE_DIR else real(module_dir)
+
+    monkeypatch.setattr(capstone, "exercises_sha256", other)
+    assert capstone.train_key(t, "run1", tiny=True) == before
+
+
+def test_server_errors_are_a_plain_message(env, monkeypatch, capsys):
+    _mlx()
+
+    def down(*a, **k):
+        raise ConnectionError("no server at http://127.0.0.1:1")
+
+    monkeypatch.setattr(capstone, "serve_stage", down)
+    assert capstone.main(["--tiny"]) == 1
+    assert "no server at" in capsys.readouterr().out

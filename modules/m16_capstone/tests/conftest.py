@@ -18,4 +18,10 @@ def ex():
 
 @pytest.fixture(scope="session")
 def outputs():
-    return Path(os.environ.get("FTCOURSE_OUTPUTS") or ROOT / "outputs") / "m16" / "expenses"
+    """outputs/m16/expenses, or the --tiny run's folder if that's the only run there is (its
+    checks then say it was a tiny run)."""
+    base = Path(os.environ.get("FTCOURSE_OUTPUTS") or ROOT / "outputs") / "m16"
+    real, tiny = base / "expenses", base / "expenses-tiny"
+    if not (real / "run.json").exists() and (tiny / "run.json").exists():
+        return tiny
+    return real

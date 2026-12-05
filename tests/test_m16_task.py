@@ -187,3 +187,52 @@ def test_json_schema():
     assert s["properties"]["amount"] == {"type": "number"}
     assert s["properties"]["paid_with"]["enum"][-1] is None
     assert None not in s["properties"]["currency"]["enum"]
+
+
+class Raises:
+    """An exercises module whose parse_record raises, as a learner's might."""
+
+    def __init__(self, ex):
+        self.ex = ex
+
+    def __getattr__(self, name):
+        return getattr(self.ex, name)
+
+    def parse_record(self, text):
+        return text.split("\n", 1)[1]  # IndexError on a one-line reply
+
+
+def test_an_exercise_that_raises_is_named(ex):
+    t = task.load_task(GUIDED)
+    test_rows = task.rows(t.test)[:1]
+    with pytest.raises(
+        task.ExerciseFailed, match=r"(?s)parse_record raised IndexError.*exercise 2"
+    ):
+        task.score_replies(Raises(ex), t, ['```{"a": 1}```'], test_rows)
+
+
+def test_broken_schema_is_a_task_error(tmp_path):
+    folder = copy(GUIDED, tmp_path)
+    (folder / "schema.json").write_text("{not json")
+    with pytest.raises(task.TaskError, match="schema.json"):
+        task.load_task(folder)
+
+
+def test_schema_field_without_nullable_is_a_task_error(tmp_path):
+    folder = copy(GUIDED, tmp_path)
+    schema = json.loads((folder / "schema.json").read_text())
+    del schema["fields"][2]["nullable"]
+    (folder / "schema.json").write_text(json.dumps(schema))
+    with pytest.raises(task.TaskError, match=r"schema.json.*amount.*nullable"):
+        task.load_task(folder)
+
+
+def test_test_row_without_its_slice_is_a_task_error(tmp_path):
+    folder = copy(GUIDED, tmp_path)
+    lines = (folder / "test.jsonl").read_text().splitlines()
+    row = json.loads(lines[4])
+    del row["slice"]
+    lines[4] = json.dumps(row)
+    (folder / "test.jsonl").write_text("\n".join(lines) + "\n")
+    with pytest.raises(task.TaskError, match=r"test.jsonl:5.*slice"):
+        task.load_task(folder)

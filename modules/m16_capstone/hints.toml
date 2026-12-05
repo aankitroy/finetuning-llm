@@ -10,7 +10,7 @@ hint = "Build a new dict with the keys in the order given, then json.dumps it. e
 id = "2"
 test = "test_parse_record_reads_an_object"
 name = "parse_record"
-hint = "Strip, take off a ``` fence if there is one (its first line and a closing ```), then json.loads inside try/except ValueError. Only a dict counts as a record. Section 3."
+hint = "Strip, take off a ``` fence if there is one (the opening ```, a json right after it, and the closing ```; a reply can be all on one line), then json.loads inside try/except ValueError. Only a dict counts as a record. Section 3."
 
 [[exercise]]
 id = "3"

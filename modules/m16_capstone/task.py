@@ -29,6 +29,27 @@ class TaskError(Exception):
     """Something is wrong with a task folder. The message names the file."""
 
 
+class ExerciseFailed(TaskError):
+    """One of your exercises raised an error on a real reply. The message says which, and how."""
+
+
+EXERCISE_NUMBER = {"target": 1, "parse_record": 2, "check_record": 3, "field_matches": 4,
+                   "by_slice": 5, "leakage": 6}  # fmt: skip
+FIELD_TYPES = {"string", "number", "date", "enum"}
+
+
+def _call(ex, name: str, *args, reply: str = ""):
+    """Your exercise, and if it raises, a message that says which one and on what."""
+    try:
+        return getattr(ex, name)(*args)
+    except Exception as e:  # anything a learner's code can raise
+        raise ExerciseFailed(
+            f"Your {name} raised {type(e).__name__} ({e}) on this reply:\n  {reply[:200]!r}\n"
+            f"Fix exercise {EXERCISE_NUMBER[name]} (make check M=16), then run capstone.py again: "
+            "training and replies are reused."
+        ) from e
+
+
 @dataclass
 class Task:
     name: str
@@ -77,6 +98,28 @@ def _score_fn(folder: Path, scorer: str) -> Callable:
     return fn
 
 
+def _schema(path: Path) -> dict:
+    """schema.json, checked: every field has a name, a known type, nullable, and enum values."""
+    try:
+        schema = json.loads(path.read_text())
+    except ValueError as e:
+        raise TaskError(f"{path} isn't valid JSON: {e}") from e
+    fields = schema.get("fields") if isinstance(schema, dict) else None
+    if not isinstance(fields, list) or not fields:
+        raise TaskError(f'{path} should be {{"fields": [...]}}, one entry per field')
+    for f in fields:
+        name = f.get("name", "?") if isinstance(f, dict) else "?"
+        if not isinstance(f, dict) or not isinstance(f.get("name"), str):
+            raise TaskError(f"{path}: every field needs a name")
+        if f.get("type") not in FIELD_TYPES:
+            raise TaskError(f"{path}: {name}'s type should be one of {sorted(FIELD_TYPES)}")
+        if not isinstance(f.get("nullable"), bool):
+            raise TaskError(f"{path}: {name} needs nullable = true or false")
+        if f["type"] == "enum" and not (isinstance(f.get("values"), list) and f["values"]):
+            raise TaskError(f"{path}: {name} is an enum, so it needs a list of values")
+    return schema
+
+
 def load_task(folder) -> Task:
     """Read a task folder's task.toml and check that everything it names is there."""
     folder = Path(folder).resolve()
@@ -98,16 +141,22 @@ def load_task(folder) -> Task:
         raise TaskError(f"{toml}: ship = {ship!r}, but [train] has only {', '.join(runs)}")
     schema, score_fn = None, None
     if cfg["scorer"] == "json_fields":
-        schema = json.loads(_file(folder, "schema.json", "scorer json_fields").read_text())
+        schema = _schema(_file(folder, "schema.json", "scorer json_fields"))
     elif ":" in cfg["scorer"]:
         score_fn = _score_fn(folder, cfg["scorer"])
     else:
         raise TaskError(
             f'{toml}: scorer should be "json_fields" or "file.py:function", not {cfg["scorer"]!r}'
         )
+    test = _file(folder, cfg["test"], "test")
+    if cfg.get("slice_key"):
+        for i, row in enumerate(rows(test), 1):
+            if not isinstance(row.get(cfg["slice_key"]), str):
+                raise TaskError(f'{test.name}:{i} has no "{cfg["slice_key"]}" (slice_key in '
+                                "task.toml): every test row needs one")  # fmt: skip
     return Task(
         name=cfg["name"], folder=folder, system=cfg["system"], base=cfg["base"], runs=runs,
-        valid=_file(folder, cfg["valid"], "valid"), test=_file(folder, cfg["test"], "test"),
+        valid=_file(folder, cfg["valid"], "valid"), test=test,
         scorer=cfg["scorer"], ship=ship, slice_key=cfg.get("slice_key"),
         slice_scores=cfg.get("slice_scores", ["exact"]),
         entity=cfg.get("entity"), schema=schema, score_fn=score_fn, card=cfg.get("card", {}),
@@ -252,9 +301,10 @@ def score_replies(ex, task: Task, replies: list, test_rows: list[dict]) -> dict:
         reply = reply if isinstance(reply, str) else ""
         out = {"reply": reply, "slice": row.get(task.slice_key) if task.slice_key else None}
         if task.schema:
-            record = ex.parse_record(reply)
-            valid = record is not None and not ex.check_record(record, task.schema)
-            fields = ex.field_matches(record, row["gold"], task.schema)
+            record = _call(ex, "parse_record", reply, reply=reply)
+            problems = _call(ex, "check_record", record, task.schema, reply=reply)
+            valid = record is not None and not problems
+            fields = _call(ex, "field_matches", record, row["gold"], task.schema, reply=reply)
             out |= {k: float(v) for k, v in fields.items()}
             out |= {"valid": float(valid), "exact": float(valid and all(fields.values()))}
         else:
@@ -269,5 +319,6 @@ def score_replies(ex, task: Task, replies: list, test_rows: list[dict]) -> dict:
         "slices": None,
     }
     if task.slice_key:
-        result["slices"] = {s: ex.by_slice(scored, "slice", s) for s in ["exact", *task.keys]}
+        result["slices"] = {s: _call(ex, "by_slice", scored, "slice", s)
+                            for s in ["exact", *task.keys]}  # fmt: skip
     return result
