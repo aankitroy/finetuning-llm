@@ -284,7 +284,7 @@ def stage_train(variant: str, tiny: bool) -> None:
         loss.backward()
         opt.step()
         opt.zero_grad()
-        losses.append(float(loss))
+        losses.append(float(loss.detach()))
         if step % 100 == 0:
             print(f"  step {step:4d}  loss {losses[-1]:.3f}  {time.perf_counter() - start:.0f}s",
                   flush=True)  # fmt: skip
