@@ -5,6 +5,7 @@ Skipped when the course dependencies (PyTorch) aren't installed.
 """
 
 import os
+import shutil
 import subprocess
 import sys
 
@@ -58,6 +59,7 @@ MODULES = [
     ("m15_serve", [["bench.py", "--tiny"]]),
     ("m16_capstone", [["capstone.py", "--tiny"]]),
     ("m17_vision_language", [["train.py", "--tiny"]]),
+    ("m18_speech_to_text", [["train.py", "--tiny"]]),
 ]
 
 
@@ -77,6 +79,8 @@ def test_checkpoint_passes_with_solutions(slug, train, tmp_path):
         mx = pytest.importorskip("mlx.core")
         if not mx.metal.is_available():
             pytest.skip("MLX has no GPU here")
+    if slug == "m18_speech_to_text" and not shutil.which("say"):
+        pytest.skip("M18's clips are spoken by macOS's say")
     env = {
         **os.environ,
         "FTCOURSE_SOLUTIONS": "1",
