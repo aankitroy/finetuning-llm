@@ -261,3 +261,11 @@ def test_intervals_match_m11_when_clips_have_the_same_length():
     low, high = M11.bootstrap_ci([t / 5 for t in tuned])
     assert i["value"] == pytest.approx(sum(tuned) / 200, abs=1e-4)
     assert (i["low"], i["high"]) == (pytest.approx(low, abs=1e-4), pytest.approx(high, abs=1e-4))
+
+
+def test_the_scorer_normalizes_exactly_as_the_exercise_says():
+    # make check re-scores with scoring.normalize and needs the run's number: a correct learner
+    # must never fail that because the two disagree (e.g. on a curly apostrophe)
+    sol = _load(MODULE / "solutions" / "exercises.py", "m18_sol_norm")
+    for text in ["Save Gemma’s safetensors", "it's", "Q4_K_M, “quoted” — dash", "Lama.CPP!"]:
+        assert scoring.normalize(text) == sol.normalize(text), text

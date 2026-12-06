@@ -16,7 +16,7 @@ import numpy as np
 
 def normalize(text: str) -> list[str]:
     """The words to score: lowercase, _ - . ' dropped (Q4_K_M = Q4KM), anything else a space."""
-    text = re.sub(r"[_\-.'’]", "", text.lower())
+    text = re.sub(r"[_\-.']", "", text.lower())  # exactly exercise 3's rule
     return re.sub(r"[^a-z0-9]+", " ", text).split()
 
 
