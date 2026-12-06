@@ -62,7 +62,7 @@ file = "answers.toml"
 [[steps]]
 kind = "train"
 title = "Teach Whisper the course's words"
-detail = "Your Mac's voices speak 500 notes about this course (about 5 minutes, the first time only). Whisper small transcribes the 100 test clips, its decoder trains on the 400 others with your exercises, it transcribes the test clips again, and the saved model is checked to load back the same. About 4 minutes after the clips, about 9 GB at the peak (plus a 1 GB download the first time)."
+detail = "Your Mac's voices speak 500 notes about this course (about 5 minutes, the first time only). Whisper small transcribes the 100 test clips, its decoder trains on the 400 others with your exercises, it transcribes the test clips again, and the saved model is checked to load back the same. It takes about 4 minutes after the clips, about 9 GB at the peak (plus a 1 GB download the first time)."
 command = "uv run python modules/m18_speech_to_text/train.py"
 file = "outputs/m18/run.json"
 metric = "wer_tuned"

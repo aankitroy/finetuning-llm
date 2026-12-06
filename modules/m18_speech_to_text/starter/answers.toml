@@ -8,7 +8,7 @@ answer = ""
 
 [q2]
 question = """train.py trains Whisper's decoder and keeps the encoder frozen. What's the main reason?
-  a) The encoder's numbers can't change: it is a fixed spectrogram, worked out with a formula, and it has nothing to learn at all
+  a) The encoder's numbers can't change: it is a fixed spectrogram, worked out with a formula, and so it has nothing to learn at all
   b) The encoder already turns the sound into good vectors; the mistakes are the decoder writing familiar words for unfamiliar ones
   c) Training the encoder would change the number of mel bands it expects, so the feature extractor wouldn't match it any more
   d) peft and PyTorch can only train one half of an encoder-decoder model at a time, and the decoder is the half that comes last"""
@@ -27,12 +27,12 @@ question = """Before training, Whisper wrote "valid Jason" for "valid JSON". Why
   a) The voice said the word too fast, so the encoder lost the sound, and the decoder had to guess a word from the sentence alone
   b) The tokenizer has no tokens for capital letters, so the decoder can't write JSON at all and has to pick the nearest name
   c) The word sounds like "Jason", and the decoder, trained mostly on everyday speech, writes the spelling it has seen far more often
-  d) The spectrogram's 80 mel bands are too few to tell a J from a G, so Whisper hears a different word from the one that was said"""
+  d) The spectrogram's 80 mel bands are too few to tell a J from a G, so Whisper hears a different word from the one that was really said"""
 answer = ""
 
 [q5]
 question = """transcript_labels leaves out the start-of-transcript token. Why?
-  a) The start token is the same for every clip, so the loss on it would always be zero and it would only slow the training down
+  a) The start token is the same for every clip, so the loss on it would always be zero and it would only slow all of the training down
   b) The tokenizer adds the start token again by itself at the end of the transcript, so keeping it would put it in there twice
   c) The start token tells the encoder where the audio begins, so the decoder never sees it and it must never be in the labels
   d) The model puts the start token in front by itself when it shifts the labels right, so keeping it would put every label one late"""
