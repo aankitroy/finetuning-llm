@@ -16,8 +16,9 @@ sys.path.insert(0, str(MODULE))
 import clips  # noqa: E402
 import scoring  # noqa: E402
 import tiny_whisper  # noqa: E402
-import train  # noqa: E402
 import transcribe  # noqa: E402
+
+train = transcribe.train  # M18's train.py, under its own name (M17's tests import a `train` too)
 
 from common.checkpoint import load_exercise  # noqa: E402
 

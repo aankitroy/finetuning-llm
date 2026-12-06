@@ -12,6 +12,7 @@ Run train.py first: this uses the model it saved.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import subprocess
 import sys
 import tempfile
@@ -22,7 +23,19 @@ if str(MODULE_DIR) not in sys.path:
     sys.path.insert(0, str(MODULE_DIR))
 
 import clips  # noqa: E402
-import train  # noqa: E402
+
+
+def _load_train():
+    """This module's train.py, under its own name (other modules have a train.py too)."""
+    name = "m18_train"
+    if name not in sys.modules:
+        spec = importlib.util.spec_from_file_location(name, MODULE_DIR / "train.py")
+        sys.modules[name] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sys.modules[name])
+    return sys.modules[name]
+
+
+train = _load_train()
 
 from common.checkpoint import load_exercise  # noqa: E402
 
