@@ -1,0 +1,74 @@
+id = "m18"
+title = "Speech-to-text (Whisper)"
+part = "G · Beyond text"
+order = 18
+summary = "See what Whisper hears, then teach it the words of this course so it stops writing \"Jason\" for JSON."
+est_minutes = 240
+
+[next]
+start = "Watch the video on the dashboard, then read modules/m18_speech_to_text/README.md and open lesson.ipynb"
+finish = "make check M=18"
+why = "Your tuned Whisper makes far fewer mistakes than the base model on clips in voices and sentences it never heard, with an interval above zero, and loads back the same"
+
+[artifacts]
+any = ["outputs/m18/*"]
+
+[[metrics]]
+key = "wer_base"
+label = "Base model: word error rate"
+better = "lower"
+
+[[metrics]]
+key = "wer_tuned"
+label = "Tuned model: word error rate"
+better = "lower"
+
+[[metrics]]
+key = "train_seconds"
+label = "Training time (s)"
+better = "lower"
+
+[[metrics]]
+key = "peak_gb"
+label = "Peak memory (GB)"
+better = "lower"
+
+[[steps]]
+kind = "video"
+title = "Watch the video"
+detail = "A 4-minute narrated animation: a voice becomes a waveform and a spectrogram, the encoder and the decoder, why course words get misheard, and what training changes. Watch it first, with the sound on (captions too)."
+
+[[steps]]
+kind = "lesson"
+title = "Run the lesson"
+detail = "Open the notebook and run every cell, top to bottom. It plays a clip, draws its spectrogram by hand and with Whisper's feature extractor, follows it through the encoder, shows the decoder's special tokens, has the base model transcribe a few clips and scores them, looks at why course words are misheard, counts what each half of the model holds, and reads the training run's numbers. When a cell says Predict, write your guess down before running it. Save the notebook (Cmd-S) so your progress shows here."
+command = "uv run jupyter lab modules/m18_speech_to_text/lesson.ipynb"
+file = "lesson.ipynb"
+
+[[steps]]
+kind = "exercises"
+title = "Write the exercises"
+detail = "Open exercises.py and replace each `raise NotImplementedError` with your code, following the numbered steps: spectrogram frames, padding to 30 seconds, normalizing text, counting wrong words, the decoder's labels and which half to train. Run make check M=18 as often as you like."
+command = "make check M=18"
+file = "exercises.py"
+
+[[steps]]
+kind = "answers"
+title = "Answer the understanding checks"
+detail = "Open answers.toml and put your answer between the quotes for each question. Predict first, then check yourself in the notebook."
+command = "make check M=18"
+file = "answers.toml"
+
+[[steps]]
+kind = "train"
+title = "Teach Whisper the course's words"
+detail = "Your Mac's voices speak 500 notes about this course (about 5 minutes, the first time only). Whisper small transcribes the 100 test clips, its decoder trains on the 400 others with your exercises, it transcribes the test clips again, and the saved model is checked to load back the same. About 4 minutes after the clips, about 9 GB at the peak (plus a 1 GB download the first time)."
+command = "uv run python modules/m18_speech_to_text/train.py"
+file = "outputs/m18/run.json"
+metric = "wer_tuned"
+
+[[steps]]
+kind = "checkpoint"
+title = "Pass the checkpoint"
+detail = "Checks your exercises, your answers and your run together: the tuned model's word error rate is below the base model's with an interval above zero and at most two thirds of it, your scoring agrees with the course's, and the saved model loads back the same."
+command = "make check M=18"

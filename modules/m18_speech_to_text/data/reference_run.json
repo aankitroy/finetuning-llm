@@ -1,0 +1,1085 @@
+{
+  "variant": "default",
+  "model": "openai/whisper-small",
+  "n_test": 100,
+  "n_train": 400,
+  "steps": 150,
+  "batch": 8,
+  "scores": {
+    "base": {
+      "wer": 0.312826,
+      "errors": 300,
+      "words": 959
+    },
+    "tuned": {
+      "wer": 0.068822,
+      "errors": 66,
+      "words": 959
+    }
+  },
+  "compare": {
+    "base": {
+      "value": 0.3128,
+      "low": 0.2766,
+      "high": 0.353
+    },
+    "tuned": {
+      "value": 0.0688,
+      "low": 0.0437,
+      "high": 0.0992
+    },
+    "tuned - base": {
+      "diff": -0.244,
+      "low": -0.2914,
+      "high": -0.1981,
+      "excludes_zero": true
+    }
+  },
+  "wer_base": 0.312826,
+  "wer_tuned": 0.068822,
+  "terms": {
+    "QLoRA": {
+      "n": 16,
+      "base": 1,
+      "tuned": 15
+    },
+    "GGUF": {
+      "n": 16,
+      "base": 7,
+      "tuned": 16
+    },
+    "MLX": {
+      "n": 20,
+      "base": 20,
+      "tuned": 20
+    },
+    "llama.cpp": {
+      "n": 16,
+      "base": 4,
+      "tuned": 16
+    },
+    "SmolVLM": {
+      "n": 66,
+      "base": 0,
+      "tuned": 66
+    },
+    "PEFT": {
+      "n": 20,
+      "base": 8,
+      "tuned": 9
+    },
+    "MPS": {
+      "n": 13,
+      "base": 13,
+      "tuned": 13
+    },
+    "bf16": {
+      "n": 13,
+      "base": 11,
+      "tuned": 13
+    },
+    "safetensors": {
+      "n": 16,
+      "base": 0,
+      "tuned": 15
+    },
+    "Ollama": {
+      "n": 16,
+      "base": 4,
+      "tuned": 16
+    },
+    "KV cache": {
+      "n": 13,
+      "base": 8,
+      "tuned": 13
+    },
+    "Hugging Face": {
+      "n": 16,
+      "base": 14,
+      "tuned": 16
+    },
+    "logits": {
+      "n": 19,
+      "base": 10,
+      "tuned": 19
+    },
+    "softmax": {
+      "n": 19,
+      "base": 10,
+      "tuned": 19
+    },
+    "Qwen": {
+      "n": 16,
+      "base": 0,
+      "tuned": 16
+    },
+    "Gemma": {
+      "n": 15,
+      "base": 6,
+      "tuned": 13
+    },
+    "Mistral": {
+      "n": 18,
+      "base": 7,
+      "tuned": 14
+    },
+    "Phi": {
+      "n": 18,
+      "base": 9,
+      "tuned": 17
+    }
+  },
+  "reload_same": 1.0,
+  "train_seconds": 169.1,
+  "trainable": 153580800,
+  "peak_gb": 8.72,
+  "seconds": 525.2,
+  "tiny": false,
+  "used_solutions": true,
+  "exercises_sha256": "(reference solutions)",
+  "clips_key": "ffc1f1660952a0c6",
+  "macos": "26.7.3",
+  "clips": [
+    {
+      "id": "test0000",
+      "voice": "Moira",
+      "text": "The softmax turns logits into probabilities for SmolVLM.",
+      "base": "The softmax turns logits into probabilities for small vlm.",
+      "tuned": "The softmax turns logits into probabilities for SmolVLM.",
+      "base_errors": 2,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0001",
+      "voice": "Tessa",
+      "text": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base": "Serve the GGUF with Llama.CPP and compare it with Ollama.",
+      "tuned": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base_errors": 0,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0002",
+      "voice": "Sandy (English (UK))",
+      "text": "The softmax turns logits into probabilities for SmolVLM.",
+      "base": "The soft lags turn the logic into probabilities for small VLM.",
+      "tuned": "The softmax turns logits into probabilities for SmolVLM.",
+      "base_errors": 7,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0003",
+      "voice": "Rocko (English (UK))",
+      "text": "MLX was faster than PEFT on the Mac for SmolVLM.",
+      "base": "MLX was faster than peft on the Mac for small VLM.",
+      "tuned": "MLX was fast as it pepped on the Mac for SmolVLM.",
+      "base_errors": 2,
+      "tuned_errors": 4
+    },
+    {
+      "id": "test0004",
+      "voice": "Moira",
+      "text": "Train Mistral in bf16 on MPS, then check the KV cache.",
+      "base": "Train Mistral in BF16 on MPS, then check the KV Cush.",
+      "tuned": "Train Mistral in bf16 on MPS, then check the KV cache.",
+      "base_errors": 1,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0005",
+      "voice": "Tessa",
+      "text": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base": "Serve the GGUF with Llama.CPP and compare it with Ollama.",
+      "tuned": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base_errors": 0,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0006",
+      "voice": "Sandy (English (UK))",
+      "text": "Train Qwen in bf16 on MPS, then check the KV cache.",
+      "base": "Shraink when it be F16 on MPS, then check the KV cache.",
+      "tuned": "Train Qwen at bf16 on MPS, then check the KV cache.",
+      "base_errors": 5,
+      "tuned_errors": 1
+    },
+    {
+      "id": "test0007",
+      "voice": "Rocko (English (UK))",
+      "text": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base": "Serve the GTF with Lama.cpp and compare it with O-Lama.",
+      "tuned": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base_errors": 3,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0008",
+      "voice": "Moira",
+      "text": "Train SmolVLM in bf16 on MPS, then check the KV cache.",
+      "base": "Train small vLM in BF16 on MPS, then check the KV Cush.",
+      "tuned": "Train SmolVLM in bf16 on MPS, then check the KV cache.",
+      "base_errors": 3,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0009",
+      "voice": "Tessa",
+      "text": "MLX was faster than PEFT on the Mac for Mistral.",
+      "base": "MLX was faster than PIFT on the Mac for Mistral.",
+      "tuned": "MLX was faster than PEFT on the Mac for Mistral.",
+      "base_errors": 1,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0010",
+      "voice": "Sandy (English (UK))",
+      "text": "Save SmolVLM as safetensors, then load it from Hugging Face.",
+      "base": "Save small VLM or safe Texas, then load it from hugging face.",
+      "tuned": "Save SmolVLM a safetetess, then load it from Hugging Face.",
+      "base_errors": 5,
+      "tuned_errors": 2
+    },
+    {
+      "id": "test0011",
+      "voice": "Rocko (English (UK))",
+      "text": "Save Phi as safetensors, then load it from Hugging Face.",
+      "base": "Save fire safe dancers, then load it from hugging face.",
+      "tuned": "Save Phi as safetensors, then load it from Hugging Face.",
+      "base_errors": 3,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0012",
+      "voice": "Moira",
+      "text": "Train Phi in bf16 on MPS, then check the KV cache.",
+      "base": "Train Fire in BF16 on MPS, then check the KV Cush.",
+      "tuned": "Train Phi in bf16 on MPS, then check the KV cache.",
+      "base_errors": 2,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0013",
+      "voice": "Tessa",
+      "text": "MLX was faster than PEFT on the Mac for Phi.",
+      "base": "MLX was faster than PIFT on the Mac for Phi.",
+      "tuned": "MLX was faster than PFT on the Mac for Phi.",
+      "base_errors": 1,
+      "tuned_errors": 1
+    },
+    {
+      "id": "test0014",
+      "voice": "Sandy (English (UK))",
+      "text": "The softmax turns logits into probabilities for SmolVLM.",
+      "base": "The soft black turns logic into probabilities for small VLM.",
+      "tuned": "The softmax turns logits into probabilities for SmolVLM.",
+      "base_errors": 5,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0015",
+      "voice": "Rocko (English (UK))",
+      "text": "MLX was faster than PEFT on the Mac for Qwen.",
+      "base": "MLX was faster than peft on the mic for Quinn.",
+      "tuned": "MLX was fast as it pepped on the Mac for Qwen.",
+      "base_errors": 2,
+      "tuned_errors": 4
+    },
+    {
+      "id": "test0016",
+      "voice": "Moira",
+      "text": "MLX was faster than PEFT on the Mac for Mistral.",
+      "base": "MLX was fouster than Peft on the Mac from Astral.",
+      "tuned": "MLX was faster than PEFT on the Mac from Astral.",
+      "base_errors": 3,
+      "tuned_errors": 2
+    },
+    {
+      "id": "test0017",
+      "voice": "Tessa",
+      "text": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base": "Serve the GGUF with Llama.CPP and compare it with Ollama.",
+      "tuned": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base_errors": 0,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0018",
+      "voice": "Sandy (English (UK))",
+      "text": "Compare Gemma and Mistral with QLoRA at rank 64.",
+      "base": "Compared Gemma and Miss Trowel with you Laura at rank 64.",
+      "tuned": "Compare Gemma and Mistral with QLoRA at rank 64.",
+      "base_errors": 5,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0019",
+      "voice": "Rocko (English (UK))",
+      "text": "MLX was faster than PEFT on the Mac for Gemma.",
+      "base": "MLX was faster than peft on the Mac for chamber.",
+      "tuned": "MLX was fast as it pepped on the Mac for Gemma.",
+      "base_errors": 1,
+      "tuned_errors": 4
+    },
+    {
+      "id": "test0020",
+      "voice": "Moira",
+      "text": "The softmax turns logits into probabilities for SmolVLM.",
+      "base": "The softmax turns logits into probabilities for small vlm.",
+      "tuned": "The softmax turns logits into probabilities for SmolVLM.",
+      "base_errors": 2,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0021",
+      "voice": "Tessa",
+      "text": "MLX was faster than PEFT on the Mac for SmolVLM.",
+      "base": "MLX was faster than PIFT on the Mac for small VLM.",
+      "tuned": "MLX was faster than PIFT on the Mac for SmolVLM.",
+      "base_errors": 3,
+      "tuned_errors": 1
+    },
+    {
+      "id": "test0022",
+      "voice": "Sandy (English (UK))",
+      "text": "The softmax turns logits into probabilities for SmolVLM.",
+      "base": "The soft black turns logic into probabilities for small VLM.",
+      "tuned": "The softmax turns logits into probabilities for SmolVLM.",
+      "base_errors": 5,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0023",
+      "voice": "Rocko (English (UK))",
+      "text": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base": "Serve the GTF with Lama.CPP and compare it with O-Lama.",
+      "tuned": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base_errors": 3,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0024",
+      "voice": "Moira",
+      "text": "The softmax turns logits into probabilities for SmolVLM.",
+      "base": "The softmax turns logits into probabilities for small vlm.",
+      "tuned": "The softmax turns logits into probabilities for SmolVLM.",
+      "base_errors": 2,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0025",
+      "voice": "Tessa",
+      "text": "Train Qwen in bf16 on MPS, then check the KV cache.",
+      "base": "Train Quinn in BF16 on MPS, then check the KV cache.",
+      "tuned": "Train Qwen in bf16 on MPS, then check the KV cache.",
+      "base_errors": 1,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0026",
+      "voice": "Sandy (English (UK))",
+      "text": "The softmax turns logits into probabilities for SmolVLM.",
+      "base": "The soft black turns logic into probabilities for small VLM.",
+      "tuned": "The softmax turns logits into probabilities for SmolVLM.",
+      "base_errors": 5,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0027",
+      "voice": "Rocko (English (UK))",
+      "text": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base": "Serve the GTF with Lama.CPP and compare it with O-Lama.",
+      "tuned": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base_errors": 3,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0028",
+      "voice": "Moira",
+      "text": "The softmax turns logits into probabilities for SmolVLM.",
+      "base": "The softmax turns logits into probabilities for small vlm.",
+      "tuned": "The softmax turns logits into probabilities for SmolVLM.",
+      "base_errors": 2,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0029",
+      "voice": "Tessa",
+      "text": "Train Qwen in bf16 on MPS, then check the KV cache.",
+      "base": "Train Quinn in BF16 on MPS, then check the KV cache.",
+      "tuned": "Train Qwen in bf16 on MPS, then check the KV cache.",
+      "base_errors": 1,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0030",
+      "voice": "Sandy (English (UK))",
+      "text": "Save Phi as safetensors, then load it from Hugging Face.",
+      "base": "Save fire safe access, then load it from bugging face.",
+      "tuned": "Save Phi as safetensors, then load it from Hugging Face.",
+      "base_errors": 4,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0031",
+      "voice": "Rocko (English (UK))",
+      "text": "Compare Qwen and Mistral with QLoRA at rank 8.",
+      "base": "Come back when I'm mistrial with you, Laura at Rancate.",
+      "tuned": "Compare Qwen and Mistral with QVOR at rank 8.",
+      "base_errors": 9,
+      "tuned_errors": 1
+    },
+    {
+      "id": "test0032",
+      "voice": "Moira",
+      "text": "The softmax turns logits into probabilities for SmolVLM.",
+      "base": "The softmax turns logits into probabilities for small vlm.",
+      "tuned": "The softmax turns logits into probabilities for SmolVLM.",
+      "base_errors": 2,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0033",
+      "voice": "Tessa",
+      "text": "Compare Qwen and Phi with QLoRA at rank 4.",
+      "base": "compare Quinn and Phi with Q Law real at rank 4.",
+      "tuned": "Compare Qwen and Phi with QLoRA at rank 4.",
+      "base_errors": 4,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0034",
+      "voice": "Sandy (English (UK))",
+      "text": "Train Phi in bf16 on MPS, then check the KV cache.",
+      "base": "Straight Fire BF16 on MPS, then check the KVCas.",
+      "tuned": "Train Phi in bf16 on MPS, then check the KV cache.",
+      "base_errors": 5,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0035",
+      "voice": "Rocko (English (UK))",
+      "text": "The softmax turns logits into probabilities for SmolVLM.",
+      "base": "The softmax turns logic into probabilities for small VLM.",
+      "tuned": "The softmax turns logits into probabilities for SmolVLM.",
+      "base_errors": 3,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0036",
+      "voice": "Moira",
+      "text": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base": "Serve the GGUF with Lama.CPP and compare it with O-Lama.",
+      "tuned": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base_errors": 2,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0037",
+      "voice": "Tessa",
+      "text": "MLX was faster than PEFT on the Mac for SmolVLM.",
+      "base": "MLX was faster than PIFT on the Mac for small VLM.",
+      "tuned": "MLX was faster than PIFT on the Mac for SmolVLM.",
+      "base_errors": 3,
+      "tuned_errors": 1
+    },
+    {
+      "id": "test0038",
+      "voice": "Sandy (English (UK))",
+      "text": "The softmax turns logits into probabilities for SmolVLM.",
+      "base": "The soft lags turn the logic into probabilities for small VLM.",
+      "tuned": "The softmax turns logits into probabilities for SmolVLM.",
+      "base_errors": 7,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0039",
+      "voice": "Rocko (English (UK))",
+      "text": "Compare Mistral and Qwen with QLoRA at rank 8.",
+      "base": "Compare Mr. Allen Quinn with Hugh Lorreth Rancate.",
+      "tuned": "Compare Mistral and Qwen with QLoRA at Racket.",
+      "base_errors": 7,
+      "tuned_errors": 2
+    },
+    {
+      "id": "test0040",
+      "voice": "Moira",
+      "text": "Compare Phi and SmolVLM with QLoRA at rank 64.",
+      "base": "Compare phi and small vlm with qlora at rank 64.",
+      "tuned": "Compare Phi and SmolVLM with QLoRA at rank 64.",
+      "base_errors": 2,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0041",
+      "voice": "Tessa",
+      "text": "Save Qwen as safetensors, then load it from Hugging Face.",
+      "base": "Save Quinn as safe tensors, then load it from hugging face.",
+      "tuned": "Save Qwen as safetensors, then load it from Hugging Face.",
+      "base_errors": 3,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0042",
+      "voice": "Sandy (English (UK))",
+      "text": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base": "Serve the TGF with Lama.CPP and compare it with O-Lama.",
+      "tuned": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base_errors": 3,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0043",
+      "voice": "Rocko (English (UK))",
+      "text": "Compare Gemma and SmolVLM with QLoRA at rank 8.",
+      "base": "Compete Emerance MOLV LM with QLaureth Ragnate.",
+      "tuned": "Compare Gemma and SmolVLM with QLoRA at Rack 8.",
+      "base_errors": 8,
+      "tuned_errors": 1
+    },
+    {
+      "id": "test0044",
+      "voice": "Moira",
+      "text": "Save Phi as safetensors, then load it from Hugging Face.",
+      "base": "Save via save tensors, then load it from hugging face.",
+      "tuned": "Save via safetensors, then load it from Hugging Face.",
+      "base_errors": 3,
+      "tuned_errors": 2
+    },
+    {
+      "id": "test0045",
+      "voice": "Tessa",
+      "text": "Save Qwen as safetensors, then load it from Hugging Face.",
+      "base": "Save Quinn as safe tensors, then load it from hugging face.",
+      "tuned": "Save Qwen as safetensors, then load it from Hugging Face.",
+      "base_errors": 3,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0046",
+      "voice": "Sandy (English (UK))",
+      "text": "The softmax turns logits into probabilities for SmolVLM.",
+      "base": "The soft lags turns logits into probabilities for small VLM.",
+      "tuned": "The softmax turns logits into probabilities for SmolVLM.",
+      "base_errors": 4,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0047",
+      "voice": "Rocko (English (UK))",
+      "text": "Save SmolVLM as safetensors, then load it from Hugging Face.",
+      "base": "It saves small VLM with safe dances, then loads it from hugging face.",
+      "tuned": "Save SmolVLM with safetensors, then load it from Hugging Face.",
+      "base_errors": 8,
+      "tuned_errors": 1
+    },
+    {
+      "id": "test0048",
+      "voice": "Moira",
+      "text": "MLX was faster than PEFT on the Mac for Mistral.",
+      "base": "MLX was fouster than Peft on the Mac from Astral.",
+      "tuned": "MLX was faster than PEFT on the Mac from Astral.",
+      "base_errors": 3,
+      "tuned_errors": 2
+    },
+    {
+      "id": "test0049",
+      "voice": "Tessa",
+      "text": "Train Mistral in bf16 on MPS, then check the KV cache.",
+      "base": "Train MISTROL in BF16 on MPS, then check the KV Cache.",
+      "tuned": "Train Mistral in bf16 on MPS, then check the KV cache.",
+      "base_errors": 1,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0050",
+      "voice": "Sandy (English (UK))",
+      "text": "Train Gemma in bf16 on MPS, then check the KV cache.",
+      "base": "Rage Emerald BF16 on MPS, then check the KV cache.",
+      "tuned": "Train Gemma in bf16 on MPS, then check the KV cache.",
+      "base_errors": 3,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0051",
+      "voice": "Rocko (English (UK))",
+      "text": "Compare SmolVLM and Gemma with QLoRA at rank 32.",
+      "base": "Compare small vlm and gemma with QLorat rank 32",
+      "tuned": "Compare SmolVLM and Gemma with QLoRA at rank 32.",
+      "base_errors": 4,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0052",
+      "voice": "Moira",
+      "text": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base": "Serve the GGUF with Lama.CPP and compare it with O-Lama.",
+      "tuned": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base_errors": 2,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0053",
+      "voice": "Tessa",
+      "text": "Compare Qwen and Phi with QLoRA at rank 32.",
+      "base": "compare Quinn and Phi with Q-Lauri at rank 32.",
+      "tuned": "Compare Qwen and Phi with QLoRA at rank 32.",
+      "base_errors": 2,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0054",
+      "voice": "Sandy (English (UK))",
+      "text": "Compare Qwen and SmolVLM with QLoRA at rank 64.",
+      "base": "Compare Quidditch's more VLM with QLara at rank 64.",
+      "tuned": "Compare Qwen at SmolVLM with QLoRA at rank 64.",
+      "base_errors": 4,
+      "tuned_errors": 1
+    },
+    {
+      "id": "test0055",
+      "voice": "Rocko (English (UK))",
+      "text": "MLX was faster than PEFT on the Mac for Phi.",
+      "base": "MLX was faster than Beth on the Mac for five.",
+      "tuned": "MLX was fostered at PEFT on the Mac for Phi.",
+      "base_errors": 2,
+      "tuned_errors": 2
+    },
+    {
+      "id": "test0056",
+      "voice": "Moira",
+      "text": "The softmax turns logits into probabilities for SmolVLM.",
+      "base": "The softmax turns logits into probabilities for small vlm.",
+      "tuned": "The softmax turns logits into probabilities for SmolVLM.",
+      "base_errors": 2,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0057",
+      "voice": "Tessa",
+      "text": "Save Mistral as safetensors, then load it from Hugging Face.",
+      "base": "Save Mistral as safe tensors, then load it from hugging face.",
+      "tuned": "Save Mistral as safetensors, then load it from Hugging Face.",
+      "base_errors": 2,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0058",
+      "voice": "Sandy (English (UK))",
+      "text": "MLX was faster than PEFT on the Mac for Mistral.",
+      "base": "MLX was faster than Peft on the mic for his trial.",
+      "tuned": "MLX was fast as it pepped on the mic from its trial.",
+      "base_errors": 3,
+      "tuned_errors": 8
+    },
+    {
+      "id": "test0059",
+      "voice": "Rocko (English (UK))",
+      "text": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base": "Serve the GTF with Lama.cpp and compare it with O-Lama.",
+      "tuned": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base_errors": 3,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0060",
+      "voice": "Moira",
+      "text": "Compare Phi and Gemma with QLoRA at rank 2.",
+      "base": "Compare Phi and Gemma with Q Laura at rank 2.",
+      "tuned": "Compare Phi and Gemma with QLoRA at rank 2.",
+      "base_errors": 2,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0061",
+      "voice": "Tessa",
+      "text": "MLX was faster than PEFT on the Mac for Phi.",
+      "base": "MLX was faster than PIFT on the Mac for Phi.",
+      "tuned": "MLX was faster than PFT on the Mac for Phi.",
+      "base_errors": 1,
+      "tuned_errors": 1
+    },
+    {
+      "id": "test0062",
+      "voice": "Sandy (English (UK))",
+      "text": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base": "Serve the TGF with Lama.CPP and compare it with O-Lama.",
+      "tuned": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base_errors": 3,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0063",
+      "voice": "Rocko (English (UK))",
+      "text": "MLX was faster than PEFT on the Mac for Gemma.",
+      "base": "MLX was faster than peft on the Mac for chamber.",
+      "tuned": "MLX was fast as it pepped on the Mac for Gemma.",
+      "base_errors": 1,
+      "tuned_errors": 4
+    },
+    {
+      "id": "test0064",
+      "voice": "Moira",
+      "text": "The softmax turns logits into probabilities for SmolVLM.",
+      "base": "The softmax turns logits into probabilities for small vlm.",
+      "tuned": "The softmax turns logits into probabilities for SmolVLM.",
+      "base_errors": 2,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0065",
+      "voice": "Tessa",
+      "text": "Save Qwen as safetensors, then load it from Hugging Face.",
+      "base": "Save Quinn as safe tensors, then load it from hugging face.",
+      "tuned": "Save Qwen as safetensors, then load it from Hugging Face.",
+      "base_errors": 3,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0066",
+      "voice": "Sandy (English (UK))",
+      "text": "The softmax turns logits into probabilities for SmolVLM.",
+      "base": "The soft lags turn the logic into probabilities for small VLM.",
+      "tuned": "The softmax turns logits into probabilities for SmolVLM.",
+      "base_errors": 7,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0067",
+      "voice": "Rocko (English (UK))",
+      "text": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base": "Serve the GTF with Lama.CPP and compare it with O-Lama.",
+      "tuned": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base_errors": 3,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0068",
+      "voice": "Moira",
+      "text": "Compare Phi and Mistral with QLoRA at rank 2.",
+      "base": "Compare Phi and Mistral with QLaura at rank 2.",
+      "tuned": "Compare Phi and Mistral with QLoRA at rank 2.",
+      "base_errors": 1,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0069",
+      "voice": "Tessa",
+      "text": "MLX was faster than PEFT on the Mac for Mistral.",
+      "base": "MLX was faster than PIFT on the Mac for Mistral.",
+      "tuned": "MLX was faster than PEFT on the Mac for Mistral.",
+      "base_errors": 1,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0070",
+      "voice": "Sandy (English (UK))",
+      "text": "The softmax turns logits into probabilities for SmolVLM.",
+      "base": "The soft black turns logic into probabilities for small VLM.",
+      "tuned": "The softmax turns logits into probabilities for SmolVLM.",
+      "base_errors": 5,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0071",
+      "voice": "Rocko (English (UK))",
+      "text": "Save Gemma as safetensors, then load it from Hugging Face.",
+      "base": "Save Gemera's safe tenses, then load it from hugging face.",
+      "tuned": "Save Gemma's safetensors, then load it from Hugging Face.",
+      "base_errors": 3,
+      "tuned_errors": 2
+    },
+    {
+      "id": "test0072",
+      "voice": "Moira",
+      "text": "MLX was faster than PEFT on the Mac for Gemma.",
+      "base": "MLX was fouster than Peft on the Mac for Gemma.",
+      "tuned": "MLX was faster than PEFT on the Mac for Gemma.",
+      "base_errors": 1,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0073",
+      "voice": "Tessa",
+      "text": "Compare Phi and Qwen with QLoRA at rank 4.",
+      "base": "Compare Phi and Quinn with Q-Lawry at rank 4.",
+      "tuned": "Compare Phi and Qwen with QLoRA at rank 4.",
+      "base_errors": 2,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0074",
+      "voice": "Sandy (English (UK))",
+      "text": "Train Mistral in bf16 on MPS, then check the KV cache.",
+      "base": "Train with Tri-Lid BF16 on MPS, then check the KV cache.",
+      "tuned": "Train with Tri-Lid bf16 on MPS, then check the KV cache.",
+      "base_errors": 2,
+      "tuned_errors": 2
+    },
+    {
+      "id": "test0075",
+      "voice": "Rocko (English (UK))",
+      "text": "MLX was faster than PEFT on the Mac for Phi.",
+      "base": "MLX was faster than Beth on the Mac for five.",
+      "tuned": "MLX was fostered at PEFT on the Mac for Phi.",
+      "base_errors": 2,
+      "tuned_errors": 2
+    },
+    {
+      "id": "test0076",
+      "voice": "Moira",
+      "text": "Save Gemma as safetensors, then load it from Hugging Face.",
+      "base": "Save Gemma's save tensors, then load it from hugging face.",
+      "tuned": "Save Gemma's safetensors, then load it from Hugging Face.",
+      "base_errors": 3,
+      "tuned_errors": 2
+    },
+    {
+      "id": "test0077",
+      "voice": "Tessa",
+      "text": "MLX was faster than PEFT on the Mac for Qwen.",
+      "base": "MLX was faster than Pift on the Mac for Quinn.",
+      "tuned": "MLX was faster than PFT on the Mac for Qwen.",
+      "base_errors": 2,
+      "tuned_errors": 1
+    },
+    {
+      "id": "test0078",
+      "voice": "Sandy (English (UK))",
+      "text": "Save Mistral as safetensors, then load it from Hugging Face.",
+      "base": "Save this Tralla safe answers, then load it from hugging face.",
+      "tuned": "Save Mistral a safetensors, then load it from Hugging Face.",
+      "base_errors": 4,
+      "tuned_errors": 1
+    },
+    {
+      "id": "test0079",
+      "voice": "Rocko (English (UK))",
+      "text": "Save Mistral as safetensors, then load it from Hugging Face.",
+      "base": "Save Mistrala's safe tenses, then load it from hugging face.",
+      "tuned": "Save Mistral as safetensors, then load it from Hugging Face.",
+      "base_errors": 3,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0080",
+      "voice": "Moira",
+      "text": "Save Qwen as safetensors, then load it from Hugging Face.",
+      "base": "Save Gwena's save tensors, then load it from hugging face.",
+      "tuned": "Save Qwen a safetensors, then load it from Hugging Face.",
+      "base_errors": 3,
+      "tuned_errors": 1
+    },
+    {
+      "id": "test0081",
+      "voice": "Tessa",
+      "text": "MLX was faster than PEFT on the Mac for Mistral.",
+      "base": "MLX was faster than PIFT on the Mac for Mistral.",
+      "tuned": "MLX was faster than PEFT on the Mac for Mistral.",
+      "base_errors": 1,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0082",
+      "voice": "Sandy (English (UK))",
+      "text": "The softmax turns logits into probabilities for SmolVLM.",
+      "base": "The soft black turns logic into probabilities for small VLM.",
+      "tuned": "The softmax turns logits into probabilities for SmolVLM.",
+      "base_errors": 5,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0083",
+      "voice": "Rocko (English (UK))",
+      "text": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base": "Serve the GTF with Lama.CPP and compare it with O-Lama.",
+      "tuned": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base_errors": 3,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0084",
+      "voice": "Moira",
+      "text": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base": "Serve the GGUF with Lama.CPP and compare it with O Lama.",
+      "tuned": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base_errors": 3,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0085",
+      "voice": "Tessa",
+      "text": "MLX was faster than PEFT on the Mac for Mistral.",
+      "base": "MLX was faster than PIFT on the Mac for Mistral.",
+      "tuned": "MLX was faster than PEFT on the Mac for Mistral.",
+      "base_errors": 1,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0086",
+      "voice": "Sandy (English (UK))",
+      "text": "Save Gemma as safetensors, then load it from Hugging Face.",
+      "base": "Save Gemera's safe edges, then load it from ugly face.",
+      "tuned": "Save Gemma a safetensors, then load it from Hugging Face.",
+      "base_errors": 4,
+      "tuned_errors": 1
+    },
+    {
+      "id": "test0087",
+      "voice": "Rocko (English (UK))",
+      "text": "Compare Gemma and Phi with QLoRA at rank 8.",
+      "base": "Compare Gemma and Psy with Q-Lorat Rancate.",
+      "tuned": "Compare Gemma and Phi with QLoRA at rank 8.",
+      "base_errors": 5,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0088",
+      "voice": "Moira",
+      "text": "Train Gemma in bf16 on MPS, then check the KV cache.",
+      "base": "Train Gemu in BF16 on MPS, then check the KV Cush.",
+      "tuned": "Train Gemma in bf16 on MPS, then check the KV cache.",
+      "base_errors": 2,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0089",
+      "voice": "Tessa",
+      "text": "Train SmolVLM in bf16 on MPS, then check the KV cache.",
+      "base": "Train small VLM in BF16 on MPS, then check the KV cache.",
+      "tuned": "Train SmolVLM in bf16 on MPS, then check the KV cache.",
+      "base_errors": 2,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0090",
+      "voice": "Sandy (English (UK))",
+      "text": "Compare Mistral and SmolVLM with QLoRA at rank 16.",
+      "base": "Compare Miss Tralad's small VLM with QLRA at rank 16.",
+      "tuned": "Compare Mistral at SmolVLM with QLoRA at rank 16.",
+      "base_errors": 5,
+      "tuned_errors": 1
+    },
+    {
+      "id": "test0091",
+      "voice": "Rocko (English (UK))",
+      "text": "Train Gemma in bf16 on MPS, then check the KV cache.",
+      "base": "range MRNBF16 on MPS, then check the KV Cache.",
+      "tuned": "Train Gemma in bf16 on MPS, then check the KV cache.",
+      "base_errors": 4,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0092",
+      "voice": "Moira",
+      "text": "The softmax turns logits into probabilities for SmolVLM.",
+      "base": "The softmax turns logits into probabilities for small vlm.",
+      "tuned": "The softmax turns logits into probabilities for SmolVLM.",
+      "base_errors": 2,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0093",
+      "voice": "Tessa",
+      "text": "Compare Phi and SmolVLM with QLoRA at rank 4.",
+      "base": "Compare Phi and small vLm with Q Law at rank 4.",
+      "tuned": "Compare Phi and SmolVLM with QLoRA at rank 4.",
+      "base_errors": 4,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0094",
+      "voice": "Sandy (English (UK))",
+      "text": "MLX was faster than PEFT on the Mac for Gemma.",
+      "base": "MLX was faster than pep on the mic for Gemma.",
+      "tuned": "MLX was fast as it passed on to Mac for Gemma.",
+      "base_errors": 2,
+      "tuned_errors": 5
+    },
+    {
+      "id": "test0095",
+      "voice": "Rocko (English (UK))",
+      "text": "Save Phi as safetensors, then load it from Hugging Face.",
+      "base": "Save fire safe dancers, then load it from hugging face.",
+      "tuned": "Save Phi as safetensors, then load it from Hugging Face.",
+      "base_errors": 3,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0096",
+      "voice": "Moira",
+      "text": "The softmax turns logits into probabilities for SmolVLM.",
+      "base": "The softmax turns logits into probabilities for small vlm.",
+      "tuned": "The softmax turns logits into probabilities for SmolVLM.",
+      "base_errors": 2,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0097",
+      "voice": "Tessa",
+      "text": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base": "Serve the GGUF with Llama.CPP and compare it with Ollama.",
+      "tuned": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base_errors": 0,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0098",
+      "voice": "Sandy (English (UK))",
+      "text": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base": "Serve the GTUF with Lama.CPP and compare it with O-Lama.",
+      "tuned": "Serve the GGUF with llama.cpp and compare it with Ollama.",
+      "base_errors": 3,
+      "tuned_errors": 0
+    },
+    {
+      "id": "test0099",
+      "voice": "Rocko (English (UK))",
+      "text": "Compare Qwen and SmolVLM with QLoRA at rank 4.",
+      "base": "compare when it's small vlm with qlure at rag 4",
+      "tuned": "Compare Qwen at SmolVLM with QLoRA at Rag4.",
+      "base_errors": 6,
+      "tuned_errors": 3
+    }
+  ],
+  "variants": {
+    "steps300": {
+      "wer_tuned": 0.067779,
+      "compare": {
+        "value": 0.0678,
+        "low": 0.0428,
+        "high": 0.0984
+      },
+      "train_seconds": 338.8,
+      "peak_gb": 8.84,
+      "vs_default": {
+        "diff": -0.001,
+        "low": -0.0032,
+        "high": 0.0,
+        "excludes_zero": false
+      },
+      "trainable": 153580800
+    },
+    "lora": {
+      "wer_tuned": 0.063608,
+      "compare": {
+        "value": 0.0636,
+        "low": 0.0412,
+        "high": 0.0871
+      },
+      "train_seconds": 149.9,
+      "peak_gb": 6.32,
+      "vs_default": {
+        "diff": -0.0052,
+        "low": -0.0209,
+        "high": 0.0095,
+        "excludes_zero": false
+      },
+      "trainable": 2359296
+    }
+  },
+  "clip_seconds": 298,
+  "minutes_stated": 4,
+  "clips_minutes_stated": 5,
+  "gb_stated": 9,
+  "passed": true
+}

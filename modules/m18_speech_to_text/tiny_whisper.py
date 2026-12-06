@@ -85,7 +85,7 @@ class Tokenizer:
     def __call__(self, text: str):
         return _Ids(input_ids=[SOT, EN, TRANSCRIBE, NO_TIMESTAMPS] + self.chars(text) + [EOT])
 
-    def batch_decode(self, ids, skip_special_tokens=True):
+    def batch_decode(self, ids, skip_special_tokens=True, **_):
         return ["".join(chr(int(i)) for i in row if int(i) < 256) for row in ids]
 
 

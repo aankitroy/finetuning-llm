@@ -8,7 +8,7 @@ the GGUF at Q4_K_M."), full of words Whisper has rarely heard. Every sentence ha
 Training clips use 10 voices and 18 sentence templates. Test clips use 4 other voices and 6 other
 templates, so the test asks: did the model learn the words, in voices and sentences it never
 heard? Seeded, so the same clips are made every time on the same macOS. They're written to
-outputs/m18/clips/ the first time train.py runs (about 7 minutes, ~60 MB), never committed.
+outputs/m18/clips/ the first time train.py runs (about 5 minutes, about 70 MB), never committed.
 """
 
 from __future__ import annotations

@@ -1,0 +1,29 @@
+[q1]
+kind = "number"
+answer = "3000"
+why = "30 × 16,000 = 480,000 samples, one frame every 160 of them: 480,000 / 160 = 3000 frames (one every 10 ms). Section 2."
+
+[q2]
+kind = "choice"
+answer = "b"
+why = "The base model's mistakes are spellings of sounds it heard fine: Jason for JSON, KV cash for KV cache. The encoder's vectors carry the sound; the decoder picks the words. Training only the decoder fixes that, costs less memory, and can't undo what the encoder learned from 680,000 hours of audio. Section 7."
+
+[q3]
+kind = "choice"
+answer = "a"
+why = "Q4-KM and Q4_K_M, or Fine-tune and fine tune, are the same words written differently. Counting them as errors would measure spelling conventions, not hearing. normalize removes them from both sides. Section 5."
+
+[q4]
+kind = "choice"
+answer = "c"
+why = "JSON and Jason sound the same. The decoder is a language model trained on ordinary speech, where Jason is far more common, so it writes that spelling. The sound was heard fine: the words around it don't tell it which spelling we want. Section 6."
+
+[q5]
+kind = "choice"
+answer = "d"
+why = "The model makes the decoder's input by shifting the labels right and putting the start token first. If the labels kept it too, the decoder would be asked to predict the start token after the start token, and every later label would be one position late. Section 4."
+
+[q6]
+kind = "number"
+answer = "1500"
+why = "The first convolution keeps 3000 positions, the second (stride 2) halves them: 1500, one every 20 ms. The lesson prints the encoder's output: (1, 1500, 768). Section 3."

@@ -1,0 +1,67 @@
+# Hints for `make hint M=18 EX=<id>`. `make solution` shows the reference answer.
+
+[[exercise]]
+id = "1"
+test = "test_n_frames"
+name = "n_frames"
+hint = "How many samples is the clip? Then how many hops of hop_length fit in that. Section 2."
+
+[[exercise]]
+id = "2"
+test = "test_pad_or_trim_pads_with_silence"
+name = "pad_or_trim"
+hint = "Too long: slice and copy. Too short: add np.zeros of the missing length, same dtype, at the end. Section 3."
+
+[[exercise]]
+id = "3"
+test = "test_normalize"
+name = "normalize"
+hint = "Lowercase first, then delete _ - . and ' with one re.sub, then turn every run of other characters into a space with another, then split. Section 5."
+
+[[exercise]]
+id = "4"
+test = "test_word_errors"
+name = "word_errors"
+hint = "A table one bigger than each list. The first row and column count all-insertions and all-deletions; every other cell is the cheapest of: delete, insert, or keep/substitute (cost 0 if the words match, else 1). Section 5."
+
+[[exercise]]
+id = "5"
+test = "test_transcript_labels"
+name = "transcript_labels"
+hint = "Check ids[0] is the start token, keep everything after it, check it fits, then add -100s up to length. Section 4."
+
+[[exercise]]
+id = "6"
+test = "test_is_trainable"
+name = "is_trainable"
+hint = "One startswith: the decoder's names start with model.decoder., and proj_out. belongs with them. str.startswith takes a tuple. Section 7."
+
+[[exercise]]
+id = "q1"
+test = "test_understanding[q1]"
+hint = "Section 2: samples first (seconds × sample rate), then one frame per 160 of them."
+
+[[exercise]]
+id = "q2"
+test = "test_understanding[q2]"
+hint = "Section 6: look at what the base model gets wrong. Is it the sound, or the spelling it chooses?"
+
+[[exercise]]
+id = "q3"
+test = "test_understanding[q3]"
+hint = "Section 5: score a transcript with and without normalize. Which differences are mistakes a listener would care about?"
+
+[[exercise]]
+id = "q4"
+test = "test_understanding[q4]"
+hint = "Section 6: say the two words aloud. Then think about which spelling Whisper saw more often in its training."
+
+[[exercise]]
+id = "q5"
+test = "test_understanding[q5]"
+hint = "Section 4: what does the model do to the labels to make the decoder's input?"
+
+[[exercise]]
+id = "q6"
+test = "test_understanding[q6]"
+hint = "Section 3: the lesson prints the encoder's output shape. Or: 3000 frames, halved once."

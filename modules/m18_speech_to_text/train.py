@@ -1,7 +1,7 @@
 """M18: teach Whisper the words of this course, with your M18 exercises.
 
-    uv run python modules/m18_speech_to_text/train.py          # about 4 minutes, about 6 GB
-                                                               # (+ ~7 min of clips the first time)
+    uv run python modules/m18_speech_to_text/train.py          # about 4 minutes, about 9 GB
+                                                               # (+ about 5 minutes of clips, once)
     uv run python modules/m18_speech_to_text/train.py --lora   # stretch: LoRA instead
     uv run python modules/m18_speech_to_text/train.py --tiny   # a quick dry run, tiny model
 
@@ -209,7 +209,9 @@ def transcribe_all(ex, model, processor, audios, tiny: bool, batch: int = 16) ->
             else:
                 ids = model.generate(feats, language="en", task="transcribe",
                                      max_new_tokens=SETTINGS["max_new"])  # fmt: skip
-        out += [t.strip() for t in processor.tokenizer.batch_decode(ids, skip_special_tokens=True)]
+        texts = processor.tokenizer.batch_decode(ids, skip_special_tokens=True,
+                                                 clean_up_tokenization_spaces=False)  # fmt: skip
+        out += [t.strip() for t in texts]
     return out
 
 
@@ -464,7 +466,7 @@ def run(args) -> dict:
     tiny, variant = args.tiny, args.variant
     steps = args.steps or (TINY_STEPS if tiny else SETTINGS["steps"])
     start = time.perf_counter()
-    print("1. your Mac's voices speak the clips (once; about 7 minutes)", flush=True)
+    print("1. your Mac's voices speak the clips (once; about 5 minutes)", flush=True)
     info = clips.make(outputs_dir(tiny), tiny)
     print(f"2. {MODEL if not tiny else 'the tiny model'} transcribes {len(info['test'])} test "
           "clips", flush=True)  # fmt: skip

@@ -1,0 +1,43 @@
+# M18 understanding checks. Put your answer between the quotes, then run: make check M=18
+# There are six questions. Numbers like "12", choices as a single letter like "b".
+# Predict first, then check yourself in lesson.ipynb. Stuck? make hint M=18 EX=q1
+
+[q1]
+question = """Whisper hears 30 seconds of audio at 16,000 samples a second, and its spectrogram takes one frame every 160 samples. How many frames is that?"""
+answer = ""
+
+[q2]
+question = """train.py trains Whisper's decoder and keeps the encoder frozen. What's the main reason?
+  a) The encoder's numbers can't change: it is a fixed spectrogram, worked out with a formula, and it has nothing to learn at all
+  b) The encoder already turns the sound into good vectors; the mistakes are the decoder writing familiar words for unfamiliar ones
+  c) Training the encoder would change the number of mel bands it expects, so the feature extractor wouldn't match it any more
+  d) peft and PyTorch can only train one half of an encoder-decoder model at a time, and the decoder is the half that comes last"""
+answer = ""
+
+[q3]
+question = """Before counting wrong words, both the reference and the transcript go through normalize. Why?
+  a) So that spelling conventions (capitals, commas, Q4_K_M written as Q4-KM) aren't counted as mistakes, only words heard wrong
+  b) So that the transcripts are shorter and the word error rate comes out lower, which makes the tuned model look better than it is
+  c) Because Whisper's tokenizer can only read lowercase words, so anything with capitals in it would have to be tokenized again
+  d) Because word_errors only works on words of the same length, so every word has to be cut down to the same number of letters"""
+answer = ""
+
+[q4]
+question = """Before training, Whisper wrote "valid Jason" for "valid JSON". Why that mistake?
+  a) The voice said the word too fast, so the encoder lost the sound, and the decoder had to guess a word from the sentence alone
+  b) The tokenizer has no tokens for capital letters, so the decoder can't write JSON at all and has to pick the nearest name
+  c) The word sounds like "Jason", and the decoder, trained mostly on everyday speech, writes the spelling it has seen far more often
+  d) The spectrogram's 80 mel bands are too few to tell a J from a G, so Whisper hears a different word from the one that was said"""
+answer = ""
+
+[q5]
+question = """transcript_labels leaves out the start-of-transcript token. Why?
+  a) The start token is the same for every clip, so the loss on it would always be zero and it would only slow the training down
+  b) The tokenizer adds the start token again by itself at the end of the transcript, so keeping it would put it in there twice
+  c) The start token tells the encoder where the audio begins, so the decoder never sees it and it must never be in the labels
+  d) The model puts the start token in front by itself when it shifts the labels right, so keeping it would put every label one late"""
+answer = ""
+
+[q6]
+question = """Whisper's encoder halves the 3000 spectrogram frames once (its second convolution has stride 2). How many positions does the encoder output for one clip?"""
+answer = ""

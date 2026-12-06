@@ -195,7 +195,7 @@ Each module lists **Goal**, **You'll build**, **Checkpoint** (the auto-graded ch
 
 The same ideas apply to models that see and hear: a training loop, LoRA, good data and honest evaluation. What changes is how the input becomes embeddings. Images are cut into patches and audio into short frames, and an *encoder* turns each one into a list of numbers, like a token embedding. Each module first shows that change on its own, then fine-tunes a real model on the Mac.
 
-M17 is built; M18 and M19 are planned. Model choices and memory figures are measured on the reference Mac before each module is written.
+M17 and M18 are built; M19 is planned. Model choices and memory figures are measured on the reference Mac before each module is written.
 
 #### M17 · Vision-language models
 - **Goal:** fine-tune a model that reads images: here, receipts into the same JSON record as M16.
@@ -205,11 +205,11 @@ M17 is built; M18 and M19 are planned. Model choices and memory figures are meas
 - **Stretch:** LoRA on the projector too (`--connector`); tiled images (`--tiles`).
 
 #### M18 · Speech-to-text (Whisper)
-- **Goal:** improve transcription for a specific accent, vocabulary or domain.
-- **You'll build:** turn audio into a log-mel spectrogram and see what Whisper's encoder receives; prepare a small audio + transcript dataset; fine-tune Whisper small (full or LoRA) with `transformers` on MPS.
-- **Concepts:** sample rate, spectrograms, encoder-decoder models (vs the decoder-only LLMs of the main course), word error rate (WER), why domain words get misheard.
-- **Checkpoint:** the tuned model's WER on held-out clips is lower than the base model's by the target margin.
-- **Stretch:** export to `whisper.cpp` or MLX and transcribe live from the microphone.
+- **Goal:** fine-tune a speech model so it writes a domain's words right: here, the words of this course (LoRA, GGUF, llama.cpp, JSON), which Whisper writes as they sound ("Jason").
+- **You'll build:** turn a clip into a log-mel spectrogram by hand and see what Whisper's encoder receives; then `train.py` has your Mac's voices speak 500 notes about the course, and trains Whisper small's decoder (encoder frozen) with `transformers` on the Mac's GPU, using your exercises; it scores the base and tuned models on 100 clips in voices and sentences it never trained on.
+- **Concepts:** sample rate, spectrograms and mel bands, padding to 30 seconds, encoder-decoder models (vs the decoder-only LLMs of the main course), the decoder's special tokens, word error rate (WER) and normalizing text, why domain words get misheard, freezing the encoder.
+- **Checkpoint:** the tuned model's WER on the held-out clips is below the base model's with an interval above zero and at most two thirds of it, the run's scoring matches the course's, and the saved model loads back the same.
+- **Stretch:** your own voice with `transcribe.py`; LoRA instead (`--lora`).
 
 #### M19 · Image generation (diffusion LoRA)
 - **Goal:** teach an image model a new style or object from a handful of pictures.
