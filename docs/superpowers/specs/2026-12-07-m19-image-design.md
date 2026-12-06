@@ -163,6 +163,44 @@ module.toml (metrics `sim_base`, `sim_tuned`, `train_seconds`, `seconds_per_imag
 video (~10 scenes), reference run (with the contact sheet committed as a small JPEG for the
 README), CHANGELOG, COURSE.md M19 lines.
 
+## Builder-check answers (Claude's calls)
+
+- **Shipped recipe:** 400 steps, batch 2, fp16 U-Net, LoRA in fp32, gradient checkpointing.
+  Gradient checkpointing changes memory and time, not the result. The real-run task measures it
+  first. If the process peak goes over 16 GB, batch 1 with 800 steps is the fallback. Rank and
+  the 16 GB cap stay. Thresholds are set only after that run.
+- **The "others" rules are one-sided.** Drifting *away* from ftbot (the spike's −0.03) passes,
+  and so does matching their words *better*. Only moving toward ftbot by more than +0.02, or
+  matching their own words worse by more than 0.02, fails. "Others, same picture" is reported
+  (how similar each tuned picture is to its base twin), not graded.
+- **Dtypes:**
+  - The learner's `noise_schedule` returns float64 numpy. `train.py` turns ᾱ into a float32 torch
+    tensor on MPS.
+  - `add_noise` and `predict_x0` use only `*`, `+`, `-`, `/` and `** 0.5`, so they work the same
+    on numpy arrays and torch tensors.
+  - In training they run in float32, and the result is cast to fp16 for the U-Net.
+  - The learner's `add_noise` replaces the scheduler's inside the training loop. The VAE stays
+    fp16 and encodes the 20 pictures once.
+  - Preflight compares `noise_schedule` and `add_noise` with diffusers' `DDPMScheduler` in float64
+    at 1e-6, before any model loads.
+- **Bootstrap:** resample the 18 trigger images, each pair being the same prompt and seed before
+  and after. A seed is fresh noise, so the images vary a lot within a prompt. The README says the
+  6 prompts are few and that the interval is about these prompts.
+- **Text–image score:** course-owned in `score.py`: CLIP's similarity between each picture and its
+  own bare prompt. It isn't an exercise.
+- **Data key:** the mascot cache key is a hash of the drawn pixels. A Pillow or OS change that
+  alters a picture retrains, as M18's clips do for macOS. `run.json` records `data: "ftbot"` or
+  the folder; the checkpoint needs `"ftbot"`. `--images DIR` runs are written to
+  `outputs/m19/custom/` and never graded.
+- **Tiny mode:** a tiny `UNet2DConditionModel` (cross-attention blocks, so it has `attn1`,
+  `attn2`, `to_out.0`, `proj_in`, `ff` and `time_embedding`), a tiny `AutoencoderKL` and a tiny
+  `CLIPTextModel` built from configs with random weights, plus a stand-in tokenizer. No download.
+  The `is_lora_target` tests use a fixture list of real SD 1.5 module names, taken from the model
+  once.
+- **Dependency:** `diffusers>=0.43` in the `course` group, and `uv.lock` updated. If `diffusers`
+  is missing, `train.py` stops with one line: run `uv sync`. `make doctor` reports it if it
+  checks imports.
+
 ## Left to the builder
 
 Mascot drawing details, the exact prompts within the lists above, tiny mode's mechanism,
