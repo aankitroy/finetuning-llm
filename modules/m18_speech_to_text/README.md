@@ -45,7 +45,7 @@ So the test asks whether the model learned the *words*, in voices and sentences 
 
 ## Steps
 
-0. **Watch the video first.** Open the dashboard (`make progress`) and press **Play the video** on M18's first step: a 4-minute narrated animation, with captions.
+0. **Watch the video first.** Open the dashboard (`make progress`) and press **Play the video** on M18's first step: a 3½-minute narrated animation, with captions.
 
 1. **Read and run the lesson.**
    ```bash

@@ -1,0 +1,60 @@
+# The M18 video: narration (spoken by Kokoro, shown as captions) and which drawing goes with it.
+# After editing a narration, run: make narration M=18
+# Written for the voice: "J S O N", "G G U F", "Lo R A", "train dot py", numbers in words.
+
+title = "M18 · Speech-to-text (Whisper)"
+
+[[scene]]
+id = "s01"
+visual = "two_halves"
+narration = "Every model in this course so far read text. Whisper listens. It's also our first encoder decoder model. The encoder reads thirty seconds of sound and turns it into vectors. The decoder writes the words, one token at a time, like the chat models you know, but looking back at the encoder's vectors as it goes."
+
+[[scene]]
+id = "s02"
+visual = "clips"
+narration = "The task: notes about this course, spoken by your Mac's own voices. Each sentence has a written form, the transcript, and a spoken form, what the voice reads. Four hundred clips to train on, in ten voices. A hundred to test on, in four other voices, saying sentences the model never trains on."
+
+[[scene]]
+id = "s03"
+visual = "waveform"
+narration = "A recording is a list of numbers, sixteen thousand a second: how far the speaker is pushed out or in at each moment. That's the waveform. Whisper always hears exactly thirty seconds, so a short clip gets silence added at the end."
+
+[[scene]]
+id = "s04"
+visual = "spectrogram"
+narration = "Whisper doesn't read the waveform directly. It cuts it into frames twenty five milliseconds long, one every ten, finds how loud each pitch is in each frame, and groups the pitches into eighty mel bands, the way ears hear. Thirty seconds is three thousand frames: a picture of eighty by three thousand."
+
+[[scene]]
+id = "s05"
+visual = "encoder_decoder"
+narration = "The encoder halves the three thousand frames to fifteen hundred positions, one every twenty milliseconds. The decoder begins with special tokens: start of transcript, English, transcribe, no timestamps. Then it writes the words, and every layer looks at the encoder's fifteen hundred vectors."
+
+[[scene]]
+id = "s06"
+visual = "misheard"
+narration = "Before training, Whisper writes what the words sound like. Jason for J S O N. K V cash. Small V L M. G T F for G G U F. The sound came through fine. The decoder is a language model trained on everyday speech, and it picks the spelling it has seen most."
+
+[[scene]]
+id = "s07"
+visual = "wer"
+narration = "To score a transcript, count the wrong words: substituted, deleted or inserted, and divide by the words said. That's the word error rate. Normalize both sides first, so capitals and underscores aren't counted as mistakes. On the hundred test clips, the base model gets thirty one percent of the words wrong."
+
+[[scene]]
+id = "s08"
+visual = "what_to_train"
+narration = "The encoder hears well, so it stays frozen. The decoder trains: a full fine tune of a hundred and fifty four million numbers, about two thirds of the model. The labels leave out the start token, because the model puts it back in front when it shifts them."
+
+[[scene]]
+id = "s09"
+visual = "results"
+narration = "After a hundred and fifty steps of eight clips, under three minutes of training, the error rate drops from thirty one percent to seven. Smol V L M, Qwen, G G U F and llama dot C P P come out right every time. But one test sentence got worse: M L X was faster than peft became M L X was fast as it pepped. Look at what got worse, not just the average."
+
+[[scene]]
+id = "s10"
+visual = "stretch"
+narration = "Two stretch runs, on the same clips. Twice the steps bought nothing. Lo R A, training two point four million numbers instead of a hundred and fifty four million, did as well within the noise, with less memory."
+
+[[scene]]
+id = "s11"
+visual = "your_turn"
+narration = "Your turn. Write the six exercises, answer the questions, and run train dot py: five minutes of clips the first time, then about four. Check with make check, M equals eighteen. Then record your own voice saying a few of the sentences, and see what transcribe dot py makes of it."

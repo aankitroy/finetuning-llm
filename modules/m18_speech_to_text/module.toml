@@ -36,7 +36,7 @@ better = "lower"
 [[steps]]
 kind = "video"
 title = "Watch the video"
-detail = "A 4-minute narrated animation: a voice becomes a waveform and a spectrogram, the encoder and the decoder, why course words get misheard, and what training changes. Watch it first, with the sound on (captions too)."
+detail = "A 3½-minute narrated animation: a voice becomes a waveform and a spectrogram, the encoder and the decoder, why course words get misheard, and what training changes. Watch it first, with the sound on (captions too)."
 
 [[steps]]
 kind = "lesson"
