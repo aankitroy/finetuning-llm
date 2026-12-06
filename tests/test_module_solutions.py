@@ -60,6 +60,7 @@ MODULES = [
     ("m16_capstone", [["capstone.py", "--tiny"]]),
     ("m17_vision_language", [["train.py", "--tiny"]]),
     ("m18_speech_to_text", [["train.py", "--tiny"]]),
+    ("m19_image_generation", [["train.py", "--tiny"]]),
 ]
 
 
