@@ -92,7 +92,7 @@ def load():
 
 class Clip:
     """Stands in for CLIP: a picture is its colours on a 4 x 4 grid, a sentence a hashed direction.
-    Same interface as scoring.Clip."""
+    Same interface as image_scoring.Clip."""
 
     def _norm(self, rows):
         import torch

@@ -41,8 +41,8 @@ for _d in (ROOT, MODULE_DIR):
     if str(_d) not in sys.path:
         sys.path.insert(0, str(_d))
 
+import image_scoring  # noqa: E402
 import mascot  # noqa: E402
-import scoring  # noqa: E402
 
 from common.checkpoint import load_exercise  # noqa: E402
 
@@ -218,7 +218,7 @@ def load_pipeline(tiny: bool):
 
 
 def _clip_from_pretrained():
-    return scoring.Clip()
+    return image_scoring.Clip()
 
 
 def load_clip(tiny: bool):
@@ -230,8 +230,8 @@ def load_clip(tiny: bool):
         return _clip_from_pretrained()
     except OSError as e:
         raise MissingStep(
-            f"Couldn't load {scoring.CLIP_MODEL} (about 600 MB, downloaded the first time). Check "
-            "the internet connection and the disk space, then run train.py again."
+            f"Couldn't load {image_scoring.CLIP_MODEL} (about 600 MB, downloaded the first time). "
+            "Check the internet connection and the disk space, then run train.py again."
         ) from e
 
 
@@ -450,7 +450,7 @@ def stage_base(args) -> None:
     print(f"2. {'the tiny model' if args.tiny else MODEL} makes {len(prompts(args))} pictures",
           flush=True)  # fmt: skip
     per = generate(pipe, prompts(args), out / "base", args.tiny)
-    scoring.save(out / "base.json", {"key": base_key(args, data), "seconds_per_image": per,
+    image_scoring.save(out / "base.json", {"key": base_key(args, data), "seconds_per_image": per,
                                      "peak_gb": peak_gb()})  # fmt: skip
 
 
@@ -481,7 +481,7 @@ def stage_train(args) -> None:
     diff = pixel_diff(Image.open(out / "tuned" / rows[0]["file"]),
                       Image.open(out / "reload" / rows[0]["file"]))  # fmt: skip
     losses = result.pop("losses")
-    scoring.save(out / "train.json", {
+    image_scoring.save(out / "train.json", {
         "key": train_key(ex, args, data), **result, "rank": args.rank, "steps": steps(args),
         "loss_first_50": round(sum(losses[:50]) / len(losses[:50]), 4),
         "loss_last_50": round(sum(losses[-50:]) / len(losses[-50:]), 4),
@@ -565,7 +565,7 @@ def score(ex, args, clip) -> list[dict]:
     for name in ("base", "tuned"):
         pics = [Image.open(out / name / r["file"]).convert("RGB") for r in rows]
         emb = clip.images(pics)
-        text = scoring.text_image(clip, pics, bare)
+        text = image_scoring.text_image(clip, pics, bare)
         for i, r in enumerate(rows):
             r[f"sim_{name}"] = _cos(ex, emb[i].numpy(), refs)
             r[f"text_{name}"] = text[i]
@@ -619,9 +619,10 @@ def run(args) -> dict:
         "trigger": trigger_word(args), "caption": caption(args), "n_pictures": len(pictures),
         "rank": args.rank, "steps": steps(args), "batch": SETTINGS["batch"], "lr": SETTINGS["lr"],
         "sim_base": _mean(trig, "sim_base"), "sim_tuned": _mean(trig, "sim_tuned"),
-        "compare": {"base": scoring.interval([r["sim_base"] for r in trig]),
-                    "tuned": scoring.interval([r["sim_tuned"] for r in trig])},
-        "paired": scoring.paired([r["sim_base"] for r in trig], [r["sim_tuned"] for r in trig]),
+        "compare": {"base": image_scoring.interval([r["sim_base"] for r in trig]),
+                    "tuned": image_scoring.interval([r["sim_tuned"] for r in trig])},
+        "paired": image_scoring.paired([r["sim_base"] for r in trig],
+                                       [r["sim_tuned"] for r in trig]),
         "others_sim_base": _mean(other, "sim_base"), "others_sim_tuned": _mean(other, "sim_tuned"),
         "others_text_base": _mean(other, "text_base"),
         "others_text_tuned": _mean(other, "text_tuned"), "others_same": _mean(other, "same"),
@@ -667,7 +668,7 @@ def finish(args, run: dict) -> None:
     folder = run_dir(args)
     report = markdown(run)
     (folder / "report.md").write_text(report, encoding="utf-8")
-    scoring.save(folder / "run.json", run)
+    image_scoring.save(folder / "run.json", run)
     print("\n" + report)
     nxt = "make check M=19" if not args.images else "look at compare.png (this run isn't graded)"
     print(f"Wrote {folder}/run.json, report.md and compare.png. Next: {nxt}")

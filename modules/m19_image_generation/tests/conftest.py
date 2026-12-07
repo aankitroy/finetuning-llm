@@ -8,7 +8,7 @@ from common.checkpoint import load_exercise
 
 MODULE_DIR = Path(__file__).resolve().parent.parent
 ROOT = MODULE_DIR.parent.parent
-sys.path.insert(0, str(MODULE_DIR))  # mascot.py and scoring.py, given by the course
+sys.path.insert(0, str(MODULE_DIR))  # mascot.py and image_scoring.py, given by the course
 
 
 @pytest.fixture(scope="session")

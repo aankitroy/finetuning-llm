@@ -1,4 +1,4 @@
-"""M19's mascot.py and scoring.py: the course-owned pictures and scoring."""
+"""M19's mascot.py and image_scoring.py: the course-owned pictures and scoring."""
 
 import importlib.util
 import os
@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 MODULE = ROOT / "modules" / "m19_image_generation"
 sys.path.insert(0, str(MODULE))
 
+import image_scoring  # noqa: E402
 import mascot  # noqa: E402
-import scoring  # noqa: E402
 
 
 def _load(path, name):
@@ -98,21 +98,25 @@ def test_draw_uses_its_rng():
 
 
 def test_cosine_to_set():
-    assert scoring.cosine_to_set([1.0, 0.0], [[1.0, 0.0], [0.0, 1.0]]) == pytest.approx(0.70710678)
-    assert scoring.cosine_to_set([5.0, 0.0], [[1.0, 0.0], [0.0, 1.0]]) == pytest.approx(0.70710678)
-    assert scoring.cosine_to_set([0.0, 3.0], [[0.0, 1.0]]) == pytest.approx(1.0)
+    assert image_scoring.cosine_to_set([1.0, 0.0], [[1.0, 0.0], [0.0, 1.0]]) == pytest.approx(
+        0.70710678
+    )
+    assert image_scoring.cosine_to_set([5.0, 0.0], [[1.0, 0.0], [0.0, 1.0]]) == pytest.approx(
+        0.70710678
+    )
+    assert image_scoring.cosine_to_set([0.0, 3.0], [[0.0, 1.0]]) == pytest.approx(1.0)
 
 
 def test_paired_and_interval_match_m11():
     rng = np.random.default_rng(3)
     base = rng.uniform(0.6, 0.8, 18).tolist()
     tuned = (np.array(base) + rng.normal(0.05, 0.05, 18)).tolist()
-    got = scoring.paired(base, tuned)
+    got = image_scoring.paired(base, tuned)
     want = M11.paired_difference(tuned, base)
     assert got["above_zero"] == (want["low"] > 0)
     for k in ("diff", "low", "high"):
         assert got[k] == pytest.approx(want[k], abs=1e-4)
-    i = scoring.interval(tuned)
+    i = image_scoring.interval(tuned)
     low, high = M11.bootstrap_ci(tuned)
     assert i["value"] == pytest.approx(np.mean(tuned), abs=1e-4)
     assert (i["low"], i["high"]) == (pytest.approx(low, abs=1e-4), pytest.approx(high, abs=1e-4))

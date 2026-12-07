@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MODULE = ROOT / "modules" / "m19_image_generation"
 sys.path.insert(0, str(MODULE))
 
-import scoring  # noqa: E402
+import image_scoring  # noqa: E402
 import tiny_sd  # noqa: E402
 
 from common.checkpoint import load_exercise  # noqa: E402
@@ -85,7 +85,7 @@ def test_tiny_end_to_end(env):
 def test_the_paired_result_is_what_scoring_gives(env):
     run = json.loads((train.outputs_dir(tiny=True) / "run.json").read_text())
     trig = [i for i in run["images"] if i["kind"] == "trigger"]
-    want = scoring.paired([i["sim_base"] for i in trig], [i["sim_tuned"] for i in trig])
+    want = image_scoring.paired([i["sim_base"] for i in trig], [i["sim_tuned"] for i in trig])
     assert run["paired"] == want
 
 

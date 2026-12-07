@@ -376,3 +376,13 @@ def test_no_new_dependency_beyond_diffusers():
         assert not names & {"torchvision", "open_clip", "mflux", "datasets", "evaluate", "openai",
                             "requests", "accelerate", "compel"}, path  # fmt: skip
     assert "sys" in sys.modules
+
+
+def test_the_modules_own_files_have_their_own_names():
+    # one pytest run imports every module's helpers by bare name (`import mascot`): a name another
+    # module also uses (M18's scoring.py) would hand M19 the wrong file
+    mine = {p.name for p in M.glob("*.py")} - {"train.py", "exercises.py"}
+    for other in (REPO_ROOT / "modules").glob("m*"):
+        if other != M:
+            clash = mine & {p.name for p in other.glob("*.py")}
+            assert not clash, f"{other.name} also has {clash}"

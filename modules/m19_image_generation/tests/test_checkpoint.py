@@ -8,9 +8,9 @@ import hashlib
 import json
 import os
 
+import image_scoring
 import numpy as np
 import pytest
-import scoring
 import torch
 from conftest import MODULE_DIR
 from diffusers import DDPMScheduler
@@ -207,7 +207,7 @@ def test_the_scores_are_right(outputs):
     r = _run(outputs)
     trig = _kind(r, "trigger")
     assert len(trig) == 18 and len(_kind(r, "other")) == 8, "The run should have 26 pictures."
-    want = scoring.paired([i["sim_base"] for i in trig], [i["sim_tuned"] for i in trig])
+    want = image_scoring.paired([i["sim_base"] for i in trig], [i["sim_tuned"] for i in trig])
     assert r["paired"] == want, "run.json's interval doesn't match its scores. Run train.py again."
 
 
