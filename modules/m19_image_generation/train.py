@@ -28,6 +28,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -85,6 +86,13 @@ def need_diffusers() -> None:
     except ImportError:
         print("diffusers isn't installed: run uv sync")
         sys.exit(1)
+
+
+def keep_awake() -> None:
+    """Stop the Mac from going to sleep while this process runs (macOS's caffeinate)."""
+    tool = shutil.which("caffeinate")
+    if tool:
+        subprocess.Popen([tool, "-i", "-w", str(os.getpid())])
 
 
 def outputs_dir(tiny: bool = False) -> Path:
@@ -186,7 +194,7 @@ def _sd_from_pretrained():
     from diffusers import StableDiffusionPipeline
 
     pipe = StableDiffusionPipeline.from_pretrained(
-        MODEL, variant="fp16", torch_dtype=torch.float16, safety_checker=None,
+        MODEL, variant="fp16", dtype=torch.float16, safety_checker=None,
         requires_safety_checker=False,
     )  # fmt: skip
     return pipe.to("mps")
@@ -409,6 +417,8 @@ def train_lora(pipe, pictures, text: str, ex, rank: int, steps: int, tiny: bool)
             print(f"  step {step:4d}  loss {sum(losses[-50:]) / len(losses[-50:]):.4f}  "
                   f"{time.perf_counter() - start:.0f}s", flush=True)  # fmt: skip
     unet.eval()
+    for p in params:  # back to the model's precision: the LoRA we score is the one we save
+        p.data = p.data.to(dtype)
     return {"losses": losses, "seconds": round(time.perf_counter() - start, 1),
             "trainable": trainable, "total": total, "targets": len(targets)}  # fmt: skip
 
@@ -687,6 +697,8 @@ def main(argv=None) -> int:
             print(f"\n{e}")
             return 1
         return 0
+    if not args.tiny:
+        keep_awake()
     try:
         finish(args, run(args))
     except (MissingStep, ExerciseError, StageFailed) as e:

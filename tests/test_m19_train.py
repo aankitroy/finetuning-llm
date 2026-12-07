@@ -243,3 +243,27 @@ def test_without_diffusers_it_says_run_uv_sync(monkeypatch, capsys):
         train.need_diffusers()
     assert e.value.code == 1
     assert capsys.readouterr().out.strip() == "diffusers isn't installed: run uv sync"
+
+
+def test_the_lora_is_scored_in_the_precision_it_is_saved_in(sol):
+    # trained in float32, but saved (and loaded back) in the model's precision: the tuned
+    # pictures must come from that same LoRA, or the reloaded one draws a different picture
+    import torch
+
+    pipe = tiny_sd.load().to(torch.bfloat16)
+    pics = train.training_pictures(train.parse(["--tiny"]))
+    train.train_lora(pipe, pics, "a picture of ftbot robot", sol, rank=8, steps=1, tiny=True)
+    lora = {p.dtype for n, p in pipe.unet.named_parameters() if "lora" in n}
+    assert lora == {torch.bfloat16}
+
+
+def test_a_real_run_keeps_the_mac_awake(monkeypatch):
+    # a 15-minute run on a Mac that idle-sleeps took 6 hours of wall clock
+    started = []
+    monkeypatch.setattr(train.shutil, "which", lambda name: "/usr/bin/caffeinate")
+    monkeypatch.setattr(train.subprocess, "Popen", lambda cmd, **kw: started.append(cmd))
+    train.keep_awake()
+    assert started == [["/usr/bin/caffeinate", "-i", "-w", str(train.os.getpid())]]
+    monkeypatch.setattr(train.shutil, "which", lambda name: None)
+    train.keep_awake()  # no caffeinate (not a Mac): nothing to do, no error
+    assert len(started) == 1
