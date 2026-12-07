@@ -76,7 +76,7 @@ Every picture has the same caption: "a picture of ftbot robot". "ftbot" is the *
 
 ## What the reference run measured
 
-On the reference Mac (M-series, 36 GB, macOS 26.7), with the reference solutions: peak 13.0 GB; 1,594,368 LoRA numbers (0.19% of the U-Net) trained in 550 s; 5.8 s a picture before training and 9.9 s after (the LoRA adds a step to every attention layer).
+On the reference Mac (M-series, 36 GB, macOS 26.7), with the reference solutions: peak 13.0 GB; 1,594,368 LoRA numbers (0.19% of the U-Net) trained in 550 s; 5.8 s a picture before training and 9.9 s after. (We didn't pin down why: the LoRA's extra work in 128 layers and the memory training leaves behind in the same process are both candidates.)
 
 Similarity to ftbot (CLIP: the cosine between a picture and the average of the 20 training pictures; 1 = the same direction):
 
