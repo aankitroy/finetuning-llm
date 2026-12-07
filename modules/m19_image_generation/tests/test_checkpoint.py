@@ -4,13 +4,19 @@ Run `uv run python modules/m19_image_generation/train.py` first, then `make chec
 The exercise tests run in seconds and need no model.
 """
 
+import hashlib
 import json
+import os
 
 import numpy as np
 import pytest
+import scoring
 import torch
 from conftest import MODULE_DIR
 from diffusers import DDPMScheduler
+
+from common.checkpoint import check_answer
+from common.progress import report_metric
 
 # Stable Diffusion 1.5's own schedule: 1000 steps, "scaled linear" from 0.00085 to 0.012.
 SD = {"num_train_timesteps": 1000, "beta_start": 0.00085, "beta_end": 0.012,
@@ -143,3 +149,116 @@ def test_cosine_to_set_normalises_the_references(ex):
 def test_cosine_to_set_works_on_tensors(ex):
     got = ex.cosine_to_set(torch.tensor([3.0, 4.0]), torch.tensor([[3.0, 4.0]]))
     assert float(got) == pytest.approx(1.0)
+
+
+# --- your train.py run ---
+
+MAX_OTHERS_CLOSER = 0.02  # other prompts' pictures may move at most this much toward ftbot
+MAX_OTHERS_WORDS_DROP = 0.03  # and match their own words at most this much worse
+MAX_RELOAD_DIFF = 0.01  # the reloaded LoRA's picture: under 1% different
+MAX_PEAK_GB = 16
+TRAIN = "uv run python modules/m19_image_generation/train.py"
+
+
+def _run(outputs):
+    f = outputs / "run.json"
+    assert f.exists(), f"No run yet. Run: {TRAIN}"
+    return json.loads(f.read_text())
+
+
+def _learner():
+    return not os.environ.get("FTCOURSE_SOLUTIONS")
+
+
+def _graded(outputs):
+    """The run, for the checks on its pictures. A --tiny run's model draws noise, so there's
+    nothing to grade (and for you, the first check already says a tiny run doesn't count)."""
+    r = _run(outputs)
+    if r["tiny"]:
+        pytest.skip("a --tiny run: its tiny model draws noise, so its pictures aren't graded")
+    return r
+
+
+def _kind(r, kind):
+    return [i for i in r["images"] if i["kind"] == kind]
+
+
+def test_the_run_is_yours_and_current(outputs):
+    r = _run(outputs)
+    assert r["data"] == "ftbot", (
+        f"That run trained on {r['data']}, not ftbot: runs on your own pictures aren't graded. "
+        f"Run: {TRAIN}"
+    )
+    if not _learner():
+        return
+    assert not r["tiny"], f"That was a --tiny run (a tiny model). Run: {TRAIN}"
+    assert not r["used_solutions"], "That run used the reference solutions; use your own code."
+    sha = hashlib.sha256((MODULE_DIR / "exercises.py").read_bytes()).hexdigest()
+    assert r["exercises_sha256"] == sha, (
+        f"exercises.py has changed since your last train.py run. Run it again: {TRAIN}"
+    )
+    for key in ("sim_base", "sim_tuned", "train_seconds", "seconds_per_image", "peak_gb"):
+        report_metric(key, float(r[key]))
+
+
+def test_the_scores_are_right(outputs):
+    # the course's own cosine_to_set can't be re-run without the pictures' embeddings, but the
+    # interval can: it must be what M11's bootstrap gives on the scores your run saved
+    r = _run(outputs)
+    trig = _kind(r, "trigger")
+    assert len(trig) == 18 and len(_kind(r, "other")) == 8, "The run should have 26 pictures."
+    want = scoring.paired([i["sim_base"] for i in trig], [i["sim_tuned"] for i in trig])
+    assert r["paired"] == want, "run.json's interval doesn't match its scores. Run train.py again."
+
+
+def test_the_trigger_pictures_moved_toward_ftbot(outputs):
+    r = _graded(outputs)
+    d = r["paired"]
+    assert d["diff"] > 0 and d["above_zero"], (
+        f"Pictures asking for ftbot: tuned − base similarity {d['diff']:+.3f} ({d['low']:+.3f} to "
+        f"{d['high']:+.3f}). It should be above zero with the interval too. Check add_noise "
+        "(exercise 3) and is_lora_target (exercise 5), then run train.py again."
+    )
+
+
+def test_other_prompts_did_not_turn_into_ftbot(outputs):
+    r = _graded(outputs)
+    moved = r["others_sim_tuned"] - r["others_sim_base"]
+    assert moved <= MAX_OTHERS_CLOSER, (
+        f"Pictures of other things moved {moved:+.3f} toward ftbot (at most "
+        f"+{MAX_OTHERS_CLOSER}): the LoRA changed more than the new word. Run train.py again with "
+        "the default settings."
+    )
+
+
+def test_other_prompts_still_match_their_words(outputs):
+    r = _graded(outputs)
+    drop = r["others_text_tuned"] - r["others_text_base"]
+    assert drop >= -MAX_OTHERS_WORDS_DROP, (
+        f"Pictures of other things match their own words {drop:+.3f} worse than before (at most "
+        f"-{MAX_OTHERS_WORDS_DROP}). Run train.py again with the default settings."
+    )
+
+
+def test_the_saved_lora_loads_back(outputs):
+    r = _run(outputs)
+    assert r["reload_diff"] < MAX_RELOAD_DIFF, (
+        f"The saved LoRA, loaded onto a fresh model, made a picture {100 * r['reload_diff']:.1f}% "
+        "different from the tuned one (under 1%). Run train.py again."
+    )
+
+
+def test_memory(outputs):
+    r = _run(outputs)
+    assert r["peak_gb"] <= MAX_PEAK_GB, f"Peak memory {r['peak_gb']} GB (at most {MAX_PEAK_GB})."
+
+
+# --- understanding ---
+
+ANSWER_IDS = sorted(json.loads((MODULE_DIR / "tests" / "answer_hashes.json").read_text()))
+
+
+@pytest.mark.parametrize("qid", ANSWER_IDS)
+def test_understanding(qid):
+    ok, message = check_answer(MODULE_DIR, "m19", qid)
+    assert ok, message

@@ -1,0 +1,29 @@
+[q1]
+kind = "number"
+answer = "16384"
+why = "4 × 64 × 64 = 16,384 numbers, against 512 × 512 × 3 = 786,432 for the picture: 48 times fewer. That's why Stable Diffusion works on latents. Section 2."
+
+[q2]
+kind = "choice"
+answer = "b"
+why = "The loss compares the U-Net's output with the noise add_noise put in. Knowing the noise is enough: predict_x0 turns it into a guess at the clean picture, and the scheduler takes a little of it away at each step. Sections 3 and 4."
+
+[q3]
+kind = "choice"
+answer = "a"
+why = "The seed fixes the random starting latents. Same seed, same start: the only thing that differs between the base and the tuned picture is the LoRA. That's what makes the comparison paired. Section 6."
+
+[q4]
+kind = "choice"
+answer = "d"
+why = "Teaching one new word shouldn't cost the rest. If a car started to look like ftbot, or stopped looking like a car, the LoRA would have overwritten more than it learned. Section 8."
+
+[q5]
+kind = "choice"
+answer = "c"
+why = "Classifier-free guidance: two guesses per step, one with the prompt and one with an empty prompt, then empty + 7.5 × (prompt − empty). Higher guidance follows the words more closely. Section 5."
+
+[q6]
+kind = "number"
+answer = "128"
+why = "Each attention layer has four projections LoRA attaches to: to_q, to_k, to_v and to_out.0. 32 × 4 = 128. Section 7."

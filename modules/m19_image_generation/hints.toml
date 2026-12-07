@@ -1,0 +1,67 @@
+# Hints for `make hint M=19 EX=<id>`. `make solution` shows the reference answer.
+
+[[exercise]]
+id = "1"
+test = "test_latent_shape"
+name = "latent_shape"
+hint = "Check height % factor and width % factor first. Then each side is divided by factor, and channels goes first. Section 2."
+
+[[exercise]]
+id = "2"
+test = "test_noise_schedule_matches_stable_diffusion"
+name = "noise_schedule"
+hint = "Space the square roots evenly, then square them: those are the betas. alpha_bar is the running product of (1 - beta), and numpy has a function for running products. Section 3."
+
+[[exercise]]
+id = "3"
+test = "test_add_noise_matches_diffusers"
+name = "add_noise"
+hint = "Square roots on both sides: alpha_bar ** 0.5 times the picture, plus (1 - alpha_bar) ** 0.5 times the noise. Section 3."
+
+[[exercise]]
+id = "4"
+test = "test_predict_x0_undoes_add_noise"
+name = "predict_x0"
+hint = "Write exercise 3's formula with xt on the left, then solve it for x0: subtract the noise part, divide by alpha_bar ** 0.5. Section 4."
+
+[[exercise]]
+id = "5"
+test = "test_is_lora_target_picks_the_attention_projections"
+name = "is_lora_target"
+hint = "Split the name on dots. to_out.0 ends in two parts, so check parts[-3] for it; for to_q/to_k/to_v check parts[-2]. Section 7."
+
+[[exercise]]
+id = "6"
+test = "test_cosine_to_set"
+name = "cosine_to_set"
+hint = "Three normalisations: the embedding, each reference row (axis=1, keepdims=True), and their mean. Then a dot product. Section 8."
+
+[[exercise]]
+id = "q1"
+test = "test_understanding[q1]"
+hint = "Section 2: multiply the three numbers of the shape."
+
+[[exercise]]
+id = "q2"
+test = "test_understanding[q2]"
+hint = "Section 3: look at what the loss compares the U-Net's output with."
+
+[[exercise]]
+id = "q3"
+test = "test_understanding[q3]"
+hint = "Section 4: what does the generator make from the seed before the first step?"
+
+[[exercise]]
+id = "q4"
+test = "test_understanding[q4]"
+hint = "Section 8: what would it mean if a lighthouse started to look like ftbot?"
+
+[[exercise]]
+id = "q5"
+test = "test_understanding[q5]"
+hint = "Section 5: the pipeline runs the U-Net on two copies of the latents. What's different between them?"
+
+[[exercise]]
+id = "q6"
+test = "test_understanding[q6]"
+hint = "Section 7: count what is_lora_target picks inside one attention layer, then multiply."

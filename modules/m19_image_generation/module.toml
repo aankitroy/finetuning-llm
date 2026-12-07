@@ -1,0 +1,79 @@
+id = "m19"
+title = "Image generation (diffusion)"
+part = "G · Beyond text"
+order = 19
+summary = "Take Stable Diffusion apart (latents, noise, guidance), then teach it to draw ftbot, the course's robot mascot, with a LoRA on its U-Net."
+est_minutes = 240
+
+[next]
+start = "Watch the video on the dashboard, then read modules/m19_image_generation/README.md and open lesson.ipynb"
+finish = "make check M=19"
+why = "Your tuned model draws ftbot when asked, measured with CLIP and an interval above zero, while pictures of other things don't drift toward it or away from their words, and the saved LoRA loads back the same"
+
+[artifacts]
+any = ["outputs/m19/*"]
+
+[[metrics]]
+key = "sim_base"
+label = "Base model: similarity to ftbot"
+better = "higher"
+
+[[metrics]]
+key = "sim_tuned"
+label = "Tuned model: similarity to ftbot"
+better = "higher"
+
+[[metrics]]
+key = "train_seconds"
+label = "Training time (s)"
+better = "lower"
+
+[[metrics]]
+key = "seconds_per_image"
+label = "Seconds per picture"
+better = "lower"
+
+[[metrics]]
+key = "peak_gb"
+label = "Peak memory (GB)"
+better = "lower"
+
+[[steps]]
+kind = "video"
+title = "Watch the video"
+detail = "A narrated animation: a picture becomes latents, noise is added step by step, the U-Net guesses it and takes it away, words steer it, and a LoRA teaches it a new subject. Watch it first, with the sound on (captions too)."
+
+[[steps]]
+kind = "lesson"
+title = "Run the lesson"
+detail = "Open the notebook and run every cell, top to bottom. It draws ftbot, squeezes a picture into latents and back, adds noise step by step, writes out the denoising loop with the model's guess at the clean picture, compares guidance settings, asks the base model for ftbot, counts the layers LoRA trains, and measures pictures with CLIP. When a cell says Predict, write your guess down before running it. Save the notebook (Cmd-S) so your progress shows here."
+command = "uv run jupyter lab modules/m19_image_generation/lesson.ipynb"
+file = "lesson.ipynb"
+
+[[steps]]
+kind = "exercises"
+title = "Write the exercises"
+detail = "Open exercises.py and replace each `raise NotImplementedError` with your code, following the numbered steps: the latents' shape, the noise schedule, adding noise, the clean-picture guess, which layers LoRA trains, and CLIP similarity. Run make check M=19 as often as you like."
+command = "make check M=19"
+file = "exercises.py"
+
+[[steps]]
+kind = "answers"
+title = "Answer the understanding checks"
+detail = "Open answers.toml and put your answer between the quotes for each question. Predict first, then check yourself in the notebook."
+command = "make check M=19"
+file = "answers.toml"
+
+[[steps]]
+kind = "train"
+title = "Teach Stable Diffusion to draw ftbot"
+detail = "Stable Diffusion 1.5 makes 26 pictures (18 asking for ftbot, 8 of other things), a LoRA on its U-Net's attention trains on the 20 ftbot pictures with your exercises, the 26 pictures are made again from the same seeds, the saved LoRA is checked to load back the same, and CLIP scores everything. It takes about 17 minutes and about 13 GB at the peak (plus 2.6 GB of downloads the first time)."
+command = "uv run python modules/m19_image_generation/train.py"
+file = "outputs/m19/run.json"
+metric = "sim_tuned"
+
+[[steps]]
+kind = "checkpoint"
+title = "Pass the checkpoint"
+detail = "Checks your exercises, your answers and your run together: pictures asking for ftbot moved toward it with an interval above zero, pictures of other things didn't move toward it or away from their own words, and the saved LoRA loads back and makes the same picture."
+command = "make check M=19"

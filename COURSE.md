@@ -195,7 +195,7 @@ Each module lists **Goal**, **You'll build**, **Checkpoint** (the auto-graded ch
 
 The same ideas apply to models that see and hear: a training loop, LoRA, good data and honest evaluation. What changes is how the input becomes embeddings. Images are cut into patches and audio into short frames, and an *encoder* turns each one into a list of numbers, like a token embedding. Each module first shows that change on its own, then fine-tunes a real model on the Mac.
 
-M17 and M18 are built; M19 is planned. Model choices and memory figures are measured on the reference Mac before each module is written.
+M17, M18 and M19 are built. Model choices and memory figures are measured on the reference Mac before each module is written.
 
 #### M17 · Vision-language models
 - **Goal:** fine-tune a model that reads images: here, receipts into the same JSON record as M16.
@@ -212,11 +212,11 @@ M17 and M18 are built; M19 is planned. Model choices and memory figures are meas
 - **Stretch:** your own voice with `transcribe.py`; LoRA instead (`--lora`).
 
 #### M19 · Image generation (diffusion LoRA)
-- **Goal:** teach an image model a new style or object from a handful of pictures.
-- **You'll build:** see how diffusion works by adding noise to an image and removing it step by step; train a LoRA on a small set of your own images with `diffusers`; generate with and without it.
-- **Concepts:** diffusion and denoising, the text encoder and the U-Net/transformer, trigger words, overfitting on a few images, why this is slow on a Mac and how to keep runs short.
-- **Checkpoint:** with the trigger word, generated images score clearly closer to your training images (CLIP similarity) than the base model's, while prompts without it are unaffected.
-- **Stretch:** try different LoRA ranks and step counts, and chart quality against training time.
+- **Goal:** teach an image model a new subject from a handful of pictures: here, ftbot, a robot mascot the course draws, which Stable Diffusion has never seen.
+- **You'll build:** squeeze a picture into latents with the VAE, add noise to it step by step, and write out the denoising loop with the model's guess at the clean picture at every step; then `train.py` trains a LoRA on Stable Diffusion 1.5's U-Net attention with `diffusers` and `peft` on the Mac's GPU, using your noise schedule and `add_noise` in the training loop, and makes the same 26 pictures before and after from the same seeds.
+- **Concepts:** diffusion and denoising, latents and the VAE, the noise schedule and the forward process, the U-Net that predicts noise, the text encoder and cross-attention, classifier-free guidance, trigger words, CLIP similarity, language drift, overfitting on a few images, why this is slow on a Mac and how to keep runs short.
+- **Checkpoint:** with the trigger word, generated pictures score closer to the training pictures (CLIP similarity) than the base model's, with a paired interval above zero; pictures of other things don't move toward them or away from their own words; and the saved LoRA loads back and makes the same picture.
+- **Stretch:** different LoRA ranks and step counts, charting quality against training time; your own pictures (`--images DIR --trigger WORD`).
 
 ---
 

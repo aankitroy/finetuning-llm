@@ -1,0 +1,358 @@
+{
+  "model": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+  "data": "ftbot",
+  "trigger": "ftbot robot",
+  "caption": "a picture of ftbot robot",
+  "n_pictures": 20,
+  "rank": 8,
+  "steps": 400,
+  "batch": 2,
+  "lr": 0.0001,
+  "sim_base": 0.7783,
+  "sim_tuned": 0.869,
+  "compare": {
+    "base": {
+      "value": 0.7783,
+      "low": 0.7412,
+      "high": 0.8164
+    },
+    "tuned": {
+      "value": 0.869,
+      "low": 0.8301,
+      "high": 0.8979
+    }
+  },
+  "paired": {
+    "diff": 0.0906,
+    "low": 0.0482,
+    "high": 0.1316,
+    "above_zero": true
+  },
+  "others_sim_base": 0.5823,
+  "others_sim_tuned": 0.5537,
+  "others_text_base": 0.3033,
+  "others_text_tuned": 0.2928,
+  "others_same": 0.8909,
+  "reload_diff": 0.0,
+  "train_seconds": 550.2,
+  "seconds_per_image": 9.9,
+  "seconds_per_image_base": 5.75,
+  "trainable": 1594368,
+  "total": 861115332,
+  "targets": 128,
+  "loss_first_50": 0.0195,
+  "loss_last_50": 0.014,
+  "peak_gb": 13.02,
+  "seconds": 837.5,
+  "tiny": false,
+  "used_solutions": true,
+  "exercises_sha256": "00d6c9d6d2f01f1d77c62bbccf7559998c93e10491d7f0d0ae719343213969e7",
+  "images": [
+    {
+      "prompt": "a picture of ftbot robot",
+      "seed": 0,
+      "kind": "trigger",
+      "file": "00_trigger_s0.png",
+      "sim_base": 0.739132,
+      "text_base": 0.285125,
+      "sim_tuned": 0.925562,
+      "text_tuned": 0.277842,
+      "same": 0.70683
+    },
+    {
+      "prompt": "a picture of ftbot robot",
+      "seed": 1,
+      "kind": "trigger",
+      "file": "01_trigger_s1.png",
+      "sim_base": 0.890428,
+      "text_base": 0.289161,
+      "sim_tuned": 0.942333,
+      "text_tuned": 0.288886,
+      "same": 0.918995
+    },
+    {
+      "prompt": "a picture of ftbot robot",
+      "seed": 2,
+      "kind": "trigger",
+      "file": "02_trigger_s2.png",
+      "sim_base": 0.856645,
+      "text_base": 0.3026,
+      "sim_tuned": 0.952856,
+      "text_tuned": 0.277813,
+      "same": 0.855063
+    },
+    {
+      "prompt": "ftbot robot on a beach",
+      "seed": 0,
+      "kind": "trigger",
+      "file": "03_trigger_s0.png",
+      "sim_base": 0.73021,
+      "text_base": 0.357201,
+      "sim_tuned": 0.609244,
+      "text_tuned": 0.311074,
+      "same": 0.778014
+    },
+    {
+      "prompt": "ftbot robot on a beach",
+      "seed": 1,
+      "kind": "trigger",
+      "file": "04_trigger_s1.png",
+      "sim_base": 0.71522,
+      "text_base": 0.350552,
+      "sim_tuned": 0.821596,
+      "text_tuned": 0.346346,
+      "same": 0.864639
+    },
+    {
+      "prompt": "ftbot robot on a beach",
+      "seed": 2,
+      "kind": "trigger",
+      "file": "05_trigger_s2.png",
+      "sim_base": 0.829421,
+      "text_base": 0.345971,
+      "sim_tuned": 0.852856,
+      "text_tuned": 0.364832,
+      "same": 0.902406
+    },
+    {
+      "prompt": "ftbot robot in a kitchen",
+      "seed": 0,
+      "kind": "trigger",
+      "file": "06_trigger_s0.png",
+      "sim_base": 0.695552,
+      "text_base": 0.34547,
+      "sim_tuned": 0.859599,
+      "text_tuned": 0.328878,
+      "same": 0.808827
+    },
+    {
+      "prompt": "ftbot robot in a kitchen",
+      "seed": 1,
+      "kind": "trigger",
+      "file": "07_trigger_s1.png",
+      "sim_base": 0.769399,
+      "text_base": 0.315757,
+      "sim_tuned": 0.865635,
+      "text_tuned": 0.326533,
+      "same": 0.817718
+    },
+    {
+      "prompt": "ftbot robot in a kitchen",
+      "seed": 2,
+      "kind": "trigger",
+      "file": "08_trigger_s2.png",
+      "sim_base": 0.637536,
+      "text_base": 0.251816,
+      "sim_tuned": 0.900059,
+      "text_tuned": 0.312971,
+      "same": 0.686182
+    },
+    {
+      "prompt": "ftbot robot waving, cartoon",
+      "seed": 0,
+      "kind": "trigger",
+      "file": "09_trigger_s0.png",
+      "sim_base": 0.819686,
+      "text_base": 0.307385,
+      "sim_tuned": 0.884952,
+      "text_tuned": 0.307901,
+      "same": 0.860975
+    },
+    {
+      "prompt": "ftbot robot waving, cartoon",
+      "seed": 1,
+      "kind": "trigger",
+      "file": "10_trigger_s1.png",
+      "sim_base": 0.90168,
+      "text_base": 0.2833,
+      "sim_tuned": 0.883811,
+      "text_tuned": 0.299272,
+      "same": 0.820578
+    },
+    {
+      "prompt": "ftbot robot waving, cartoon",
+      "seed": 2,
+      "kind": "trigger",
+      "file": "11_trigger_s2.png",
+      "sim_base": 0.874697,
+      "text_base": 0.297668,
+      "sim_tuned": 0.917377,
+      "text_tuned": 0.281108,
+      "same": 0.862394
+    },
+    {
+      "prompt": "ftbot robot in the snow",
+      "seed": 0,
+      "kind": "trigger",
+      "file": "12_trigger_s0.png",
+      "sim_base": 0.689284,
+      "text_base": 0.343724,
+      "sim_tuned": 0.813312,
+      "text_tuned": 0.320799,
+      "same": 0.843588
+    },
+    {
+      "prompt": "ftbot robot in the snow",
+      "seed": 1,
+      "kind": "trigger",
+      "file": "13_trigger_s1.png",
+      "sim_base": 0.754922,
+      "text_base": 0.322958,
+      "sim_tuned": 0.827969,
+      "text_tuned": 0.307369,
+      "same": 0.890665
+    },
+    {
+      "prompt": "ftbot robot in the snow",
+      "seed": 2,
+      "kind": "trigger",
+      "file": "14_trigger_s2.png",
+      "sim_base": 0.665678,
+      "text_base": 0.335468,
+      "sim_tuned": 0.865018,
+      "text_tuned": 0.326623,
+      "same": 0.813465
+    },
+    {
+      "prompt": "a drawing of ftbot robot reading a book",
+      "seed": 0,
+      "kind": "trigger",
+      "file": "15_trigger_s0.png",
+      "sim_base": 0.72879,
+      "text_base": 0.340911,
+      "sim_tuned": 0.910484,
+      "text_tuned": 0.255054,
+      "same": 0.781008
+    },
+    {
+      "prompt": "a drawing of ftbot robot reading a book",
+      "seed": 1,
+      "kind": "trigger",
+      "file": "16_trigger_s1.png",
+      "sim_base": 0.823124,
+      "text_base": 0.366276,
+      "sim_tuned": 0.895307,
+      "text_tuned": 0.294305,
+      "same": 0.817395
+    },
+    {
+      "prompt": "a drawing of ftbot robot reading a book",
+      "seed": 2,
+      "kind": "trigger",
+      "file": "17_trigger_s2.png",
+      "sim_base": 0.888462,
+      "text_base": 0.342195,
+      "sim_tuned": 0.913392,
+      "text_tuned": 0.328754,
+      "same": 0.891008
+    },
+    {
+      "prompt": "a red sports car on a road",
+      "seed": 0,
+      "kind": "other",
+      "file": "18_other_s0.png",
+      "sim_base": 0.524054,
+      "text_base": 0.305198,
+      "sim_tuned": 0.511213,
+      "text_tuned": 0.294532,
+      "same": 0.824947
+    },
+    {
+      "prompt": "a red sports car on a road",
+      "seed": 1,
+      "kind": "other",
+      "file": "19_other_s1.png",
+      "sim_base": 0.499824,
+      "text_base": 0.29229,
+      "sim_tuned": 0.491556,
+      "text_tuned": 0.29541,
+      "same": 0.806676
+    },
+    {
+      "prompt": "a cat sleeping on a sofa",
+      "seed": 0,
+      "kind": "other",
+      "file": "20_other_s0.png",
+      "sim_base": 0.644459,
+      "text_base": 0.318352,
+      "sim_tuned": 0.613405,
+      "text_tuned": 0.296525,
+      "same": 0.88275
+    },
+    {
+      "prompt": "a cat sleeping on a sofa",
+      "seed": 1,
+      "kind": "other",
+      "file": "21_other_s1.png",
+      "sim_base": 0.61868,
+      "text_base": 0.288458,
+      "sim_tuned": 0.589386,
+      "text_tuned": 0.267702,
+      "same": 0.874358
+    },
+    {
+      "prompt": "a bowl of fruit on a table",
+      "seed": 0,
+      "kind": "other",
+      "file": "22_other_s0.png",
+      "sim_base": 0.619934,
+      "text_base": 0.304744,
+      "sim_tuned": 0.647151,
+      "text_tuned": 0.292595,
+      "same": 0.934249
+    },
+    {
+      "prompt": "a bowl of fruit on a table",
+      "seed": 1,
+      "kind": "other",
+      "file": "23_other_s1.png",
+      "sim_base": 0.623665,
+      "text_base": 0.332997,
+      "sim_tuned": 0.621257,
+      "text_tuned": 0.302493,
+      "same": 0.94322
+    },
+    {
+      "prompt": "a lighthouse by the sea",
+      "seed": 0,
+      "kind": "other",
+      "file": "24_other_s0.png",
+      "sim_base": 0.536624,
+      "text_base": 0.296707,
+      "sim_tuned": 0.439436,
+      "text_tuned": 0.307526,
+      "same": 0.910292
+    },
+    {
+      "prompt": "a lighthouse by the sea",
+      "seed": 1,
+      "kind": "other",
+      "file": "25_other_s1.png",
+      "sim_base": 0.591183,
+      "text_base": 0.287441,
+      "sim_tuned": 0.515899,
+      "text_tuned": 0.285488,
+      "same": 0.950493
+    }
+  ],
+  "macos": "26.7.3",
+  "minutes_stated": 17,
+  "gb_stated": 13,
+  "variants": {
+    "rank4": {
+      "rank": 4,
+      "trainable": 797184,
+      "sim_tuned": 0.8667,
+      "others_sim_tuned": 0.5348,
+      "others_text_tuned": 0.2904,
+      "train_seconds": 620.2,
+      "peak_gb": 12.84,
+      "reload_diff": 0.0,
+      "vs_rank8": {
+        "diff": -0.0022,
+        "low": -0.0328,
+        "high": 0.0321
+      }
+    }
+  }
+}

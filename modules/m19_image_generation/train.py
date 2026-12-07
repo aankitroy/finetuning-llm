@@ -1,6 +1,6 @@
 """M19: teach Stable Diffusion to draw ftbot, with your M19 exercises.
 
-    uv run python modules/m19_image_generation/train.py          # about 15 minutes, about 12 GB
+    uv run python modules/m19_image_generation/train.py          # about 17 minutes, about 13 GB
     uv run python modules/m19_image_generation/train.py --tiny   # a quick dry run, tiny model
     uv run python modules/m19_image_generation/train.py --images ~/Pictures/dog --trigger mydog
                                                                  # stretch: your own pictures

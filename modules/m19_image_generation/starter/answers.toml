@@ -1,0 +1,43 @@
+# M19 understanding checks. Put your answer between the quotes, then run: make check M=19
+# There are six questions. Numbers like "12", choices as a single letter like "b".
+# Predict first, then check yourself in lesson.ipynb. Stuck? make hint M=19 EX=q1
+
+[q1]
+question = """Stable Diffusion's VAE turns a 512 x 512 picture into latents of shape (4, 64, 64). How many numbers is that, in all?"""
+answer = ""
+
+[q2]
+question = """During training, what does the U-Net learn to predict?
+  a) The clean picture itself, pixel by pixel, at full size, so that it can be shown on the screen as soon as the step is over
+  b) The noise that was added to the latents, so that taking it away step by step leads back to a clean picture of the prompt
+  c) The words of the prompt, read back from the noisy picture, so the text encoder can check that the picture matches them
+  d) The noise step t itself, so the scheduler knows how far along it is and how many denoising steps are still to come"""
+answer = ""
+
+[q3]
+question = """train.py makes each base and tuned picture from the same seed. Why?
+  a) The seed is the starting noise: with the same one, any difference between the two pictures comes from the training
+  b) The seed sets the LoRA's starting numbers, and they must match the base model's for the adapter to load at all later
+  c) The seed picks which of the 20 training pictures the model copies, so both pictures are compared with the same one
+  d) Without a seed, the pipeline refuses to run in half precision on the Mac's GPU and falls back to the much slower CPU"""
+answer = ""
+
+[q4]
+question = """The checkpoint also looks at prompts without the trigger word (a car, a cat, fruit, a lighthouse). Why?
+  a) They are easier for the model, so they make the average similarity higher and the trained model's numbers look better
+  b) CLIP can only measure pictures of everyday things, so the other prompts are there to check that CLIP itself still works
+  c) The LoRA was trained on those prompts too, so their pictures should move toward ftbot just as much as the trigger ones
+  d) To check the LoRA taught one new thing without turning everything into ftbot or breaking what the model already drew"""
+answer = ""
+
+[q5]
+question = """With guidance 7.5, what happens at each denoising step?
+  a) The U-Net runs 7.5 times on the same latents and the scheduler averages all its guesses, which makes the picture sharper
+  b) The prompt is repeated 7.5 times in the text encoder, so the words count for more than the noise in the U-Net's guess
+  c) The U-Net guesses the noise with the prompt and without it, and the step moves 7.5 times further along their difference
+  d) The scheduler takes 7.5 times bigger steps, so the picture is finished in fewer of them, at the cost of some of the detail"""
+answer = ""
+
+[q6]
+question = """Stable Diffusion 1.5's U-Net has 32 attention layers (16 attn1 and 16 attn2). On how many layers does train.py's LoRA attach?"""
+answer = ""
