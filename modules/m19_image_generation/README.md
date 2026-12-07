@@ -12,7 +12,7 @@ You write six small exercises about how diffusion works (the latents' shape, the
 
 **Downloads:** [Stable Diffusion 1.5](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5) (about 2 GB in half precision) and [CLIP ViT-B/32](https://huggingface.co/openai/clip-vit-base-patch32) (about 600 MB, MIT licence), the first time `train.py` or the lesson runs. Stable Diffusion's licence, CreativeML OpenRAIL-M, lets you use it and its outputs freely but lists uses it forbids (among them: harming people, misinformation, and pictures of real people without consent); read it on the model's page. Its **safety checker** (a second model that blurs pictures it flags) is off here: it's another 1.2 GB, and this module's prompts are fixed. Keep it on if you build something others type prompts into.
 
-**Memory and disk:** `train.py` peaked at about 13 GB in the reference run. The lesson peaks at about 5 GB. Close the lesson notebook (or restart its kernel) before you run `train.py`. The pictures and the saved LoRA take about 25 MB in `outputs/m19/`.
+**Memory and disk:** `train.py` peaked at about 13 GB in the reference run. The lesson peaks at about 9 GB. Close the lesson notebook (or restart its kernel) before you run `train.py`. The pictures and the saved LoRA take about 25 MB in `outputs/m19/`.
 
 **Mac only for the runs:** the model runs on the Mac's GPU (PyTorch's MPS), and `train.py` keeps the Mac awake while it runs (macOS's `caffeinate`). The exercises run anywhere.
 
