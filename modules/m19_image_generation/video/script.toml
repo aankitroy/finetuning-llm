@@ -1,0 +1,55 @@
+# The M19 video: narration (spoken by Kokoro, shown as captions) and which drawing goes with it.
+# After editing a narration, run: make narration M=19
+# Written for the voice: "Lo R A", "V A E", "U Net", "train dot py", numbers in words.
+
+title = "M19 · Image generation (diffusion)"
+
+[[scene]]
+id = "s01"
+visual = "from_noise"
+narration = "Every model in this course so far wrote text, one token at a time. Stable Diffusion makes pictures, and it works another way. It starts from pure noise, and removes a little of it at a time, guided by your words, until a picture is left. That's a diffusion model."
+
+[[scene]]
+id = "s02"
+visual = "ftbot"
+narration = "To teach it something new, it needs something it has never seen. So the course draws one: ftbot, an orange robot with a teal visor, an antenna, and three dots on its chest. Twenty pictures, all with the same caption: a picture of ftbot robot. ftbot is the trigger word. It means nothing to the model, yet."
+
+[[scene]]
+id = "s03"
+visual = "latents"
+narration = "A five hundred and twelve pixel picture is almost eight hundred thousand numbers. Too many to work on at every step. So the V A E squeezes it: each side eight times smaller, four numbers per spot. Four by sixty four by sixty four: about sixteen thousand numbers, forty eight times fewer. All the work happens there, and the V A E turns the result back into a picture."
+
+[[scene]]
+id = "s04"
+visual = "forward"
+narration = "Training needs noisy pictures whose noise we know. Stable Diffusion has a thousand noise steps. At each one, it keeps the square root of alpha bar of the picture, and adds the square root of one minus alpha bar of noise. Alpha bar starts at one and falls to almost zero. At the last step, seven percent of the picture is left."
+
+[[scene]]
+id = "s05"
+visual = "unet"
+narration = "The U Net is the model's heart. It looks at the noisy latents, the step number, and the prompt, and guesses the noise. Training compares its guess with the noise that was really added. That's the whole loss: how far off the noise guess is."
+
+[[scene]]
+id = "s06"
+visual = "denoise"
+narration = "Making a picture runs it backwards. Start from noise. The U Net guesses the noise, the scheduler takes some of it away, twenty times. And from any noise guess, you can work out the model's guess at the clean picture. It has the whole shape almost at once. The later steps fill in the detail."
+
+[[scene]]
+id = "s07"
+visual = "guidance"
+narration = "Words steer through cross attention: every spot of the picture looks at the prompt's vectors. To steer harder, each step guesses the noise twice, with the prompt and without it, and goes seven and a half times further along the difference. That's guidance."
+
+[[scene]]
+id = "s08"
+visual = "lora"
+narration = "Asked for ftbot, the base model draws a robot, never this one. So train dot py trains a Lo R A on the U Net's attention: thirty two attention layers, four projections each, a hundred and twenty eight in all. One point six million numbers, a fifth of a percent of the U Net."
+
+[[scene]]
+id = "s09"
+visual = "results"
+narration = "Then it makes the same pictures again, from the same seeds, and measures them with clip. Pictures asking for ftbot moved toward it: up nine hundredths, and the interval stays above zero. Pictures of other things didn't move toward it. They kept their subjects, but picked up some of ftbot's colours: a little drift."
+
+[[scene]]
+id = "s10"
+visual = "cost"
+narration = "On the reference Mac: about nine minutes of training, about seventeen minutes in all, and thirteen gigabytes at the peak. Six seconds a picture before training, ten after. Look at the pictures as well as the numbers. Then try your own."
