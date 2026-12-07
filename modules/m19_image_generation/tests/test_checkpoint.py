@@ -90,6 +90,15 @@ def test_add_noise_works_on_tensors(ex):
     assert torch.allclose(out, torch.full((1, 4, 2, 2), 0.8 + 0.6 * 2))
 
 
+def test_add_noise_works_on_a_batch(ex):
+    # train.py gives it 2 pictures at once, each with its own step: alpha_bar shaped (2, 1, 1, 1)
+    x0, noise = torch.ones(2, 4, 2, 2), torch.full((2, 4, 2, 2), 2.0)
+    a = torch.tensor([0.64, 0.36]).view(2, 1, 1, 1)
+    out = ex.add_noise(x0, noise, a)
+    assert torch.allclose(out[0], torch.full((4, 2, 2), 0.8 + 0.6 * 2))
+    assert torch.allclose(out[1], torch.full((4, 2, 2), 0.6 + 0.8 * 2))
+
+
 def test_add_noise_with_nothing_removed_is_the_picture(ex):
     x0 = np.arange(6.0)
     np.testing.assert_allclose(ex.add_noise(x0, np.ones(6), 1.0), x0)

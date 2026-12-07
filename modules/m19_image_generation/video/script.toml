@@ -22,7 +22,7 @@ narration = "A five hundred and twelve pixel picture is almost eight hundred tho
 [[scene]]
 id = "s04"
 visual = "forward"
-narration = "Training needs noisy pictures whose noise we know. Stable Diffusion has a thousand noise steps. At each one, it keeps the square root of alpha bar of the picture, and adds the square root of one minus alpha bar of noise. Alpha bar starts at one and falls to almost zero. At the last step, seven percent of the picture is left."
+narration = "Training needs noisy pictures whose noise we know. Stable Diffusion has a thousand noise steps. At each one, it keeps the square root of alpha bar of the picture, and adds the square root of one minus alpha bar of noise. Alpha bar starts at one and falls to almost zero. At the last step, the picture is multiplied by less than a tenth: almost pure noise."
 
 [[scene]]
 id = "s05"

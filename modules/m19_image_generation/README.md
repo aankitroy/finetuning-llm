@@ -107,7 +107,7 @@ Half the numbers did as well, within the noise: 20 pictures of one robot don't n
 | **latents** | The small grid of numbers the model works on: 4 × 64 × 64 for a 512 × 512 picture. | 2 |
 | **U-Net** | The part that looks at noisy latents, the step and the prompt, and guesses the noise. | 0, 4 |
 | **scheduler** | The recipe: how much noise each step has, and how to take the U-Net's guess away. | 0, 4 |
-| **noise schedule** | ᾱ for every step: how much of the picture is left. Stable Diffusion's is "scaled linear". | 3 |
+| **noise schedule** | ᾱ for every step: the share of the picture's strength still there (the picture is multiplied by √ᾱ). Stable Diffusion's is "scaled linear". | 3 |
 | **forward process** | Adding noise: √ᾱ · picture + √(1 − ᾱ) · noise. Training uses it to make examples. | 3 |
 | **x0** | The clean latents; the model's x0 guess is what its noise guess points to. | 4 |
 | **seed** | The number that fixes the starting noise: same seed, same picture. | 4 |

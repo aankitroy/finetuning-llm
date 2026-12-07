@@ -5,8 +5,8 @@ Write one or two lines of code under each step, then delete the `raise` line.
 The lesson section named in each exercise shows every piece you need.
 
 These are about how a diffusion model works: how small the VAE squeezes a picture (1), how much
-of the picture is left at each noise step (2), adding the noise (3), undoing it with the model's
-guess (4), which layers LoRA trains (5), and how close a picture is to ftbot (6).
+of the picture is still there at each noise step (2), adding the noise (3), undoing it with the
+model's guess (4), which layers LoRA trains (5), and how close a picture is to ftbot (6).
 train.py uses all six.
 
 add_noise and predict_x0 get numpy arrays or torch tensors: use only + - * / and ** 0.5, which
@@ -34,7 +34,7 @@ def latent_shape(height, width, channels, factor):
 
 
 def noise_schedule(n_steps, beta_start, beta_end):
-    """Exercise 2. How much of the picture is left at each noise step: alpha_bar, one per step.
+    """Exercise 2. How much of the picture is still there at each noise step: alpha_bar.
 
     In plain words: step t adds a little noise, beta_t. Stable Diffusion spaces the SQUARE ROOTS
     of the betas evenly from beta_start to beta_end ("scaled linear"). Each step keeps (1 - beta)

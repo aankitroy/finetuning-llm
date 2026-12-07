@@ -267,3 +267,84 @@ def test_a_real_run_keeps_the_mac_awake(monkeypatch):
     monkeypatch.setattr(train.shutil, "which", lambda name: None)
     train.keep_awake()  # no caffeinate (not a Mac): nothing to do, no error
     assert len(started) == 1
+
+
+# --- the final review's findings ---
+
+
+@pytest.mark.parametrize("broken", [
+    lambda x0, n, a: __import__("math").sqrt(a) * x0 + __import__("math").sqrt(1 - a) * n,
+    lambda x0, n, a: np.sqrt(a) * x0 + np.sqrt(1 - a) * n,
+])  # fmt: skip
+def test_an_add_noise_that_cant_take_a_batch_on_the_gpu_is_named_first(sol, broken):
+    # training calls it with a batch of 2 on the Mac's GPU: math.sqrt can't take a 2-element
+    # tensor, np.sqrt can't take an MPS one. Either must be named before the model loads.
+    import torch
+
+    if broken.__code__.co_names.count("np") and not torch.backends.mps.is_available():
+        pytest.skip("np.sqrt only breaks on the Mac's GPU")
+    with pytest.raises(train.ExerciseError, match=r"add_noise \(exercise 3\)"):
+        train.preflight(Wrap(sol, add_noise=broken))
+
+
+@pytest.mark.parametrize("broken", [lambda h, w, c, f: None, lambda h, w, c, f: 16384])
+def test_a_latent_shape_that_isnt_a_shape_is_named(sol, broken):
+    with pytest.raises(train.ExerciseError, match=r"latent_shape \(exercise 1\)"):
+        train.preflight(Wrap(sol, latent_shape=broken))
+
+
+def test_an_is_lora_target_that_picks_a_whole_to_out_is_named(sol):
+    def also_to_out(name):
+        return sol.is_lora_target(name) or name.endswith(("attn1.to_out", "attn2.to_out"))
+
+    with pytest.raises(train.ExerciseError, match=r"is_lora_target \(exercise 5\)"):
+        train.preflight(Wrap(sol, is_lora_target=also_to_out))
+
+
+def test_trigger_needs_images():
+    with pytest.raises(SystemExit):
+        train.parse(["--trigger", "foo"])
+
+
+@pytest.fixture
+def fresh(tmp_path, monkeypatch):
+    monkeypatch.setenv("FTCOURSE_OUTPUTS", str(tmp_path))
+    monkeypatch.setenv("FTCOURSE_SOLUTIONS", "1")
+    assert train.main(["--tiny"]) == 0
+    return train.outputs_dir(tiny=True)
+
+
+def test_a_stopped_train_step_leaves_nothing_to_reuse(fresh, monkeypatch):
+    # a finished default run, then a stretch run stopped while making its tuned pictures: the
+    # default run must not then reuse the stretch run's adapter and a mix of pictures
+    args = train.parse(["--tiny", "--steps", "7"])
+
+    def stop(*a, **k):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(train, "generate", stop)
+    with pytest.raises(KeyboardInterrupt):
+        train.stage_train(args)
+    assert not (fresh / "train.json").exists()
+    assert not (fresh / "tuned").exists() or not list((fresh / "tuned").iterdir())
+
+
+def test_a_stopped_base_step_leaves_nothing_to_reuse(fresh, monkeypatch):
+    def stop(*a, **k):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(train, "generate", stop)
+    with pytest.raises(KeyboardInterrupt):
+        train.stage_base(train.parse(["--tiny"]))
+    assert not (fresh / "base.json").exists()
+
+
+def test_a_step_that_wrote_another_runs_result_is_caught(fresh):
+    args = train.parse(["--tiny"])
+    (fresh / "train.json").unlink()
+
+    def wrong(stage, a):
+        (fresh / "train.json").write_text(json.dumps({"key": "someone else's"}))
+
+    with pytest.raises(train.StageFailed):
+        train.trained(args, launch=wrong)

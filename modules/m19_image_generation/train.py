@@ -28,6 +28,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -148,6 +149,14 @@ def _close(name, number, call, got, want, tol=1e-6) -> None:
         raise _wrong(name, number, call, g.round(6).tolist(), w.round(6).tolist())
 
 
+def _as_shape(got):
+    """got as a tuple of ints, or None if it isn't a shape at all (None, a number, ...)."""
+    try:
+        return tuple(int(x) for x in got)
+    except TypeError:
+        return None
+
+
 def preflight(ex) -> None:
     """Call every exercise once on something small, with what this run will give it, so a
     problem stops us before the model loads."""
@@ -156,7 +165,7 @@ def preflight(ex) -> None:
     from diffusers import DDPMScheduler
 
     shape = _try("latent_shape", 1, ex.latent_shape, 512, 512, 4, 8)
-    if tuple(shape) != (4, 64, 64):
+    if _as_shape(shape) != (4, 64, 64):
         raise _wrong("latent_shape", 1, "latent_shape(512, 512, 4, 8)", shape, (4, 64, 64))
     sd = DDPMScheduler(num_train_timesteps=SCHEDULE["n"], beta_start=SCHEDULE["beta_start"],
                        beta_end=SCHEDULE["beta_end"], beta_schedule="scaled_linear")  # fmt: skip
@@ -171,15 +180,32 @@ def preflight(ex) -> None:
         xt = a**0.5 * x0 + (1 - a) ** 0.5 * noise
         _close("predict_x0", 4, f"predict_x0(xt, noise, {a:.4f})",
                _try("predict_x0", 4, ex.predict_x0, xt, noise, a), x0)  # fmt: skip
-    t = _try("add_noise", 3, ex.add_noise, torch.ones(2), torch.zeros(2), torch.tensor(0.64))
+    # as training calls it: 2 pictures at once, each with its own step, on the Mac's GPU
+    device = "mps" if torch.backends.mps.is_available() else "cpu"
+    a = torch.tensor([0.64, 0.36], device=device).view(2, 1, 1, 1)
+    t = _try("add_noise", 3, ex.add_noise, torch.ones(2, 1, 1, 1, device=device),
+             torch.full((2, 1, 1, 1), 2.0, device=device), a)  # fmt: skip
     if not torch.is_tensor(t):
         raise ExerciseError("Your add_noise (exercise 3) should give back a torch tensor when it "
                             "gets tensors: use only + - * / and ** 0.5.")  # fmt: skip
+    _close("add_noise", 3, "add_noise on 2 pictures at once, alpha_bar 0.64 and 0.36",
+           t.detach().cpu().flatten(), [0.8 + 0.6 * 2, 0.6 + 0.8 * 2], tol=1e-5)  # fmt: skip
     picked = [n for n in REAL_NAMES if _try("is_lora_target", 5, ex.is_lora_target, n)]
     want_names = REAL_NAMES[:4]
     if picked != want_names:
         raise _wrong("is_lora_target", 5, "the layers it picks, of " + ", ".join(REAL_NAMES),
                      picked, want_names)  # fmt: skip
+    names = json.loads((MODULE_DIR / "tests" / "data" / "sd15_unet_modules.json").read_text())
+    want_all = [n for n in names if re.search(r"\.attn[12]\.(to_q|to_k|to_v|to_out\.0)$", n)]
+    picked = [n for n in names if _try("is_lora_target", 5, ex.is_lora_target, n)]
+    if picked != want_all:
+        extra = [n for n in picked if n not in want_all][:1]
+        missing = [n for n in want_all if n not in picked][:1]
+        raise ExerciseError(f"Your is_lora_target (exercise 5) picks {len(picked)} of Stable "
+                            f"Diffusion's layers; it should pick {len(want_all)} (attn1/attn2's "
+                            f"to_q, to_k, to_v, to_out.0). For example it "
+                            + (f"picks {extra[0]}" if extra else f"leaves {missing[0]}")
+                            + ". make check M=19 shows more.")  # fmt: skip
     refs = [[1.0, 0.0], [0.0, 2.0]]
     for e, w in (([3.0, 0.0], 0.5**0.5), ([1.0, 1.0], 1.0)):
         _close("cosine_to_set", 6, f"cosine_to_set({e}, {refs})",
@@ -340,7 +366,15 @@ def generate(pipe, rows: list[dict], folder: Path, tiny: bool) -> float:
 
 def lora_targets(unet, ex) -> list[str]:
     """Your is_lora_target on every layer of the U-Net."""
-    targets = [name for name, _ in unet.named_modules() if name and ex.is_lora_target(name)]
+    import torch
+
+    modules = dict(unet.named_modules())
+    targets = [name for name in modules if name and ex.is_lora_target(name)]
+    odd = [n for n in targets if not isinstance(modules[n], torch.nn.Linear)]
+    if odd:
+        raise ExerciseError(f"Your is_lora_target (exercise 5) picked {odd[0]}, which isn't a "
+                            "linear layer LoRA can attach to. It should pick attn1/attn2's to_q, "
+                            "to_k, to_v and to_out.0.")  # fmt: skip
     if not targets:
         raise ExerciseError("Your is_lora_target (exercise 5) picked nothing: LoRA would train "
                             "no layer. It should pick attn1/attn2's to_q, to_k, to_v and "
@@ -377,8 +411,8 @@ def train_lora(pipe, pictures, text: str, ex, rank: int, steps: int, tiny: bool)
     h, w = pictures[0].height, pictures[0].width
     factor = 2 ** (len(vae.config.block_out_channels) - 1)
     want = tuple(latents.shape[1:])
-    got = ex.latent_shape(h, w, vae.config.latent_channels, factor)
-    if tuple(got) != want:
+    got = _try("latent_shape", 1, ex.latent_shape, h, w, vae.config.latent_channels, factor)
+    if _as_shape(got) != want:
         raise _wrong("latent_shape", 1, f"latent_shape({h}, {w}, {vae.config.latent_channels}, "
                      f"{factor})", got, want)  # fmt: skip
     cfg = pipe.scheduler.config
@@ -406,7 +440,7 @@ def train_lora(pipe, pictures, text: str, ex, rank: int, steps: int, tiny: bool)
         x0 = latents[idx]
         noise = torch.randn_like(x0)
         t = torch.randint(0, cfg.num_train_timesteps, (batch,), device=device)
-        xt = ex.add_noise(x0, noise, alpha[t].view(-1, 1, 1, 1))  # your forward process
+        xt = _try("add_noise", 3, ex.add_noise, x0, noise, alpha[t].view(-1, 1, 1, 1))  # yours
         pred = unet(xt.to(dtype), t, emb.expand(batch, -1, -1)).sample
         loss = torch.nn.functional.mse_loss(pred.float(), noise)
         loss.backward()
@@ -443,8 +477,17 @@ def pixel_diff(a, b) -> float:
 # --- the steps, each in its own process ---
 
 
+def _clear(out: Path, json_name: str, folders: list[str]) -> None:
+    """Remove a step's results before it starts, so a step stopped part-way leaves nothing that
+    a later run could mistake for finished (a mix of old and new pictures, another run's LoRA)."""
+    (out / json_name).unlink(missing_ok=True)
+    for name in folders:
+        shutil.rmtree(out / name, ignore_errors=True)
+
+
 def stage_base(args) -> None:
     out = run_dir(args)
+    _clear(out, "base.json", ["base"])
     data = data_key(args)
     pipe = load_pipeline(args.tiny)
     print(f"2. {'the tiny model' if args.tiny else MODEL} makes {len(prompts(args))} pictures",
@@ -459,6 +502,7 @@ def stage_train(args) -> None:
 
     ex = load_exercise(MODULE_DIR)
     out = run_dir(args)
+    _clear(out, "train.json", ["adapter", "tuned", "reload"])
     data = data_key(args)
     pictures = training_pictures(args)
     pipe = load_pipeline(args.tiny)
@@ -519,6 +563,13 @@ def _saved(path: Path, key: str) -> dict | None:
     return None
 
 
+def _launched(path: Path, key: str, stage: str) -> dict:
+    saved = _saved(path, key)
+    if saved is None:
+        raise StageFailed(f"The {stage} step didn't save this run's results. Run train.py again.")
+    return saved
+
+
 def base_images(args, launch=run_child) -> dict:
     path, key = run_dir(args) / "base.json", base_key(args, data_key(args))
     saved = _saved(path, key)
@@ -526,7 +577,7 @@ def base_images(args, launch=run_child) -> dict:
         print("2. reusing the base model's pictures from last time")
         return saved
     launch("base", args)
-    return json.loads(path.read_text())
+    return _launched(path, key, "base")
 
 
 def trained(args, launch=run_child) -> dict:
@@ -538,7 +589,7 @@ def trained(args, launch=run_child) -> dict:
               "on changed)")  # fmt: skip
         return saved
     launch("train", args)
-    return json.loads(path.read_text())
+    return _launched(path, key, "train")
 
 
 # --- scoring and the report ---
@@ -685,6 +736,8 @@ def parse(argv=None):
     args = ap.parse_args(argv)
     if args.images and not args.trigger:
         ap.error("--images needs --trigger WORD: a made-up word for what's in your pictures")
+    if args.trigger and not args.images:
+        ap.error("--trigger goes with --images DIR: ftbot's own pictures use the word ftbot")
     return args
 
 

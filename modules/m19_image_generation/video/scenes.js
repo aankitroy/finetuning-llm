@@ -214,7 +214,7 @@
       K.text(lab, 165 + i * 190, 455, `picture × ${Math.sqrt(ab(tt)).toFixed(2)}`, { "font-size": 18, "text-anchor": "middle", fill: K.color.cobalt });
       return p.node;
     });
-    const end = K.text(g, 80, 560, "ᾱ (alpha bar): how much of the picture is left. 1 at the start, almost 0 at the end.", { "font-size": 22, "font-weight": 600 });
+    const end = K.text(g, 80, 560, "ᾱ (alpha bar): the share of the picture still there. 1 at the start, almost 0 at the end.", { "font-size": 22, "font-weight": 600 });
     return (t, d) => {
       K.show(h, P(K, t, d, 0));
       K.show(f, P(K, t, d, 0.1), 6);

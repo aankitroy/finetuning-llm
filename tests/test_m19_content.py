@@ -386,3 +386,14 @@ def test_the_modules_own_files_have_their_own_names():
         if other != M:
             clash = mine & {p.name for p in other.glob("*.py")}
             assert not clash, f"{other.name} also has {clash}"
+
+
+def test_the_lesson_and_docs_say_the_right_numbers():
+    text = _markdown()
+    assert "few hundred thousand" not in text  # LoRA trains 1.6 million
+    assert "99.8% noise" not in text  # 7% + 99.8% isn't how the mix works: √ᾱ is a multiplier
+    assert "is how much of the picture is left" not in text
+    starter = (M / "starter" / "exercises.py").read_text()
+    assert "How much of the picture is left at each noise step" not in starter
+    changelog = (REPO_ROOT / "CHANGELOG.md").read_text().split("- M18 ·")[0]
+    assert "`scoring.py`" not in changelog and "`image_scoring.py`" in changelog
