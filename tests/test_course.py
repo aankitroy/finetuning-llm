@@ -5,8 +5,8 @@ from tests.conftest import REPO_ROOT
 def test_loads_real_course():
     mods, warnings = load_modules(REPO_ROOT)
     assert warnings == []
-    assert [m.id for m in mods] == [f"m{i:02d}" for i in range(19)]
-    assert [m.order for m in mods] == list(range(19))
+    assert [m.id for m in mods] == [f"m{i:02d}" for i in range(20)]
+    assert [m.order for m in mods] == list(range(20))
     assert all(m.next_finish.startswith("make ") for m in mods)
 
 
